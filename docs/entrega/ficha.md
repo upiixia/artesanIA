@@ -10,7 +10,7 @@
 | Localidad | Dolores Hidalgo, Guanajuato |
 | Enlace funcional | https://cell-ssm-use1-0005.us.portal.think4ever.com/project-08ba66a2c5/8473b20fea/ |
 | Repositorio | https://github.com/upiixia/artesanIA |
-| Video | En el repositorio: [`docs/plan-b/artesania-demo.mp4`](../plan-b/artesania-demo.mp4) (85 s). PENDIENTE: enlace público |
+| Video | https://youtu.be/d5GA6bPa4gQ · Copia en el repositorio: [`docs/plan-b/artesania-demo.mp4`](../plan-b/artesania-demo.mp4) (85 s) |
 | Capturas del MCP de Think4ever | PENDIENTE: `claude mcp list` y `/mcp`, en PNG, JPG o WebP y sin el token a la vista |
 
 ## Problema
@@ -75,6 +75,6 @@ En la demostración con `DEMO_MODE=1` las respuestas de IA son grabadas y la pan
 - [ ] Repetir [criterios.md](criterios.md) en la dirección pública
 - [ ] Conectar el MCP de Think4ever y tomar las 2 capturas
 - [ ] Poner el Living Blueprint al día
-- [ ] Grabar y subir el video ([guion](../plan-b/guion-video.md))
+- [x] Grabar y subir el video ([guion](../plan-b/guion-video.md))
 - [ ] Cada integrante acepta la licencia de exhibición
 - [ ] Enviar el formulario

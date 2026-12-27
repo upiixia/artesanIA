@@ -1,7 +1,7 @@
 # STATE
 
 Phase: execution
-Updated: 1798345067
+Updated: 1798345074
 AVAILABLE: (22; last 12) ... ART-034 ART-035 ART-036 ART-037 ART-039 ART-040 ART-042 ART-043 ART-044 ART-045 ART-046 ART-047 
 CLAIMED: ART-005 ART-041 ART-050 ART-051 
 BLOCKED: -
@@ -21,11 +21,11 @@ ART-051 | CLAIMED | joahan-1 | until 1798347767
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1798343351 | ART-049 | follow-up of ART-001 by cristopher-3: Agregar el SDK oficial de Claude (@anthropic-ai/sdk) a las dependencias | Why: same Paths, no scope change
 - 1798343597 | ART-048 | una sola llamada create con esquema; crearIa valida | Why: conserva tokens y error exacto
 - 1798343616 | plan --amend | cristopher/cristopher | amended: ART-048 Paths: server/src/ia/interfaces.ts, server/src/ia/fakes.ts, server/src/ia/fakes.test.ts, server/src/ia/modelo
 - 1798345014 | ART-050 | follow-up of ART-001 by cristopher-7: La base trabaja en hora UTC y el registro de errores no guarda claves privadas | Why: same Paths, no scope change
 - 1798345045 | ART-051 | follow-up of ART-004 by joahan-1: Avisos del taller: fecha con mínimo, clave antes que cuerpo y paso reservado sin identificador visible | Why: same Paths
+- 1798345074 | extend ART-041 | mauro-3 | +scripts/ver-componente.ts | Why: mover componenteAPng a server/src/ia/png.ts y reutilizarlo en el script, sin duplicar el codificador PNG
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.

@@ -198,3 +198,18 @@ Append-only; the last section of an ID replaces its section in the backlog. Why:
 - **Freeze-Allowed:** no
 - **Acceptance:** @anthropic-ai/sdk queda en dependencies y la app compila y arranca igual
 - **Verify:** `npm run build && npx tsx --test server/src/app.test.ts`
+
+## ART-041 · Revisar el dibujo nuevo con un modelo con visión
+
+- **Type:** feature
+- **Priority:** P1
+- **Estimate:** 45 min
+- **Rubric / Spec:** C4 · `IDEA.md` §5.4 paso 3
+- **Depends on:** ART-001, ART-011, ART-012
+- **Paths:** server/src/ia/revisar-dibujo.ts, server/src/ia/revisar-dibujo.test.ts, server/src/ia/png.ts, scripts/ver-componente.ts
+- **Freeze-Allowed:** no
+- **Acceptance:** El componente se convierte en PNG ampliado 8 veces y el modelo responde "¿Qué objeto es?"; si no coincide con la descripción se reintenta una vez, Si la revisión falla o no hay llave, el dibujo pasa directo a revisión humana. Por interfaz con Fake
+- **Tests:** si_la_respuesta_no_coincide_se_reintenta_una_vez, sin_modelo_de_vision_pasa_a_revision_humana, el_png_mide_8_veces_el_componente
+- **Verify:** `npx tsx --test server/src/ia/revisar-dibujo.test.ts`
+- **Next step:** `server/src/ia/png.ts` (PNG sin dependencias nuevas) y su prueba
+

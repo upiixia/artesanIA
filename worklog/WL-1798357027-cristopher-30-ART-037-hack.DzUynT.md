@@ -18,3 +18,4 @@
 - 1798364625 | CLAIMED | omar-7 | claim; next: merge de main, Verify con MySQL real, PR y done | Harness: unknown | Model: unknown
 - 1798366599 | REVIEW | omar-7 | done; PR https://github.com/upiixia/artesanIA/pull/77; evidence: e2e/recorrido.py 3/3 en 56377cc con MySQL 8.4 real y Edge: A1 3.3 y 3.1 s, A2 2.1 y 2.5 s; smoke --affected 369/369 · no red: la entrega es la prueba misma: mide en navegador un recorrido que ya existe en main, no trae codigo de producto que pueda fallar primero; reviewer: - | Harness: unknown | Model: unknown
 - 1798370195 | REVIEW | joahan-6 | review; reject; SHA 56377cc4234fa0ed5cf6da79298ff6b9a2052d55; reviewer joahan-6; cause process-left (checks green) | Harness: claude-code | Model: claude-fable-5-2
+- 1798370316 | REVIEW | joahan | handover; omar-7 → joahan-3 by joahan | Harness: claude-code | Model: claude-fable-5-2

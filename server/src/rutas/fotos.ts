@@ -1,5 +1,5 @@
 import express, { Router, type ErrorRequestHandler, type NextFunction, type Request, type Response } from "express";
-import type { Pool, RowDataPacket } from "mysql2/promise";
+import type { Pool, ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { almacenLotesMysql, type DatosLote } from "../db/consultas-lotes.js";
 import { limitar } from "../seguridad/limitar.js";
 import { tipoReal } from "../seguridad/tipo-real.js";
@@ -15,6 +15,8 @@ export interface AlmacenFotos {
   guardar(loteId: number, eventoId: number, foto: Foto): Promise<Date>;
   subidas(loteId: number): Promise<{ eventoId: number; subidaEn: Date }[]>;
   leer(loteId: number, eventoId: number): Promise<Foto | null>;
+  /** Borra la imagen, no solo la esconde. false: ese aviso no tenía foto. */
+  quitar(loteId: number, eventoId: number): Promise<boolean>;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -231,6 +233,20 @@ export function rutaFotos({ almacen }: { almacen: AlmacenFotos }): Router {
       res.status(201).json({ foto: vistaFoto(loteId, aviso, subidaEn) });
     }),
   );
+
+  // Se borra la imagen. También la de un aviso anulado, que ya no se ve pero seguía guardada.
+  ruta.delete("/lotes/:id/eventos/:eventoId/foto", manejar(async (req, res) => {
+    res.set("Cache-Control", "private, no-store");
+    if (!req.get("x-clave-maestro"))
+      return responderError(res, 401, "falta-la-clave", "Entra a Mi taller con la clave del taller para quitar una foto.");
+    const abierto = await abrir(req, res);
+    if (!abierto) return;
+    const eventoId = numero(req.params.eventoId);
+    if (eventoId === null || !abierto.lote.eventos.some((e) => e.id === eventoId))
+      return responderError(res, 404, "evento-no-encontrado", "Ese aviso no es de este lote.");
+    // Tocar dos veces no es un error: la segunda vez ya no había nada que quitar.
+    res.json({ quitada: await almacen.quitar(abierto.lote.id, eventoId) });
+  }));
   return ruta;
 }
 
@@ -255,6 +271,13 @@ export function almacenFotosMysql(pool: Pool): AlmacenFotos {
       const [filas] = await pool.query<RowDataPacket[]>(
         "SELECT id, foto_subida_en FROM eventos_paso WHERE lote_id = ? AND foto_subida_en IS NOT NULL ORDER BY id", [loteId]);
       return filas.map((f) => ({ eventoId: f.id as number, subidaEn: f.foto_subida_en as Date }));
+    },
+
+    async quitar(loteId, eventoId) {
+      const [r] = await pool.query<ResultSetHeader>(
+        `UPDATE eventos_paso SET foto = NULL, foto_datos = NULL, foto_mime = NULL, foto_subida_en = NULL
+          WHERE id = ? AND lote_id = ? AND foto_datos IS NOT NULL`, [eventoId, loteId]);
+      return r.affectedRows > 0;
     },
 
     async leer(loteId, eventoId) {

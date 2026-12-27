@@ -251,3 +251,25 @@ if (url) test("las_consultas_de_espacios_funcionan_en_mysql", async () => {
     await raiz.end();
   }
 });
+
+test("los_dibujos_aprobados_llegan_a_la_pieza_y_los_de_un_paso_reservado_no", async () => {
+  const { almacen, espacios } = almacenFake();
+  const pedir = servidor(almacen);
+  const { piezas: [{ id }] } = (await pedir("POST", "/espacios")).json;
+  const verDibujos = async () => (await pedir("GET", `/piezas/${id}`)).json.dibujos;
+  assert.deepEqual(await verDibujos(), []);
+
+  const dibujo = (slug: string) => ({
+    slug, tipo: "herramienta" as const, descripcion: `Dibujo de ${slug}`, etiquetas: [slug], ancho: 1, alto: 1, paleta: ["#000000"], cuadros: [["0"]],
+  });
+  const { pasos } = espacios[0].pieza!.proceso!;
+  // Uno que falta en el paso 2, otro en el 5 y uno que ninguna escena usa.
+  for (const [i, slug] of [[1, "molde-de-jarra"], [4, "tina-de-esmalte"]] as const)
+    pasos[i].escena = { ...(pasos[i].escena as object), faltantes: [{ slug }] };
+  espacios[0].pieza!.dibujos = ["tina-de-esmalte", "molde-de-jarra", "sin-usar"].map(dibujo);
+  assert.deepEqual(await verDibujos(), [dibujo("molde-de-jarra"), dibujo("tina-de-esmalte")]);
+
+  // El nombre de un dibujo dice de qué trata el paso: con el paso reservado, no sale.
+  pasos[4].reservado = true;
+  assert.deepEqual(await verDibujos(), [dibujo("molde-de-jarra")]);
+});

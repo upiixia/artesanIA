@@ -1,8 +1,8 @@
 # STATE
 
 Phase: execution
-Updated: 1798346205
-AVAILABLE: (21; last 12) ... ART-034 ART-035 ART-036 ART-037 ART-039 ART-042 ART-043 ART-044 ART-045 ART-046 ART-047 ART-060 
+Updated: 1798346207
+AVAILABLE: (22; last 12) ... ART-035 ART-036 ART-037 ART-039 ART-042 ART-043 ART-044 ART-045 ART-046 ART-047 ART-060 ART-061 
 CLAIMED: ART-005 
 BLOCKED: -
 REVIEW: ART-013 ART-029 ART-041 ART-051 ART-052 
@@ -19,11 +19,11 @@ ART-052 | REVIEW | joahan-5 | until 1798360332
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1798345045 | ART-051 | follow-up of ART-004 by joahan-1: Avisos del taller: fecha con mínimo, clave antes que cuerpo y paso reservado sin identificador visible | Why: same Paths
 - 1798345074 | extend ART-041 | mauro-3 | +scripts/ver-componente.ts | Why: mover componenteAPng a server/src/ia/png.ts y reutilizarlo en el script, sin duplicar el codificador PNG
 - 1798345799 | ART-052 | follow-up of ART-011 by joahan-5: El motor grabado devuelve cada escena con el id del paso que se le dio, por orden | Why: same Paths, no scope change
 - 1798345838 | plan | cristopher/cristopher | tasks added: ART-060 | Why: backlog without PR (Plan-Channel: claims)
 - 1798346205 | ART-061 | follow-up of ART-019 by cristopher-10: La prueba de la demo no se cuelga si el servidor muere | Why: same Paths, no scope change
+- 1798346207 | ART-062 | follow-up of ART-012 by cristopher-11: Las etiquetas del encargo se normalizan antes de comparar y guardar | Why: same Paths, no scope change
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.

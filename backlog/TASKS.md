@@ -763,3 +763,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - La prueba de la demo no se cuelga si el servidor muere
 - **Verify:** `npx tsx --test server/src/integracion/demo.int.ts`
+
+## ART-062 · Las etiquetas del encargo se normalizan antes de comparar y guardar (follow-up of ART-012)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** ART-012
+- **Follow-up of:** ART-012
+- **Paths:** server/src/ia/ilustrar.ts, server/src/ia/ilustrar.test.ts
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - Las etiquetas del encargo se normalizan antes de comparar y guardar
+- **Verify:** `npx tsx --test server/src/ia/ilustrar.test.ts`

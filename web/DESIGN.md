@@ -9,7 +9,7 @@
 - Referencias: el encuadre de cámara fija de C4 (ronda R3 v4), capturas en `web/public/design-lock/rondas/C4-1280.png` y `C4-390.png`. Sin referencias de productos ajenos.
 
 ## Type
-- Families: display `Fredoka` 500 (títulos, nombre de la app, cifras grandes; redonda y cercana) · body `Albert Sans` (texto y controles). Ninguna es Inter, Roboto, Arial ni Geist. Fredoka llega con ART-095 (`web/src/tipografia.css`, en revisión); hasta que se una a `main`, los títulos siguen en `DM Serif Display`.
+- Families: display `Fredoka` 500 (títulos, nombre de la app, cifras grandes; redonda y cercana) · body `Albert Sans` (texto y controles). Ninguna es Inter, Roboto, Arial ni Geist. Fredoka está en `main` desde ART-095 (`web/src/tipografia.css`, importado en `main.tsx`); `DM Serif Display` queda solo como respaldo.
 - Scale (px, ratio ≥ 1.25, 6 pasos): `16 / 18 / 20 / 28 / 40 / 56`
 - Body: `18` px · line height `1.5` · titular de la portada `40` px en todos los anchos (token `--text-titular`; en escritorio va en la misma franja que los botones, para que la escena entre en la primera vista) · cifras tabulares en los números (lote, conteos): sí
 - Mínimo: texto de cuerpo y etiquetas en 16 px o más. Botones de 48 px (sm) y 52 px (md) de alto mínimo.
@@ -39,7 +39,7 @@ Cobalto de referencia (no usar como acento): `#2446c8`, la versión anterior.
 ## Shell (owned by the design lock task)
 - `AppShell` · `BarraVistas` (píldoras en la cabecera, máximo 6 entradas; el resto irá a un menú) · `EncabezadoVista` · `DisenoVista` (recetas `panel`, `flujo`, `lista`)
 - En 390 y 360 de ancho: la barra de vistas es una barra fija abajo. Hasta seis entradas caben sin desplazarse, botones de 48 px de alto y letra de 16 px; si una etiqueta no cabe, se parte en dos líneas, nunca se corta. Si no caben, la barra se desplaza en horizontal y la vista activa queda a la vista.
-- El nombre de la marca: "ArtesanIA", con IA en el acento (barro cocido). Siempre así. El nombre va en Fredoka 500 cuando ART-095 esté en `main`.
+- El nombre de la marca: "ArtesanIA", con IA en el acento (barro cocido). Siempre así. El nombre va en Fredoka 500.
 
 ## Pixel art (regla del taller)
 - Nivel de detalle: cuadrícula de 480 x 270 (el triple de la escena de C4), escalada por enteros: 2x en escritorio (960 x 540) y 1x recortado alrededor de la pieza en 390 px. Nunca un escalado no entero.

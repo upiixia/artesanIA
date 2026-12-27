@@ -17,7 +17,7 @@ const MARCA = {
   falta: "border-line bg-bg text-text-2",
 } as const;
 
-function Contenido({ r, conEstado }: { r: Renglon; conEstado: boolean }) {
+function Contenido({ r, conEstado, abre = false }: { r: Renglon; conEstado: boolean; abre?: boolean }) {
   return (
     <>
       <span aria-hidden className={`z-[1] flex size-8 shrink-0 items-center justify-center rounded-full border text-base font-semibold tabular-nums ${conEstado ? MARCA[r.estado] : MARCA.falta}`}>
@@ -28,6 +28,7 @@ function Contenido({ r, conEstado }: { r: Renglon; conEstado: boolean }) {
         {r.duracion && <span className="text-base text-text-2">{r.duracion}</span>}
       </span>
       {conEstado && <span className="shrink-0 text-base text-text-2">{PALABRA[r.estado]}</span>}
+      {abre && <span aria-hidden className="shrink-0 text-lg text-accent">›</span>}
     </>
   );
 }
@@ -49,7 +50,7 @@ export function LineaDePasos({ pasos, punto, viendo = null, onVer }: LineaDePaso
                 onClick={() => onVer(r.numero)}
                 className={`relative cursor-pointer ${fila} ${viendo === r.numero ? "shadow-[inset_0_0_0_2px_var(--color-accent)]" : "hover:shadow-[inset_0_0_0_1px_var(--color-line)]"}`}
               >
-                <Contenido r={r} conEstado={punto !== null} />
+                <Contenido r={r} conEstado={punto !== null} abre />
               </button>
             ) : (
               <div className={`relative ${fila}`}>

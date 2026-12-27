@@ -55,6 +55,16 @@ test("la_duracion_dicha_se_muestra_como_suele_tardar", () => {
   assert.match(html({ estado: "en-curso", numero: 3 }), /suele tardar dos semanas/);
 });
 
+test("una_duracion_que_no_es_solo_un_tiempo_se_cita_con_sus_palabras", () => {
+  const dichos = ["se deja dos semanas", "la dejo como dos semanas", "Depende del clima.", "tarda según el sol", "hasta que suene hueca"];
+  assert.deepEqual(dichos.map(sueleTardar), [
+    "el taller dice: «se deja dos semanas»", "el taller dice: «la dejo como dos semanas»", "el taller dice: «Depende del clima»",
+    "el taller dice: «tarda según el sol»", "el taller dice: «hasta que suene hueca»",
+  ]);
+  const tiempos = ["dos o tres semanas", "entre 8 y 10 horas", "hora y media", "toda la noche", "un par de días", "medio día", "una semana y media", "1.5 horas"];
+  assert.deepEqual(tiempos.map(sueleTardar), tiempos.map((t) => `suele tardar ${t}`));
+});
+
 test("sin_lote_todos_los_pasos_se_pueden_ver_y_no_se_dice_que_esten_listos", () => {
   const vista = html(null);
   assert.equal(vista.match(/<button/g)?.length, 4);

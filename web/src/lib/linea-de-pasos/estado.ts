@@ -12,19 +12,27 @@ export type Renglon = {
   reservado: boolean;
   /** Se puede volver a ver su escena. Nunca uno que falta ni uno reservado. */
   abrible: boolean;
-  /** "suele tardar dos semanas". Es lo que dijo el taller, no una fecha. */
+  /** "suele tardar dos semanas", o la frase del taller citada. Nunca una fecha. */
   duracion: string | null;
 };
 
 export const PASO_GUARDADO = "Hay un paso que el taller prefiere guardar";
 
-/** "como dos semanas" → "suele tardar dos semanas". */
+const CUANTO = "(?:\\d+(?:[.,]\\d+)?|una?|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|quince|veinte|treinta|cuarenta|medi[oa]|un par de|poc[oa]s|vari[oa]s)";
+const UNIDAD = "(?:segundos?|minutos?|horas?|d[ií]as?|noches?|mañanas?|tardes?|semanas?|quincenas?|mes(?:es)?|años?)";
+/** Solo un tiempo: "dos semanas", "de dos a tres días", "hora y media", "toda la noche". */
+const ES_TIEMPO = new RegExp(
+  `^(?:(?:(?:de|entre) )?(?:${CUANTO} (?:a|o|y) )?(?:${CUANTO} )?${UNIDAD}(?: y medi[oa])?|tod[oa] (?:el|la) ${UNIDAD})$`, "i");
+
+/** "como dos semanas" → "suele tardar dos semanas". Lo que no es solo un tiempo se cita: "el taller dice: «…»". */
 export function sueleTardar(dicho: string | null): string | null {
-  let limpio = (dicho ?? "").trim().replace(/[.,;]+$/, "");
+  const frase = (dicho ?? "").trim().replace(/[.,;]+$/, "");
+  let limpio = frase;
   // Lo que la gente dice antes del tiempo: "tarda como", "más o menos", "se lleva casi".
   const relleno = /^(suelen?|se|tardar?n?|duran?|lleva|como|casi|unos|unas|más o menos|mas o menos|aproximadamente|alrededor de|cerca de)\s+/i;
   while (relleno.test(limpio)) limpio = limpio.replace(relleno, "");
-  return limpio ? `suele tardar ${limpio.charAt(0).toLowerCase()}${limpio.slice(1)}` : null;
+  if (!frase) return null;
+  return ES_TIEMPO.test(limpio) ? `suele tardar ${limpio.charAt(0).toLowerCase()}${limpio.slice(1)}` : `el taller dice: «${frase}»`;
 }
 
 function estadoDe(numero: number, punto: PuntoDeLinea): EstadoDePaso {

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Boton, Enlace } from "../../lib/ui/Button";
 import { EstadoError } from "../../lib/ui/Estados";
 import { EncabezadoVista } from "../../lib/ui/Shell";
@@ -48,6 +48,20 @@ async function crearDemo(): Promise<Demo> {
   return d;
 }
 
+/**
+ * La demo de esta persona: la guardada si sigue viva, o una nueva. Los dos botones de la portada pasan por aquí,
+ * así quien aparta y quien avisa ven el mismo lote. Si no se pudo saber si sigue viva, es un error: no se pisa.
+ */
+async function conseguirDemo(): Promise<Demo> {
+  const guardada = leerDemo(localStorage.getItem(CLAVE_DEMO));
+  const existe = guardada ? await existePieza(guardada.piezaId) : false;
+  if (existe === null) throw new Error("no se sabe si la demo sigue viva");
+  const demo = decidirDemoGuardada(guardada, existe);
+  if (!demo) return crearDemo();
+  localStorage.setItem(CLAVE_PIEZA, espacioParaPieza(demo));
+  return demo;
+}
+
 function Demostracion({ demo }: { demo: Demo }) {
   const e = enlacesDemo(demo);
   const [copiada, setCopiada] = useState(false);
@@ -78,15 +92,15 @@ function Demostracion({ demo }: { demo: Demo }) {
 
       <ul className="flex flex-col divide-y divide-line border-y border-line">
         <li className="py-4">
-          <a href={e.taller} className="text-lg font-semibold text-accent underline-offset-4 hover:underline">Mi taller</a>
+          <a href={e.taller} className="inline-flex min-h-[48px] items-center text-lg font-semibold text-accent underline-offset-4 hover:underline">Mi taller</a>
           <p className="text-base text-text-2">Aquí la maestra escribe la clave del taller y avisa cada paso.</p>
         </li>
         <li className="py-4">
-          <a href={e.lote} className="text-lg font-semibold text-accent underline-offset-4 hover:underline">El lote</a>
+          <a href={e.lote} className="inline-flex min-h-[48px] items-center text-lg font-semibold text-accent underline-offset-4 hover:underline">El lote</a>
           <p className="text-base text-text-2">Quién apartó y cuántos lugares quedan en el horno.</p>
         </li>
         <li className="py-4">
-          <a href={e.miPieza} className="text-lg font-semibold text-accent underline-offset-4 hover:underline">Mi pieza de {demo.apodo}</a>
+          <a href={e.miPieza} className="inline-flex min-h-[48px] items-center text-lg font-semibold text-accent underline-offset-4 hover:underline">Mi pieza de {demo.apodo}</a>
           <p className="text-base text-text-2">Lo que ve la clienta. Ábrelo en otro celular.</p>
         </li>
       </ul>
@@ -150,20 +164,29 @@ export default function Inicio() {
     };
   }, []);
 
-  const demostrar = async () => {
+  const abrir = async (alTenerla: (demo: Demo) => void) => {
     if (enCurso.current) return;
     enCurso.current = true;
     pedidoPorClic.current = true;
     setEstado({ tipo: "preparando" });
     try {
-      const guardada = leerDemo(localStorage.getItem(CLAVE_DEMO));
-      const reutilizable = guardada ? decidirDemoGuardada(guardada, (await existePieza(guardada.piezaId)) === true) : null;
-      setEstado({ tipo: "lista", demo: reutilizable ?? (await crearDemo()) });
+      alTenerla(await conseguirDemo());
     } catch {
       setEstado({ tipo: "error" });
     } finally {
       enCurso.current = false;
     }
+  };
+  const demostrar = () => abrir((demo) => setEstado({ tipo: "lista", demo }));
+  /** "Ver la jarra" abre la misma demo que "Soy la maestra". Con Ctrl o Cmd el enlace se comporta como siempre. */
+  const verLaJarra = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    void abrir((demo) => {
+      // Al volver con "atrás", la portada muestra la demo y no "Preparando".
+      setEstado({ tipo: "lista", demo });
+      window.location.assign(enlacesDemo(demo).pieza);
+    });
   };
 
   return (
@@ -175,7 +198,7 @@ export default function Inicio() {
             apoyo="Aparta una jarra antes de que exista y mira en qué punto va."
           />
           <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <Enlace href="/pieza" className="whitespace-nowrap">Ver la jarra</Enlace>
+            <Enlace href="/pieza" onClick={verLaJarra} className="whitespace-nowrap">Ver la jarra</Enlace>
             <Boton
               variante="linea"
               onClick={demostrar}
@@ -246,7 +269,7 @@ export default function Inicio() {
 
       <footer className="flex flex-col gap-4 border-t border-line pt-8 md:flex-row md:items-center md:justify-between">
         <p className="text-base text-text-2">Los talleres y las personas de esta demostración son ficticios.</p>
-        <Enlace href="/pieza" variante="principal" tamano="sm">Ver la jarra</Enlace>
+        <Enlace href="/pieza" onClick={verLaJarra} variante="principal" tamano="sm">Ver la jarra</Enlace>
       </footer>
     </div>
   );

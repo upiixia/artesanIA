@@ -4,7 +4,7 @@ import type { Componente } from "../../lib/motor/dibujar";
 import { Escena } from "../../lib/motor/Escena";
 import { Boton } from "../../lib/ui/Button";
 import { EncabezadoSeccion, Estadistica, InsigniaDato } from "../../lib/ui/Piezas";
-import { DisenoVista, EncabezadoVista } from "../../lib/ui/Shell";
+import { DisenoVista } from "../../lib/ui/Shell";
 import { cuentaDelTapete, FICHA, fraseDeLaCuenta, PASOS, PENDIENTES } from "./datos";
 
 const CADA_MS = 5000;
@@ -41,25 +41,28 @@ export function VistaOtroOficio({ componentes }: { componentes: ReadonlyMap<stri
 
   return (
     <div className="flex flex-col gap-8">
-      <EncabezadoVista
-        titulo={FICHA.presentacion}
-        apoyo={`${FICHA.pieza}. No es del taller de la jarra: es otro relato, con sus propios pasos.`}
-        acciones={<><InsigniaDato>{FICHA.etiqueta}</InsigniaDato><InsigniaDato>Respuesta grabada</InsigniaDato></>}
-      />
       <DisenoVista receta="panel">
-        <div className="flex flex-col gap-4">
+        <header className="flex flex-col gap-3 md:col-start-2">
+          <h1 className="font-display text-4xl leading-tight text-text">{FICHA.presentacion}</h1>
+          <div className="flex flex-wrap gap-3">
+            <InsigniaDato>{FICHA.etiqueta}</InsigniaDato>
+            <InsigniaDato>Respuesta grabada</InsigniaDato>
+          </div>
+          <p className="text-lg text-text-2">{FICHA.pieza}. No es del taller de la jarra.</p>
+        </header>
+        <div className="flex flex-col gap-3 md:col-start-1 md:row-span-2 md:row-start-1">
           <div className="overflow-hidden rounded-[var(--radius-md)] bg-dark">
             <Escena escena={paso.escena} componentes={componentes} pieza={SIN_PIEZA} texto={`Paso ${viendo} de ${PASOS.length}: ${paso.titulo}`} />
           </div>
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="flex max-w-[48ch] flex-col gap-2">
-              <EncabezadoSeccion titulo={`Paso ${viendo} de ${PASOS.length} · ${paso.titulo}`} />
-              <p className="text-lg text-text-2">«{paso.cita}»</p>
-            </div>
-            {!reducido && <Boton variante="linea" onClick={() => setCorre((c) => !c)}>{corre ? "Pausar" : "Seguir"}</Boton>}
+          <div className="flex items-start justify-between gap-4">
+            <EncabezadoSeccion titulo={`Paso ${viendo} de ${PASOS.length} · ${paso.titulo}`} />
+            {!reducido && <Boton variante="linea" tamano="sm" className="shrink-0" onClick={() => setCorre((c) => !c)}>{corre ? "Pausar" : "Seguir"}</Boton>}
           </div>
+          <p className="text-lg text-text-2">«{paso.cita}»</p>
         </div>
-        <LineaDePasos pasos={PASOS} punto={null} viendo={viendo} onVer={ver} />
+        <div className="md:col-start-2">
+          <LineaDePasos pasos={PASOS} punto={null} viendo={viendo} onVer={ver} />
+        </div>
       </DisenoVista>
       <section className="flex flex-col gap-4">
         <EncabezadoSeccion titulo="Lo que ya estaba dibujado">

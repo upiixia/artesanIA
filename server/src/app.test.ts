@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import type { AddressInfo } from "node:net";
 import { test } from "node:test";
+import { format } from "node:util";
 import { crearApp, esArchivoDeRuta, type Almacen, type Registro } from "./app.js";
+import { crearPool } from "./db/conexion.js";
 
 // Fake en memoria: mismo contrato que el almacén de MySQL.
 function almacenFake(): Almacen {
@@ -81,4 +83,41 @@ test("el_cargador_de_rutas_no_monta_pruebas", () => {
   assert.equal(esArchivoDeRuta("lotes.js"), true);
   for (const nombre of ["vivo.test.js", "vivo.int.js", "apartados.int.test.js", "lotes.d.ts", "lotes.js.map", "notas.md"])
     assert.equal(esArchivoDeRuta(nombre), false, nombre);
+});
+
+test("un_error_de_la_base_no_deja_claves_en_el_registro", async (t) => {
+  const lineas: string[] = [];
+  t.mock.method(console, "error", (...partes: unknown[]) => void lineas.push(format(...partes)));
+  const clave = "c1a5e".padEnd(32, "0");
+  const fallar = async () => {
+    throw Object.assign(new Error(`Duplicate entry '${clave}' for key 'clientes_clave_privada'`), {
+      code: "ER_DUP_ENTRY", errno: 1062, sqlState: "23000",
+      sql: `INSERT INTO clientes (clave_privada) VALUES ('${clave}')`, sqlMessage: `Duplicate entry '${clave}'`,
+    });
+  };
+  await conServidor({ guardar: fallar, listar: fallar }, async (base) => {
+    assert.equal((await fetch(`${base}/api/registros`)).status, 500);
+  });
+  const registro = lineas.join("\n");
+  assert.ok(!registro.includes(clave), registro);
+  // Lo que sirve para encontrar la falla sí queda: qué fue y dónde.
+  assert.match(registro, /ER_DUP_ENTRY/);
+  assert.match(registro, /app\.test\.ts/);
+});
+
+test("un_error_nuestro_conserva_su_mensaje_en_el_registro", async (t) => {
+  const lineas: string[] = [];
+  t.mock.method(console, "error", (...partes: unknown[]) => void lineas.push(format(...partes)));
+  const fallar = async () => { throw new Error("la copia quedó sin taller"); };
+  await conServidor({ guardar: fallar, listar: fallar }, async (base) => void (await fetch(`${base}/api/registros`)));
+  assert.match(lineas.join("\n"), /la copia quedó sin taller/);
+});
+
+test("cada_conexion_trabaja_en_hora_utc", async () => {
+  const pool = crearPool("mysql://nadie@127.0.0.1:1/x")!;
+  const consultas: string[] = [];
+  // Lo que hace el pool al abrir una conexión, sin abrirla.
+  (pool.pool as unknown as { emit(e: string, c: unknown): void }).emit("connection", { query: (sql: string) => void consultas.push(sql) });
+  await pool.end();
+  assert.deepEqual(consultas, ["SET time_zone = '+00:00'"]);
 });

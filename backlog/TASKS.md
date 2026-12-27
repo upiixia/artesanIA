@@ -1027,3 +1027,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - Mi taller abre el lote de la demostracion cuando la direccion no trae lotes
 - **Verify:** `npm run build && npx tsx --test web/src/features/taller/*.test.ts && bash .uak/bin/design-lint`
+
+## ART-083 · La pieza entrega los dibujos aprobados de su proceso (follow-up of ART-063)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** ART-063
+- **Follow-up of:** ART-063
+- **Paths:** server/src/rutas/espacios.ts, server/src/rutas/piezas.ts, server/src/rutas/espacios.test.ts, server/src/db/consultas-espacios.ts
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - La pieza entrega los dibujos aprobados de su proceso
+- **Verify:** `npx tsx --test server/src/rutas/espacios.test.ts`

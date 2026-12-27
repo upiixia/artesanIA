@@ -67,3 +67,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1798356350 | ART-078 | leer demo/tapete sin copiar; aviso y preguntas del tapete contestan vacio | Why: no hay grabaciones suyas y no se inventan
 - 1798356494 | ART-081 | follow-up of ART-005 by joahan-4: La barra de vistas deja alcanzar las cinco pantallas en 390 px | Why: same Paths, no scope change
 - 1798356499 | ART-082 | follow-up of ART-025 by joahan-3: Mi taller abre el lote de la demostracion cuando la direccion no trae lotes | Why: same Paths, no scope change
+- 1798356961 | ART-083 | follow-up of ART-063 by cristopher-7: La pieza entrega los dibujos aprobados de su proceso | Why: same Paths, no scope change

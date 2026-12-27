@@ -76,28 +76,28 @@ export function RolActivo({ rol, alCambiar }: { rol?: Rol; alCambiar: () => void
 /** La entrada: qué es ArtesanIA, la escena del taller como héroe y la pregunta de rol. Solo elige rol; no muestra vistas. */
 export function EleccionRol({ alElegir }: { alElegir: (rol: Rol) => void }) {
   return (
-    <section aria-labelledby="quien-eres" className="flex flex-col gap-8">
+    <section aria-labelledby="quien-eres" className="flex flex-col gap-5">
       <div className="flex flex-col gap-3">
         <h1 id="quien-eres" className="font-display text-[40px] leading-tight text-text md:text-[56px]">¿Quién eres?</h1>
         <p className="max-w-[60ch] text-lg text-text-2">
           ArtesanIA convierte la historia de una pieza hecha a mano en un proceso que se puede seguir paso a paso, desde el barro hasta el horno.
         </p>
       </div>
-      <div className="overflow-hidden rounded-[var(--radius-lg)]">
-        <Taller ratio={0.4} etiqueta="El taller: jarras de barro en distintos pasos" />
-      </div>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-3 md:grid-cols-2">
         {(Object.keys(ROLES) as Rol[]).map((rol) => (
           <button
             key={rol}
             type="button"
             onClick={() => alElegir(rol)}
-            className="flex min-h-[48px] flex-col items-start gap-2 rounded-[var(--radius-lg)] bg-surface p-6 text-left shadow-[inset_0_0_0_1px_var(--color-line)] hover:shadow-[inset_0_0_0_2px_var(--color-accent)]"
+            className={`flex min-h-[48px] flex-col items-start gap-1 rounded-[var(--radius-lg)] p-4 text-left shadow-[inset_0_0_0_1px_var(--color-line)] hover:shadow-[inset_0_0_0_2px_var(--color-accent)] ${rol === "clienta" ? "bg-accent" : "bg-surface"}`}
           >
-            <span className="font-display text-3xl text-text">{ROLES[rol].nombre}</span>
-            <span className="text-lg text-text-2">{ROLES[rol].pregunta}</span>
+            <span className={`font-display text-[28px] ${rol === "clienta" ? "text-accent-ink" : "text-text"}`}>{ROLES[rol].nombre}</span>
+            <span className={`text-base ${rol === "clienta" ? "text-accent-ink" : "text-text-2"}`}>{ROLES[rol].pregunta}</span>
           </button>
         ))}
+      </div>
+      <div className="overflow-hidden rounded-[var(--radius-lg)]">
+        <Taller ratio={0.4} etiqueta="El taller: jarras de barro en distintos pasos" />
       </div>
     </section>
   );

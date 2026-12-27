@@ -1,7 +1,7 @@
 # STATE
 
 Phase: execution
-Updated: 1798355370
+Updated: 1798355377
 AVAILABLE: ART-034 ART-037 ART-044 ART-045 ART-047 ART-069 ART-076 ART-078 
 CLAIMED: ART-014 ART-030 ART-068 ART-070 ART-077 
 BLOCKED: -
@@ -19,7 +19,7 @@ ART-030 | CLAIMED | mauro-1 | until 1798356679
 ART-042 | REVIEW | cristopher-28 | until 1798369770
 ART-068 | CLAIMED | cris-terminal-3 | until 1798357831
 ART-070 | CLAIMED | mauro-5 | until 1798356443
-ART-071 | REVIEW | cristopher-27 | until 1798369327
+ART-071 | REVIEW | cristopher-27 | until 1798369777
 ART-073 | REVIEW | cris-terminal-1 | until 1798369570
 ART-077 | CLAIMED | cris-terminal-2 | until 1798357917
 

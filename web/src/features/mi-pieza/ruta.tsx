@@ -13,6 +13,9 @@ import { interpretarRespuesta } from "./consulta";
 import { fotoDelPasoVisto, pedirFotos } from "./fotos";
 import { CLAVE_GUARDADA, CLAVE_PATRON, resolverDireccion } from "./direccion";
 import { vistaDeMiPieza, type PiezaVista, type VistaMiPieza } from "./vista";
+import { VozDelPaso } from "../../lib/audio-paso/VozDelPaso";
+import { pedirVoces, vozDelPasoVisto } from "./voz";
+import type { AudioDePaso } from "../../lib/audio-paso/api";
 
 const INTERVALO_MS = 3000;
 /** La foto llega después del aviso y no cambia la pieza: se pregunta aparte, con más calma. */
@@ -166,6 +169,28 @@ function FotoDelTaller({ foto, paso, clase }: { foto: FotoDeAviso | null; paso: 
   );
 }
 
+/** Las voces publicadas del lote, cada 10 s con la pestaña visible. Si falla, se queda lo último que se vio. */
+function useVoces(loteId: number): AudioDePaso[] {
+  const [voces, setVoces] = useState<AudioDePaso[]>([]);
+  useEffect(() => {
+    let vivo = true;
+    const consultar = async () => {
+      if (document.hidden) return;
+      const nuevas = await pedirVoces(loteId);
+      if (vivo && nuevas) setVoces(nuevas);
+    };
+    const temporizador = window.setInterval(consultar, INTERVALO_FOTOS_MS);
+    document.addEventListener("visibilitychange", consultar);
+    void consultar();
+    return () => {
+      vivo = false;
+      window.clearInterval(temporizador);
+      document.removeEventListener("visibilitychange", consultar);
+    };
+  }, [loteId]);
+  return voces;
+}
+
 function PiezaMiPieza({ pieza, apodo, avisame }: { pieza: PiezaVista; apodo: string; avisame: ReactNode }) {
   const [elegido, setElegido] = useState<number | null>(null);
   useEffect(() => setElegido(null), [pieza.paso.numero]);
@@ -178,6 +203,7 @@ function PiezaMiPieza({ pieza, apodo, avisame }: { pieza: PiezaVista; apodo: str
   const escena = useMemo(() => visto.escena, [visto.clave]);
   const esViendoActual = elegido === null;
   const foto = fotoDelPasoVisto(useFotos(pieza.loteId), visto);
+  const urlVoz = vozDelPasoVisto(useVoces(pieza.loteId), visto);
   const navegables = pieza.pasos.filter((p) => p.navegable);
   const indiceVisto = navegables.findIndex((p) => p.numero === visto.numero);
   const textoVisto = `Viendo el paso ${visto.numero} de ${pieza.pasos.length}: ${visto.texto}`;
@@ -225,6 +251,7 @@ function PiezaMiPieza({ pieza, apodo, avisame }: { pieza: PiezaVista; apodo: str
           )}
           {visto.cita && <p className="text-lg text-text [overflow-wrap:anywhere]">“{visto.cita}”</p>}
           <FotoDelTaller foto={foto} paso={visto.texto} clase="flex flex-col md:hidden" />
+          <VozDelPaso url={urlVoz} texto="Oír al taller" />
         </div>
         {navegables.length > 1 && (
           <div className="grid grid-cols-2 gap-2">

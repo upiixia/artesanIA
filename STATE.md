@@ -1,7 +1,7 @@
 # STATE
 
 Phase: feature freeze; authorized fixes, rehearsal and submission only
-Updated: 1798373799
+Updated: 1798373811
 AVAILABLE: ART-047 ART-087 ART-090 
 CLAIMED: ART-088 ART-089 ART-092 ART-096 
 BLOCKED: -
@@ -18,11 +18,11 @@ ART-096 | CLAIMED | joahan-1 | until 1798373443 (EXPIRED: release --expired --re
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1798369800 | plan | joahan/joahan | tasks added: ART-095 | Why: backlog without PR (Plan-Channel: claims)
-- 1798370049 | allow | joahan | freeze moved: --until 2026-12-27 08:00 America/Mexico_City (epoch 1798380000): every task until then | Why: Joahan (persona responsable) lo ordeno e
 - 1798370284 | ART-091 | Espera en tiempo (no posicion) para la confirmacion; el aspecto no cambia | Why: El segundo toque cae sobre Si, aprobar al abrirse la pregunta
 - 1798370566 | plan | joahan/joahan | tasks added: ART-096 | Why: backlog without PR (Plan-Channel: claims)
 - 1798370738 | deadline freeze/moved.6/1798380000 | FREEZE_MOVED | Freeze moved by joahan until 2026-12-27 14:00 UTC (epoch 1798380000): every task may be claimed and merged until 
+- 1798373811 | deadline lease/ART-096/1798373443 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
+- 1798373811 | deadline abandoned/ART-096.lease/1798373443 | ABANDONED | ART-096 abandoned: lease expired 6 min ago; Claim kept, nothing released.
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.

@@ -100,3 +100,5 @@ Why: a reversible option after 15 min keeps work moving.
 - 1798370284 | ART-091 | Espera en tiempo (no posicion) para la confirmacion; el aspecto no cambia | Why: El segundo toque cae sobre Si, aprobar al abrirse la pregunta
 - 1798370566 | plan | joahan/joahan | tasks added: ART-096 | Why: backlog without PR (Plan-Channel: claims)
 - 1798370738 | deadline freeze/moved.6/1798380000 | FREEZE_MOVED | Freeze moved by joahan until 2026-12-27 14:00 UTC (epoch 1798380000): every task may be claimed and merged until then; after it the freeze holds again.
+- 1798373811 | deadline lease/ART-096/1798373443 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
+- 1798373811 | deadline abandoned/ART-096.lease/1798373443 | ABANDONED | ART-096 abandoned: lease expired 6 min ago; Claim kept, nothing released.

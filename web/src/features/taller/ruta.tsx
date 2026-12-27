@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Boton } from "../../lib/ui/Button";
+import { Boton, Enlace } from "../../lib/ui/Button";
 import { EstadoCargando, EstadoError, EstadoVacio } from "../../lib/ui/Estados";
 import { Chip, EncabezadoSeccion, Estadistica, InsigniaDato, Superficie } from "../../lib/ui/Piezas";
 import { DisenoVista, EncabezadoVista } from "../../lib/ui/Shell";
@@ -14,10 +14,12 @@ import {
   tocarAnular,
   type Accion,
 } from "./logica";
+import { CLAVE_ESPACIO_DEMO, CLAVE_SESION_LOTES, consultaDeLotes, decidirLotes, textoDeLotesAbiertos } from "./lotes";
 
 // P5 · Mi taller (receta lista): los lotes abiertos en columnas, el botón grande de avisar el siguiente paso.
-// La clave del taller se escribe en el campo y vive solo en la memoria de la pestaña; nunca va en la URL.
-// Los lotes llegan en la URL como ?lotes=1,2 (los ids que devuelve POST /api/espacios).
+// La clave del taller se escribe en el campo y vive solo en la memoria de la pestaña; nunca va en la URL ni en almacenamiento.
+// Los lotes llegan en la URL como ?lotes=1,2 (los ids que devuelve POST /api/espacios). Si la dirección no los trae,
+// se usan los de esta pestaña y, después, el lote de la demostración de este navegador (ver lotes.ts).
 
 /**
  * Turno de un lote. Mientras no esté "listo" no se puede tocar nada del lote: después de un aviso
@@ -34,9 +36,28 @@ type Carga = { tipo: "cargando" } | { tipo: "listo"; lotes: LoteVista[] } | { ti
 
 const formatoFecha = (iso: string) => new Date(iso).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" });
 
-function lotesDeLaURL(): number[] {
-  const crudo = new URLSearchParams(window.location.search).get("lotes") ?? "";
-  return crudo.split(",").map(Number).filter((n) => Number.isSafeInteger(n) && n > 0);
+/** Lee la dirección y los almacenes del navegador. Un almacén bloqueado (privado, sin permiso) cuenta como vacío. */
+function decisionInicial() {
+  const leer = (almacen: Storage, llave: string) => {
+    try {
+      return almacen.getItem(llave);
+    } catch {
+      return null;
+    }
+  };
+  return decidirLotes({
+    direccion: new URLSearchParams(window.location.search).get("lotes"),
+    sesion: leer(sessionStorage, CLAVE_SESION_LOTES),
+    demo: leer(localStorage, CLAVE_ESPACIO_DEMO),
+  });
+}
+
+function guardarLotesAbiertos(ids: number[]) {
+  try {
+    sessionStorage.setItem(CLAVE_SESION_LOTES, textoDeLotesAbiertos(ids));
+  } catch {
+    // Sin sessionStorage la pestaña solo pierde la memoria de lotes: la dirección sigue funcionando.
+  }
 }
 
 function tituloDelPaso(lote: LoteVista, accion: Accion): string | null {
@@ -116,7 +137,8 @@ export default function MiTaller() {
   const [clave, setClave] = useState<string | null>(null);
   const [borrador, setBorrador] = useState("");
   const [aviso, setAviso] = useState<string | null>(null);
-  const [ids] = useState(lotesDeLaURL);
+  const [decision] = useState(decisionInicial);
+  const ids = decision.ids;
   const [carga, setCarga] = useState<Carga>({ tipo: "cargando" });
   const [recargas, setRecargas] = useState(0);
   const [turnos, setTurnos] = useState<Record<number, Turno>>({});
@@ -128,17 +150,23 @@ export default function MiTaller() {
     return () => clearInterval(reloj);
   }, []);
 
+  // Si el lote vino de la pestaña o de la demostración, la dirección lo lleva: recargar y compartir funcionan.
   useEffect(() => {
-    if (clave === null) return;
-    if (ids.length === 0) {
-      setCarga({ tipo: "listo", lotes: [] });
-      return;
-    }
+    if (ids.length === 0 || decision.origen === "direccion") return;
+    history.replaceState(null, "", `${window.location.pathname}${consultaDeLotes(ids)}`);
+  }, [decision, ids]);
+
+  useEffect(() => {
+    if (clave === null || ids.length === 0) return;
     let vigente = true;
     // Una recarga del lote no borra lo que ya se ve: solo la primera vez muestra "cargando".
     setCarga((previo) => (previo.tipo === "listo" ? previo : { tipo: "cargando" }));
     Promise.all(ids.map((id) => cargarLote(id, clave)))
-      .then((lotes) => vigente && setCarga({ tipo: "listo", lotes }))
+      .then((lotes) => {
+        if (!vigente) return;
+        guardarLotesAbiertos(ids);
+        setCarga({ tipo: "listo", lotes });
+      })
       .catch((e: unknown) => {
         if (!vigente) return;
         if (e instanceof RechazoDelTaller && /clave/i.test(e.message)) {
@@ -219,6 +247,19 @@ export default function MiTaller() {
   function tocarAnularEn(lote: LoteVista) {
     const estado = tocarAnular({ fase: "listo" }, lote);
     if (estado.fase === "confirmando" && estado.accion) ponerTurno(lote.id, { fase: "confirmando", accion: estado.accion });
+  }
+
+  if (ids.length === 0) {
+    return (
+      <DisenoVista receta="lista">
+        <EncabezadoVista titulo="Mi taller" apoyo="Aquí avisas cada paso de tu pieza cuando empieza o termina." />
+        <Superficie className="flex max-w-[520px] flex-col items-start gap-4">
+          <EncabezadoSeccion titulo="Todavía no hay un lote abierto" />
+          <p className="text-lg text-text-2">Abre Mi taller desde la portada, en «Soy la maestra (demostración)».</p>
+          <Enlace variante="linea" tamano="md" href="/">Ir a la portada</Enlace>
+        </Superficie>
+      </DisenoVista>
+    );
   }
 
   if (clave === null) {

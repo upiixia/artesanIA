@@ -1,0 +1,12 @@
+# omar-8
+Agent: omar-8
+Started: 1798365920
+Events: 1
+Events-Since-Checkpoint: 1
+Checkpoints: 0
+Sessions: 1
+Last-Checkpoint: 0
+Last-Session: stable
+Updated: 1798365920
+Machine: 4845
+Machine-Seen: 1798365920

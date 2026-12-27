@@ -1,9 +1,9 @@
 # STATE
 
 Phase: execution
-Updated: 1798365678
-AVAILABLE: ART-047 ART-087 
-CLAIMED: ART-037 ART-045 ART-088 
+Updated: 1798365920
+AVAILABLE: ART-047 ART-087 ART-088 
+CLAIMED: ART-037 ART-045 
 BLOCKED: -
 REVIEW: ART-034 ART-085 
 INTEGRATED: (74; last 12) ... ART-074 ART-075 ART-076 ART-077 ART-078 ART-079 ART-080 ART-081 ART-082 ART-083 ART-084 ART-086 
@@ -14,7 +14,6 @@ ART-034 | REVIEW | omar-6 | until 1798379092
 ART-037 | CLAIMED | omar-7 | until 1798367325
 ART-045 | CLAIMED | omar-5 | until 1798368127
 ART-085 | REVIEW | mauro-5 | until 1798375255
-ART-088 | CLAIMED | mauro-3 | until 1798364678 (EXPIRED: release --expired --read-summary TOKEN)
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):

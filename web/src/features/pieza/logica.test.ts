@@ -53,3 +53,16 @@ test("recupera_el_espacio_guardado_o_pide_uno_nuevo", () => {
   assert.equal(leerEspacioGuardado(JSON.stringify({ piezaId: 0, loteId: 3 })), null, "un id que no es positivo no vale");
   assert.deepEqual(leerEspacioGuardado(JSON.stringify({ piezaId: 4, loteId: 8 })), { piezaId: 4, loteId: 8 });
 });
+
+test("si_no_se_sabe_si_quedo_apartado_el_reintento_usa_la_misma_llave", async () => {
+  const intentar = async (respuesta: { status: number; cuerpo: unknown }) =>
+    apartar({ loteId: 7, apodo: "Lupe", llave: "llave-de-prueba-0001", pedir: falso(respuesta).pedir });
+  // El servidor pudo guardar el lugar y perderse la respuesta: repetir con otra llave apartaría dos.
+  for (const respuesta of [{ status: 502, cuerpo: null }, { status: 201, cuerpo: null }]) {
+    const r = await intentar(respuesta);
+    assert.ok(!r.ok && r.mismaLlave, `con ${respuesta.status} se conserva la llave`);
+  }
+  // Un rechazo claro no guardó nada: el siguiente toque es otro intento.
+  const r = await intentar({ status: 409, cuerpo: { error: { codigo: "lote_lleno", mensaje: "Ya no hay lugares." } } });
+  assert.deepEqual(r, { ok: false, mensaje: "Ya no hay lugares.", mismaLlave: false });
+});

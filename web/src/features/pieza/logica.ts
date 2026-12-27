@@ -20,15 +20,16 @@ export const rutaMiPieza = (clave: string): string => `/mi-pieza/${encodeURIComp
 /**
  * Aparta un lugar. La llave (Idempotency-Key) la pone quien llama: una por toque, y la misma si reintenta.
  * Un error del servidor llega con su mensaje; una caída de red lanza excepción y la llave se conserva.
+ * `mismaLlave`: el lugar pudo quedar apartado aunque la respuesta no llegó bien; solo un 4xx dice que no.
  */
 export async function apartar(p: {
   loteId: number;
   apodo: string;
   llave: string;
   pedir: Pedir;
-}): Promise<{ ok: true; destino: string } | { ok: false; mensaje: string }> {
+}): Promise<{ ok: true; destino: string } | { ok: false; mensaje: string; mismaLlave: boolean }> {
   const error = validarApodo(p.apodo);
-  if (error) return { ok: false, mensaje: error };
+  if (error) return { ok: false, mensaje: error, mismaLlave: false };
   const r = await p.pedir("/api/apartados", {
     metodo: "POST",
     cuerpo: { loteId: p.loteId, apodo: p.apodo.trim().replace(/\s+/g, " ") },
@@ -37,7 +38,11 @@ export async function apartar(p: {
   const cuerpo = (r.cuerpo ?? {}) as { clave?: string; error?: { mensaje?: string } };
   if (r.status >= 200 && r.status < 300 && typeof cuerpo.clave === "string")
     return { ok: true, destino: rutaMiPieza(cuerpo.clave) };
-  return { ok: false, mensaje: cuerpo.error?.mensaje ?? "No pudimos apartar tu lugar. Tu lugar no se pierde, intenta otra vez." };
+  return {
+    ok: false,
+    mensaje: cuerpo.error?.mensaje ?? "No pudimos confirmar tu lugar. Vuelve a tocar Apartar: no se aparta dos veces.",
+    mismaLlave: r.status < 400 || r.status >= 500,
+  };
 }
 
 /** Sin lugares libres (o lote cerrado) el botón pide aviso en vez de apartar. */

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Boton } from "../../lib/ui/Button";
+import { Boton, Enlace } from "../../lib/ui/Button";
 import { EstadoCargando, EstadoError, EstadoVacio } from "../../lib/ui/Estados";
 import { Chip, EncabezadoSeccion, InsigniaDato, Superficie } from "../../lib/ui/Piezas";
 import { DisenoVista, EncabezadoVista } from "../../lib/ui/Shell";
@@ -25,6 +25,8 @@ async function cargarPieza(): Promise<Datos | null> {
       const pieza = r.cuerpo as PiezaApi;
       return { pieza, loteId: pieza.lote?.id ?? null };
     }
+    // Solo un 404 dice que la copia ya no existe: con otra falla se reintenta sin perder lo apartado.
+    if (r.status !== 404) throw new Error("pieza");
   }
   const espacio = await pedirApi("/api/espacios", { metodo: "POST", ...sinCuerpo });
   if (espacio.status >= 300) throw new Error("espacio");
@@ -62,6 +64,19 @@ export default function LaPieza() {
 
   useEffect(cargar, []);
 
+  // Al volver con "atrás" el navegador puede devolver la página tal como quedó, con el botón bloqueado.
+  useEffect(() => {
+    const alVolver = (e: PageTransitionEvent) => {
+      if (!e.persisted) return;
+      enCurso.current = false;
+      llave.current = null;
+      setEnviando(false);
+      cargar();
+    };
+    window.addEventListener("pageshow", alVolver);
+    return () => window.removeEventListener("pageshow", alVolver);
+  }, []);
+
   if (estado.tipo === "cargando") return <EstadoCargando />;
   if (estado.tipo === "error") return <EstadoError onReintentar={cargar} />;
   if (estado.tipo === "sin-pieza") return <EstadoVacio />;
@@ -82,18 +97,18 @@ export default function LaPieza() {
     llave.current ??= nuevaLlave();
     try {
       const r = await apartar({ loteId, apodo, llave: llave.current, pedir: pedirApi });
-      llave.current = null;
       if (r.ok) {
+        // El botón se queda bloqueado mientras carga Mi pieza: otro toque apartaría otro lugar.
         window.location.assign(r.destino);
         return;
       }
+      if (!r.mismaLlave) llave.current = null;
       setMensaje(r.mensaje);
     } catch {
       setMensaje("No se envió. Vuelve a tocar Apartar.");
-    } finally {
-      enCurso.current = false;
-      setEnviando(false);
     }
+    enCurso.current = false;
+    setEnviando(false);
   }
 
   return (
@@ -164,9 +179,9 @@ export default function LaPieza() {
         ) : (
           <div className="flex flex-col gap-3">
             <p className="text-lg text-text-2">Ya no hay lugares libres en este lote.</p>
-            <Boton type="button" variante="linea" tamano="md" disabled>
+            <Enlace href={`/avisos?pieza=${pieza.id}`} variante="linea" tamano="md" className="self-start">
               Avísame
-            </Boton>
+            </Enlace>
           </div>
         )}
       </Superficie>

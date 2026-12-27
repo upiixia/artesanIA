@@ -90,5 +90,6 @@ export function crearIa({ motor, registrar, tiempoMaximoMs = TIEMPO_MAXIMO_MS }:
     dibujarComponente: (e) => llamar("dibujar-componente", e),
     revisarDibujo: (e) => llamar("revisar-dibujo", e),
     reconocerPaso: (e) => llamar("reconocer-paso", e),
+    generarPreguntas: (e) => llamar("generar-preguntas", e),
   };
 }

@@ -1,0 +1,43 @@
+{
+  "uso": "extraer-pasos",
+  "nota": "Ejemplo ficticio. Escrita por el equipo. Falta grabarla de un modelo real.",
+  "salida": {
+    "pasos": [
+      {
+        "titulo": "Lavar la lana",
+        "cita": "Primero lavo la lana en una cubeta con agua",
+        "duracionDicha": null
+      },
+      {
+        "titulo": "Secar al sol",
+        "cita": "La pongo a secar al sol como tres días",
+        "duracionDicha": "como tres días"
+      },
+      {
+        "titulo": "Cardar la lana",
+        "cita": "Ya seca la cardo con dos cardas de madera, sobre la mesa",
+        "duracionDicha": null
+      },
+      {
+        "titulo": "Hilar en la rueca",
+        "cita": "Luego la hilo en la rueca, con las manos siempre parejas",
+        "duracionDicha": null
+      },
+      {
+        "titulo": "Teñir las madejas",
+        "cita": "Después tiño las madejas con grana, a fuego de leña",
+        "duracionDicha": null
+      },
+      {
+        "titulo": "Tejer en el telar",
+        "cita": "Ya que tengo los colores tejo el tapete en el telar",
+        "duracionDicha": null
+      },
+      {
+        "titulo": "Anudar los flecos",
+        "cita": "Y al final corto los hilos y anudo los flecos en la mesa",
+        "duracionDicha": null
+      }
+    ]
+  }
+}

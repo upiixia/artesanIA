@@ -11,4 +11,5 @@ export const MODELOS: Record<Uso, string | null> = {
   "dibujar-componente": "claude-opus-5-6",
   "revisar-dibujo": "claude-opus-5-6",
   "reconocer-paso": "claude-opus-5-6",
+  "generar-preguntas": "claude-opus-5-6",
 };

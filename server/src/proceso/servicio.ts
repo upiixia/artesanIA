@@ -2,6 +2,7 @@ import { citaExiste } from "../../../shared/reglas/reglas.js";
 import { ErrorDeIa } from "../ia/interfaces.js";
 import type { Ia } from "../ia/interfaces.js";
 import type { AlmacenProcesos, Biblioteca, Cambio, PasoDeProceso, Proceso } from "./almacen.js";
+import type { Dibujante } from "./dibujos.js";
 import { ErrorProceso } from "./errores.js";
 import { componentesPara, escenaPorDefecto, escenaValida, idDePaso, idsDePasos, MAXIMO_PASOS } from "./escenas.js";
 
@@ -12,6 +13,10 @@ export type Dependencias = {
   ia: Ia | null;
   /** true si el motor activo es el de respuestas grabadas: la pantalla lo dice. */
   grabada: boolean;
+  /** Manda a dibujar lo que falta. Sin él, las escenas se quedan con sus sustitutos. */
+  dibujante?: Dibujante;
+  /** Busca preguntas con fuente para el proceso ya generado. */
+  preguntar?: (procesoId: number) => Promise<unknown>;
 };
 
 /** Tope del relato: el mismo que el texto de una transcripción. */
@@ -116,6 +121,25 @@ export async function generarProceso(d: Dependencias, id: number): Promise<void>
     if (p.estado !== "generando") return { proceso: p };
     return { proceso: { ...p, estado: "borrador", pasos }, preguntasNuevas: preguntas };
   });
+}
+
+/**
+ * El camino completo tras recibir un relato: pasos y escenas, y después, sin que nadie espere, las preguntas con
+ * fuente y los dibujos que faltan. Si uno de los dos falla, el otro sigue y el proceso queda como está.
+ */
+export async function generarYCompletar(d: Dependencias, id: number): Promise<void> {
+  await generarProceso(d, id);
+  const proceso = await leerProceso(d, id);
+  if (proceso?.estado !== "borrador" || !proceso.pasos.length) return;
+  const partes = await Promise.allSettled([d.preguntar?.(id), dibujarFaltantes(d, proceso)]);
+  for (const r of partes)
+    if (r.status === "rejected") console.error(`El proceso ${id} quedó sin completar:`, r.reason instanceof Error ? r.reason.message : r.reason);
+}
+
+/** Encarga y hace los dibujos que faltan. Llamarla de más no encarga ni paga dos veces. */
+export async function dibujarFaltantes(d: Dependencias, proceso: Proceso): Promise<void> {
+  await d.dibujante?.encargar(proceso);
+  await d.dibujante?.avanzar();
 }
 
 export async function leerProceso(d: Dependencias, id: number): Promise<Proceso | null> {

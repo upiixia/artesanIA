@@ -26,3 +26,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1798346210 | ART-063 | follow-up of ART-017 by cristopher-12: La pieza publica no delata el paso reservado, reiniciar dos veces no deja copias sueltas y sus consultas se prueban en MySQL | Why: same Paths, no scope change
 - 1798347996 | deadline lease/ART-005/1798347709 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 - 1798347996 | deadline abandoned/ART-005.lease/1798347709 | ABANDONED | ART-005 abandoned: lease expired 4 min ago; Claim kept, nothing released.
+- 1798348298 | allow | cristopher | test change: ART-063 | Why: El identificador real delata el paso reservado; ahora se espera reservado-5

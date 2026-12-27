@@ -54,7 +54,7 @@ export default function RutaPreguntas() {
           sinPreguntas={
             <Superficie className="flex flex-col gap-2">
               <div role="status"><EncabezadoSeccion titulo="No hay preguntas por contestar" /></div>
-              <p className="text-lg text-text-2">Las que saltaste no vuelven a salir.</p>
+              <p className="text-lg text-text-2">Ya puedes volver a tu proceso. Las que se saltan no vuelven a salir.</p>
             </Superficie>
           }
         />

@@ -1,6 +1,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1798339117	hook-digest	-	0	-	3000	-	claude-code
 1798339131	status	-	0	-	2000	init	claude-code
 1798339138	status	-	0	-	0	init	claude-code
@@ -1897,3 +1898,94 @@
 1798374908	status	ART-047	0	-	1000	cris-terminal-9	claude-code
 1798374910	status	ART-088	0	-	1000	cris-terminal-9	claude-code
 1798374920	review	ART-092	0	-	5000	cristopher-1	claude-code
+1798374934	review	ART-099	0	-	7000	cristopher-1	claude-code
+1798374929	hook-digest	-	0	-	15000	-	claude-code
+1798374944	status	ART-088	0	-	1000	cristopher-5	claude-code
+1798374946	status	ART-099	0	-	1000	cristopher-1	claude-code
+1798374947	status	ART-099	0	-	2000	cristopher-1	claude-code
+1798375566	red	ART-089	0	-	1000	cristopher-43	claude-code
+1798375566	clock	-	2	-	0	-	claude-code
+1798374968	status	-	0	-	1000	-	claude-code
+1798374965	integrate	ART-047	0	-	5000	cris-terminal-9	claude-code
+1798375566	board	-	0	-	2000	-	claude-code
+1798374970	status	ART-047	0	-	2000	cris-terminal-9	claude-code
+1798374972	status	ART-088	0	-	2000	cris-terminal-9	claude-code
+1798374974	status	ART-089	0	-	2000	cris-terminal-9	claude-code
+1798374967	merge	ART-096	0	-	89000	cristopher-41	claude-code
+1798374976	status	ART-096	0	-	3000	cris-terminal-9	claude-code
+1798374980	status	ART-100	0	-	1000	cris-terminal-9	claude-code
+1798374989	wait	ART-096	0	-	351000	cris-terminal-6	claude-code
+1798374988	status	-	0	-	3000	-	claude-code
+1798375566	board	-	0	-	2000	-	claude-code
+1798375005	status	ART-097	0	-	2000	cris-terminal-6	claude-code
+1798375008	claim	ART-097	0	-	5000	cris-terminal-6	claude-code
+1798375013	inbox	-	0	-	1000	cris-terminal-6	claude-code
+1798375030	status	-	0	-	2000	-	claude-code
+1798375030	status	ART-097	0	-	3000	cris-terminal-6	claude-code
+1798375055	status	ART-097	0	-	3000	cris-terminal-6	claude-code
+1798375058	lint	-	0	-	6000	cris-terminal-6	claude-code
+1798375566	red	ART-097	1	-	9000	cris-terminal-6	claude-code
+1798375093	status	-	0	-	1000	-	claude-code
+1798375108	review	ART-088	0	-	6000	cristopher-5	claude-code
+1798375116	status	ART-088	0	-	2000	-	claude-code
+1798375126	status	ART-089	0	-	1000	cristopher-43	claude-code
+1798375129	status	-	0	-	2000	-	claude-code
+1798375566
+1798375140	status	ART-045	1	-	1000	-	claude-code
+1798375566
+1798375141	status	ART-091	1	-	1000	-	claude-code
+1798375566
+1798375143	status	ART-096	1	-	1000	-	claude-code
+1798375566
+1798375144	status	ART-100	1	-	1000	-	claude-code
+1798375155	status	-	0	-	2000	-	claude-code
+1798375191	merge	ART-088	0	-	43000	cristopher-40	claude-code
+1798375195	wait	ART-088	0	-	485000	cristopher-42	claude-code
+1798375201	status	ART-088	0	-	2000	cristopher-42	claude-code
+1798375566
+1798375206	status	ART-088	1	-	2000	-	claude-code
+1798375208	status	ART-090	0	-	2000	-	claude-code
+1798375201	done	ART-092	0	-	15000	cristopher-44	claude-code
+1798375217	status	-	0	-	2000	-	claude-code
+1798375220	status	ART-090	0	-	2000	cristopher-42	claude-code
+1798375223	claim	ART-090	0	-	3000	cristopher-42	claude-code
+1798375227	inbox	-	0	-	1000	cristopher-42	claude-code
+1798375225	done	ART-089	0	-	11000	cristopher-43	claude-code
+1798375237	status	-	0	-	2000	cristopher-43	claude-code
+1798375243	review	ART-092	0	-	4000	cristopher-5	claude-code
+1798375247	review	ART-089	0	-	6000	cristopher-5	claude-code
+1798375566	board	-	0	-	2000	-	claude-code
+1798375266	status	ART-092	0	-	1000	-	claude-code
+1798375566	red	ART-090	0	-	0	cristopher-42	claude-code
+1798375279	status	-	0	-	3000	-	claude-code
+1798375342	status	-	0	-	1000	-	claude-code
+1798375341	review	ART-092	0	-	6000	cristopher-5	claude-code
+1798375350	status	ART-089	0	-	1000	-	claude-code
+1798375361	review	ART-099	0	-	5000	cristopher-1	claude-code
+1798375387	status	ART-089	0	-	1000	-	claude-code
+1798375566
+1798375397	status	ART-047	1	-	1000	-	claude-code
+1798375398	status	-	0	-	1000	-	claude-code
+1798375399	merge	ART-099	3	-	4000	cristopher-7	claude-code
+1798375404	status	-	0	-	1000	-	claude-code
+1798375423	followup	ART-047	0	-	3000	cristopher-46	claude-code
+1798375432	status	ART-101	0	-	2000	cristopher-46	claude-code
+1798375436	claim	ART-101	0	-	5000	cristopher-46	claude-code
+1798375442	inbox	-	0	-	1000	cristopher-46	claude-code
+1798375448	merge	ART-099	3	-	4000	cristopher-7	claude-code
+1798375466	status	-	0	-	2000	-	claude-code
+1798375453	done	ART-090	0	-	16000	cristopher-42	claude-code
+1798375469	status	-	0	-	4000	cristopher-42	claude-code
+1798375472	merge	ART-092	0	-	56000	cristopher-44	claude-code
+1798375480	review	ART-090	0	-	4000	cristopher-1	claude-code
+1798375485	review	ART-089	0	-	20000	cristopher-5	claude-code
+1798375490	status	ART-090	0	-	1000	cristopher-1	claude-code
+1798375491	status	ART-092	0	-	1000	-	claude-code
+1798375492	status	ART-089	0	-	2000	-	claude-code
+1798375498	merge	ART-099	3	-	4000	cristopher-7	claude-code
+1798375566	red	ART-101	0	-	2000	cristopher-46	claude-code
+1798375528	status	-	0	-	3000	-	claude-code
+1798375538	status	-	0	-	3000	-	claude-code
+1798375539	done	ART-097	3	red-missing	9000	cris-terminal-6	claude-code
+1798375548	merge	ART-099	3	-	3000	cristopher-7	claude-code
+1798375551	done	ART-097	0	-	11000	cris-terminal-6	claude-code

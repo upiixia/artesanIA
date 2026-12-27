@@ -44,3 +44,34 @@ test("la_ventana_se_reinicia_con_el_tiempo", async (t) => {
   assert.equal((await pedir("/api/lotes")).status, 200);
   assert.equal((await pedir("/api/lotes")).status, 429);
 });
+
+test("escribir_la_direccion_de_otra_forma_no_abre_otra_cuenta", async (t) => {
+  const limite = limitar({ ventanaMs: 60_000, maximo: 1, ahora: () => 0 });
+  const responder: RequestHandler = (_req, res) => void res.json({ ok: true });
+  // Como en app.ts: las rutas viven en un Router montado bajo /api, y a veces el id está en el montaje.
+  const app = express();
+  const procesos = express.Router();
+  procesos.post("/procesos", limite, responder);
+  const lote = express.Router({ mergeParams: true });
+  lote.post("/interpretar", limite, responder);
+  app.use("/api", procesos);
+  app.use("/api/lotes/:id", lote);
+  const todo = express.Router();
+  todo.use(limitar({ ventanaMs: 60_000, maximo: 1, ahora: () => 0 }));
+  todo.post(["/a", "/b"], responder);
+  app.use("/todo", todo);
+  const servidor = app.listen(0, "127.0.0.1");
+  await new Promise((listo) => servidor.once("listening", listo));
+  t.after(() => new Promise((listo) => servidor.close(listo)));
+  const { port } = servidor.address() as AddressInfo;
+  const estados = async (...rutas: string[]) => {
+    const r: number[] = [];
+    for (const ruta of rutas) r.push((await fetch(`http://127.0.0.1:${port}${ruta}`, { method: "POST" })).status);
+    return r;
+  };
+
+  assert.deepEqual(await estados("/api/procesos", "/API/procesos", "/api/PROCESOS/", "/api/procesos?x=1"), [200, 429, 429, 429]);
+  assert.deepEqual(await estados("/api/lotes/1/interpretar", "/api/lotes/2/interpretar"), [200, 429]);
+  // Puesto con `use` cuenta todo lo que cubre en una sola cuenta.
+  assert.deepEqual(await estados("/todo/a", "/todo/b"), [200, 429]);
+});

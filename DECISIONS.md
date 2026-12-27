@@ -28,3 +28,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1798347996 | deadline abandoned/ART-005.lease/1798347709 | ABANDONED | ART-005 abandoned: lease expired 4 min ago; Claim kept, nothing released.
 - 1798348298 | allow | cristopher | test change: ART-063 | Why: El identificador real delata el paso reservado; ahora se espera reservado-5
 - 1798348623 | ART-064 | follow-up of ART-051 by cristopher-13: El lote y Mi pieza no dicen cual es el paso reservado | Why: same Paths, no scope change
+- 1798348768 | ART-065 | follow-up of ART-052 by cristopher-14: Al reordenar los pasos, cada uno conserva su escena grabada | Why: same Paths, no scope change

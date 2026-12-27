@@ -799,3 +799,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - El lote y Mi pieza no dicen cual es el paso reservado
 - **Verify:** `npx tsx --test server/src/rutas/lotes.test.ts`
+
+## ART-065 · Al reordenar los pasos, cada uno conserva su escena grabada (follow-up of ART-052)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** ART-052
+- **Follow-up of:** ART-052
+- **Paths:** server/src/ia/interfaces.ts, server/src/ia/fakes.ts, server/src/ia/fakes.test.ts, server/src/ia/modelos.ts, server/src/ia/proveedor.ts, demo/respuestas/
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - Al reordenar los pasos, cada uno conserva su escena grabada
+- **Verify:** `npx tsx --test server/src/ia/fakes.test.ts`

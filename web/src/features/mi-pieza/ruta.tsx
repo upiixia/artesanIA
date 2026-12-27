@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Boton, Enlace } from "../../lib/ui/Button";
 import { Chip, EncabezadoSeccion, InsigniaDato, Superficie } from "../../lib/ui/Piezas";
 import { EstadoCargando, EstadoError, EstadoVacio } from "../../lib/ui/Estados";
@@ -6,7 +6,8 @@ import { DisenoVista, EncabezadoVista } from "../../lib/ui/Shell";
 import { Escena } from "../../lib/motor/Escena";
 import { AvisameAqui } from "../../lib/notificaciones/AvisameAqui";
 import { FotoDelPaso } from "../foto-del-dia/FotoDelPaso";
-import type { FotoDeAviso } from "../foto-del-dia/logica";
+import { fechaDeFoto, type FotoDeAviso } from "../foto-del-dia/logica";
+import { useSrcDeFoto } from "../foto-del-dia/useFoto";
 import { COMPONENTES, PIEZA_JARRA } from "./recursos";
 import { interpretarRespuesta } from "./consulta";
 import { fotoDelPasoVisto, pedirFotos } from "./fotos";
@@ -115,11 +116,6 @@ function useMiPieza(clave: string | null, version: number): Estado {
 
 const MOVIL = "(max-width: 767px)";
 const enMovil = () => window.matchMedia(MOVIL).matches;
-function alCambiarDeTamano(avisar: () => void) {
-  const medida = window.matchMedia(MOVIL);
-  medida.addEventListener("change", avisar);
-  return () => medida.removeEventListener("change", avisar);
-}
 
 function SinDibujo({ texto }: { texto: string }) {
   return (
@@ -174,8 +170,7 @@ function PiezaMiPieza({ pieza, apodo, avisame }: { pieza: PiezaVista; apodo: str
       ancla.current?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
 
-  // En celular la foto empujaría el nombre y el paso fuera de la primera vista: van antes que ella.
-  const arriba = useSyncExternalStore(alCambiarDeTamano, enMovil) && foto !== null;
+  const fotoSrc = useSrcDeFoto(foto);
   const queEs = (
     <>
       {pieza.ficticio && <InsigniaDato>Ejemplo ficticio</InsigniaDato>}
@@ -190,30 +185,33 @@ function PiezaMiPieza({ pieza, apodo, avisame }: { pieza: PiezaVista; apodo: str
 
   return (
     <DisenoVista receta="panel">
-      <div ref={ancla} className="mx-auto flex w-full max-w-[352px] flex-col gap-3 md:max-w-[704px] md:[&_img]:max-h-[36vh] max-md:[&_img]:max-h-[22vh]">
-        {arriba && <div className="flex flex-col gap-2">{queEs}</div>}
-        {escena || foto ? (
+      <div ref={ancla} className="mx-auto flex w-full max-w-[352px] flex-col gap-3 md:max-w-[704px]">
+        {escena ? (
           <FotoDelPaso
-            foto={foto}
+            foto={null}
             paso={visto.texto}
-            dibujo={escena
-              ? <Escena escena={escena} componentes={COMPONENTES} pieza={PIEZA_JARRA} texto={esViendoActual ? pieza.paso.texto : textoVisto} />
-              : <SinDibujo texto={visto.texto} />}
+            dibujo={<Escena escena={escena} componentes={COMPONENTES} pieza={PIEZA_JARRA} texto={esViendoActual ? pieza.paso.texto : textoVisto} />}
           />
         ) : (
           <SinDibujo texto={visto.texto} />
+        )}
+        {avisame}
+        {fotoSrc && foto && (
+          <figure className="flex w-full max-w-[352px] flex-col gap-2 self-start">
+            <img src={fotoSrc} alt={`Foto del taller del paso ${visto.texto}, ${fechaDeFoto(foto.fecha)}`} className="h-auto w-full rounded-[var(--radius-lg)]" />
+            <figcaption className="text-base text-text-2">Foto del taller, {fechaDeFoto(foto.fecha)}</figcaption>
+          </figure>
         )}
       </div>
 
       <Superficie className="flex flex-col gap-5">
         <div className="flex flex-col gap-3">
-          {!arriba && queEs}
+          {queEs}
           {esViendoActual && pieza.confirmo && pieza.desde && (
             <p className="text-base text-text-2">{pieza.confirmo}, {pieza.desde}.</p>
           )}
           {visto.cita && <p className="text-lg text-text [overflow-wrap:anywhere]">“{visto.cita}”</p>}
         </div>
-        {avisame}
         {navegables.length > 1 && (
           <div className="grid grid-cols-2 gap-2">
             <Boton variante="linea" tamano="sm" className="whitespace-nowrap px-2" disabled={indiceVisto <= 0} onClick={() => elegirPaso(navegables[indiceVisto - 1].numero)}>

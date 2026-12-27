@@ -1,0 +1,52 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Albert+Sans:wght@400;600;700&display=swap");
+@import "tailwindcss";
+
+/* Tokens del design lock (web/DESIGN.md). Un solo lugar para el color, el tipo y la forma. */
+@theme {
+  --color-bg: #f6efe2;          /* taller de día: papel cálido */
+  --color-surface: #fffaf1;     /* un solo nivel de contenedor */
+  --color-text: #1d1a16;
+  --color-text-2: #5b5147;      /* 6:1 sobre --bg */
+  --color-line: #d9ccb4;        /* hairline 1px */
+  --color-accent: #2446c8;      /* cobalto de pincel: la acción principal */
+  --color-accent-ink: #ffffff;
+  --color-amber: #f2a33a;       /* luz de horno y ventana: el momento de marca */
+  --color-amber-ink: #1d1a16;
+  --color-ok: #2f6b43;          /* verde de la planta: datos listos */
+  --color-ok-ink: #ffffff;
+  --color-warn: #b7791f;        /* apartado por confirmar */
+  --color-warn-ink: #1d1a16;
+  --color-bad: #a13d2d;         /* barro roto, no hay lugar */
+  --color-bad-ink: #ffffff;
+  --color-clay: #c9a77a;        /* barro crudo */
+  --color-wood: #d9b98a;        /* madera clara de la repisa */
+  --color-dark: #14120f;        /* marco oscuro del encuadre de la escena */
+
+  --font-display: "DM Serif Display", Georgia, serif;
+  --font-body: "Albert Sans", system-ui, sans-serif;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 24px;
+}
+
+@layer base {
+  html, body {
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: 18px;
+    line-height: 1.5;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-amber);
+    outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

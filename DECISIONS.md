@@ -71,3 +71,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1798357155 | ART-037 | acepta E2E_URL o levanta el servidor con DATABASE_URL | Why: sirve en local y en la URL publica
 - 1798357159 | ART-083 | va encima de ART-073 y reutiliza dibujosVigentes y dibujosDeEscena | Why: no duplicar
 - 1798357271 | ART-084 | follow-up of ART-009 by joahan-7: El lote abre el lote de la demostracion desde la barra y dice en que paso va | Why: same Paths, no scope change
+- 1798357373 | ART-073 | La pieza queda en ART-083 | Why: follow-up registrado

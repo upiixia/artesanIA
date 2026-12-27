@@ -1,7 +1,7 @@
 # STATE
 
 Phase: execution
-Updated: 1798357370
+Updated: 1798357373
 AVAILABLE: ART-034 ART-044 ART-045 ART-047 
 CLAIMED: ART-030 ART-037 ART-069 ART-070 ART-081 ART-082 ART-083 ART-084 
 BLOCKED: -
@@ -16,7 +16,7 @@ ART-030 | CLAIMED | mauro-1 | until 1798359127
 ART-037 | CLAIMED | cristopher-30 | until 1798359855
 ART-069 | CLAIMED | mauro-4 | until 1798358588
 ART-070 | CLAIMED | mauro-5 | until 1798359024
-ART-073 | REVIEW | cris-terminal-1 | until 1798371711
+ART-073 | REVIEW | cris-terminal-1 | until 1798371773
 ART-078 | REVIEW | cris-terminal-4 | until 1798370767
 ART-081 | CLAIMED | joahan-4 | until 1798359248
 ART-082 | CLAIMED | joahan-3 | until 1798359262
@@ -25,11 +25,11 @@ ART-084 | CLAIMED | joahan-7 | until 1798360022
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1798356499 | ART-082 | follow-up of ART-025 by joahan-3: Mi taller abre el lote de la demostracion cuando la direccion no trae lotes | Why: same Paths, no scope change
 - 1798356961 | ART-083 | follow-up of ART-063 by cristopher-7: La pieza entrega los dibujos aprobados de su proceso | Why: same Paths, no scope change
 - 1798357155 | ART-037 | acepta E2E_URL o levanta el servidor con DATABASE_URL | Why: sirve en local y en la URL publica
 - 1798357159 | ART-083 | va encima de ART-073 y reutiliza dibujosVigentes y dibujosDeEscena | Why: no duplicar
 - 1798357271 | ART-084 | follow-up of ART-009 by joahan-7: El lote abre el lote de la demostracion desde la barra y dice en que paso va | Why: same Paths, no scope change
+- 1798357373 | ART-073 | La pieza queda en ART-083 | Why: follow-up registrado
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.

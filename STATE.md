@@ -1,7 +1,7 @@
 # STATE
 
 Phase: execution
-Updated: 1798357414
+Updated: 1798357434
 AVAILABLE: ART-034 ART-044 ART-045 ART-047 
 CLAIMED: ART-030 ART-037 ART-069 ART-070 ART-081 ART-083 ART-084 
 BLOCKED: -
@@ -25,11 +25,11 @@ ART-084 | CLAIMED | joahan-7 | until 1798360022
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1798356961 | ART-083 | follow-up of ART-063 by cristopher-7: La pieza entrega los dibujos aprobados de su proceso | Why: same Paths, no scope change
 - 1798357155 | ART-037 | acepta E2E_URL o levanta el servidor con DATABASE_URL | Why: sirve en local y en la URL publica
 - 1798357159 | ART-083 | va encima de ART-073 y reutiliza dibujosVigentes y dibujosDeEscena | Why: no duplicar
 - 1798357271 | ART-084 | follow-up of ART-009 by joahan-7: El lote abre el lote de la demostracion desde la barra y dice en que paso va | Why: same Paths, no scope change
 - 1798357373 | ART-073 | La pieza queda en ART-083 | Why: follow-up registrado
+- 1798357434 | ART-085 | follow-up of ART-005 by mauro-2: La barra de vistas cabe completa en el celular | Why: same Paths, no scope change
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.

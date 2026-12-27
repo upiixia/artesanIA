@@ -518,3 +518,18 @@ Append-only; the last section of an ID replaces its section in the backlog. Why:
 - **Verify:** `npm run build && npx tsx --test server/src/rutas/audio-paso.test.ts`
 - **Next step:** `server/src/rutas/audio-paso.test.ts` con almacén Fake
 
+
+## ART-045 · La voz de la maestra en cada paso
+
+- **Type:** feature
+- **Priority:** P2
+- **Estimate:** 60 min
+- **Rubric / Spec:** C5 · `IDEA.md` §9 bloque 11, §9 ética
+- **Depends on:** ART-001, ART-029, ART-031, ART-042
+- **Paths:** server/src/rutas/audio-paso.ts, server/src/rutas/audio-paso.test.ts, web/src/lib/audio-paso/, server/src/db/migraciones/indice.ts, web/src/lib/voz/Grabadora.tsx, server/src/proceso/almacen-mysql.ts
+- **Freeze-Allowed:** no
+- **Acceptance:** La maestra da permiso aparte para publicar su voz en un paso; sin ese permiso el audio no se guarda, Cada paso con audio tiene un botón para oírlo; nunca suena solo. Puede retirarlo
+- **Tests:** sin_permiso_el_audio_no_se_guarda, retirar_el_audio_lo_borra, el_audio_nunca_suena_solo
+- **Verify:** `npm run build && npx tsx --test server/src/rutas/audio-paso.test.ts`
+- **Next step:** `server/src/rutas/audio-paso.test.ts` con almacén Fake
+

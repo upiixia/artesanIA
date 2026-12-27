@@ -8,7 +8,7 @@
 | Equipo | UPIIXIA |
 | Oficio | Cerámica mayólica |
 | Localidad | Dolores Hidalgo, Guanajuato |
-| Enlace funcional | PENDIENTE: dirección pública de Think4ever |
+| Enlace funcional | https://cell-ssm-use1-0005.us.portal.think4ever.com/project-08ba66a2c5/8473b20fea/ |
 | Repositorio | https://github.com/upiixia/artesanIA |
 | Video | PENDIENTE: enlace al video de hasta 2 minutos |
 | Capturas del MCP de Think4ever | PENDIENTE: `claude mcp list` y `/mcp`, en PNG, JPG o WebP y sin el token a la vista |

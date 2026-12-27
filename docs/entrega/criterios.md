@@ -2,7 +2,7 @@
 
 Los criterios completos están en `IDEA.md` §11.
 
-**En la URL pública:** los 18 están **no medidos**. La app todavía no tiene dirección pública. Después de publicar, una persona repite esta tabla y anota el commit.
+**En la URL pública** (https://cell-ssm-use1-0005.us.portal.think4ever.com/project-08ba66a2c5/8473b20fea/), el 27 de diciembre a las 05:07, con el código de `main` en el commit `7081409` y respuestas grabadas: en un navegador sin sesión, a 390 px, abrió la portada, **Ver la jarra**, apartó con un apodo, llegó a Mi pieza, la dirección de Mi pieza abrió otra vez al recargarla y la barra llevó a El lote, La pieza, Mi taller e Inicio, sin errores en la consola ni respuestas de error. Eso cubre el lado del cliente de A16. El lado de la maestra y los otros 17 criterios siguen **no medidos** ahí: una persona repite esta tabla y anota el commit.
 
 **En una computadora del equipo**, el 27 de diciembre, con respuestas grabadas (`DEMO_MODE=1`):
 - Recorrido en Edge con dos ventanas (`e2e/recorrido.py`), servidor compilado y MySQL 8.4 real: **3 pasan, 0 fallan**. Commit `56377cc`, de la rama `feat/art-037`. Esa prueba **todavía no está en `main`**: entra con ART-037.
@@ -28,7 +28,7 @@ Los criterios completos están en `IDEA.md` §11.
 | A13 | Con el MCP o la IA apagados, el flujo se completa a mano | no medido | pasa | `con_el_mcp_apagado_no_hay_preguntas_y_el_flujo_sigue`, `con_la_ia_apagada_se_agregan_pasos_a_mano` (prueba de código) |
 | A14 | Si no reconoce el paso avisado, pregunta y no cambia nada | no medido | pasa | `si_no_reconoce_el_paso_pregunta_y_no_cambia_nada` (prueba de código) |
 | A15 | El costo y lo que le queda no salen al cliente | no medido | pasa | MySQL: `ninguna_respuesta_publica_trae_el_costo_ni_lo_que_le_queda` |
-| A16 | Abre en ventana privada, sin sesión, y deja recorrer los dos lados | no medido | pasa | Navegador, contextos sin cookies ni datos guardados, del lado del cliente y de la maestra (`e2e/recorrido.py`) |
+| A16 | Abre en ventana privada, sin sesión, y deja recorrer los dos lados | pasa en parte: lado del cliente; el de la maestra, no medido | pasa | Navegador, contextos sin cookies ni datos guardados, del lado del cliente y de la maestra (`e2e/recorrido.py`) |
 | A17 | Dos visitas no se afectan y "Reiniciar" solo borra la propia | no medido | pasa | MySQL: `el_camino_de_la_demo_pasa_de_punta_a_punta` abre dos visitas y reinicia una; `sembrar_otro_espacio_no_toca_el_primero` |
 | A18 | Con movimiento reducido no hay animación automática | no medido | pasa en parte | Navegador, 390, comparando 8 cuadros del dibujo (`e2e/recorrido.py`). Recorrer los pasos con botones: no medido |
 
@@ -52,7 +52,7 @@ En una de nuestras computadoras con Windows, el Chromium de Playwright se quedó
 En la dirección pública:
 
 ```bash
-E2E_URL=https://DIRECCION-PUBLICA python3 e2e/recorrido.py
+E2E_URL=https://cell-ssm-use1-0005.us.portal.think4ever.com/project-08ba66a2c5/8473b20fea/ python3 e2e/recorrido.py
 ```
 
 Con la base de datos de esta máquina:

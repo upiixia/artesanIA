@@ -13,7 +13,7 @@ export const MAXIMO_LETRAS = 500;
  * `POST /api/lotes/:id/interpretar`: del aviso del taller (texto o voz ya transcrita) a un paso propuesto.
  * Nunca registra un evento: eso lo hace el botón Confirmar con `POST /api/lotes/:id/eventos`.
  */
-export function rutaInterpretar({ almacen, ia }: { almacen: AlmacenLotes; ia: ReconocedorDePaso }): Router {
+export function rutaInterpretar({ almacen, ia, grabada = false }: { almacen: AlmacenLotes; ia: ReconocedorDePaso; grabada?: boolean }): Router {
   const ruta = Router();
   ruta.post("/lotes/:id/interpretar", limitar({ ventanaMs: 60_000, maximo: 10 }), manejar(async (req, res) => {
     const id = Number(req.params.id);
@@ -33,7 +33,7 @@ export function rutaInterpretar({ almacen, ia }: { almacen: AlmacenLotes; ia: Re
       return responderError(res, 400, "texto-invalido", `Di o escribe qué hiciste, en ${MAXIMO_LETRAS} letras como máximo.`);
 
     try {
-      res.json(await proponerPaso(ia, texto, lote));
+      res.json(await proponerPaso(ia, texto, lote, grabada));
     } catch (e) {
       if (!(e instanceof ErrorDeIa)) throw e;
       console.error("No se pudo interpretar el aviso:", e.codigo);
@@ -45,10 +45,13 @@ export function rutaInterpretar({ almacen, ia }: { almacen: AlmacenLotes; ia: Re
 
 export default ({ pool }: { pool: Pool | null }): Router => {
   const ruta = Router();
-  if (pool)
+  if (pool) {
+    const motor = elegirMotor(process.env);
     ruta.use(rutaInterpretar({
       almacen: almacenLotesMysql(pool),
-      ia: crearIa({ motor: elegirMotor(process.env), registrar: registrarEnMysql(pool) }),
+      ia: crearIa({ motor, registrar: registrarEnMysql(pool) }),
+      grabada: motor.grabado,
     }));
+  }
   return ruta;
 };

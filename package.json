@@ -8,7 +8,7 @@
   },
   "scripts": {
     "build": "vite build web && tsc -p server",
-    "start": "node server/dist/index.js",
+    "start": "node server/dist/server/src/index.js",
     "dev:web": "vite web",
     "test": "tsx --test server/src/*.test.ts"
   },

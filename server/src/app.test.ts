@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import type { AddressInfo } from "node:net";
 import { test } from "node:test";
-import { crearApp, type Almacen, type Registro } from "./app.js";
+import { crearApp, esArchivoDeRuta, type Almacen, type Registro } from "./app.js";
 
 // Fake en memoria: mismo contrato que el almacén de MySQL.
 function almacenFake(): Almacen {
@@ -63,4 +63,22 @@ test("sin_base_de_datos_la_api_responde_503_y_no_se_cae", async () => {
     const salud = await (await fetch(`${base}/api/salud`)).json();
     assert.equal(salud.baseDeDatos, false);
   });
+});
+
+test("un_cuerpo_de_mas_de_100_kb_responde_413", async () => {
+  await conServidor(almacenFake(), async (base) => {
+    const r = await fetch(`${base}/api/registros`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ texto: "x".repeat(150_000) }),
+    });
+    assert.equal(r.status, 413);
+    assert.equal((await r.json()).error.codigo, "cuerpo-demasiado-grande");
+  });
+});
+
+test("el_cargador_de_rutas_no_monta_pruebas", () => {
+  assert.equal(esArchivoDeRuta("lotes.js"), true);
+  for (const nombre of ["vivo.test.js", "vivo.int.js", "apartados.int.test.js", "lotes.d.ts", "lotes.js.map", "notas.md"])
+    assert.equal(esArchivoDeRuta(nombre), false, nombre);
 });

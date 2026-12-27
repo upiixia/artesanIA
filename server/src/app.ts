@@ -17,6 +17,10 @@ export type Opciones = {
   rutas?: Router[];
 };
 
+/** Archivos de rutas/ que se montan: código compilado, nunca pruebas. */
+export const esArchivoDeRuta = (nombre: string) =>
+  /\.(js|ts)$/.test(nombre) && !/\.(test|int|d)\.(js|ts)$/.test(nombre) && !/\.int\.test\.(js|ts)$/.test(nombre);
+
 const error = (res: Response, estado: number, codigo: string, mensaje: string) =>
   res.status(estado).json({ error: { codigo, mensaje } });
 
@@ -65,8 +69,11 @@ export function crearApp({ almacen, dirWeb, rutas = [] }: Opciones): Express {
   }
 
   app.use((e: unknown, _req: Request, res: Response, _next: NextFunction) => {
-    if ((e as { type?: string })?.type === "entity.parse.failed")
+    const tipo = (e as { type?: string })?.type;
+    if (tipo === "entity.parse.failed")
       return error(res, 400, "json-invalido", "El cuerpo de la petición no es JSON válido.");
+    if (tipo === "entity.too.large")
+      return error(res, 413, "cuerpo-demasiado-grande", "Lo que enviaste pesa demasiado. El máximo es 100 KB.");
     console.error(e);
     error(res, 500, "error-interno", "Algo falló de nuestro lado. Intenta de nuevo.");
   });

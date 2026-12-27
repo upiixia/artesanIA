@@ -4,7 +4,11 @@ import type { Almacen } from "../app.js";
 /** Devuelve null si no hay DATABASE_URL: el servidor arranca igual y la API lo dice. */
 export function crearPool(url: string | undefined): Pool | null {
   if (!url) return null;
-  return mysql.createPool({ uri: url, connectionLimit: 5, charset: "utf8mb4", timezone: "Z" });
+  const pool = mysql.createPool({ uri: url, connectionLimit: 5, charset: "utf8mb4", timezone: "Z" });
+  // `timezone` solo dice cómo se leen las fechas. Sin esto, las que pone la base (CURRENT_TIMESTAMP)
+  // salen en la hora del servidor y se leen corridas.
+  pool.pool.on("connection", (conexion) => conexion.query("SET time_zone = '+00:00'"));
+  return pool;
 }
 
 /** Almacén de la página mínima: una tabla de prueba para comprobar lectura y escritura. */

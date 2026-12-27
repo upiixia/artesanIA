@@ -1,0 +1,82 @@
+{
+  "etiqueta": "Ejemplo ficticio",
+  "taller": {
+    "nombre": "Taller Barro Vivo",
+    "oficio": "Cerámica mayólica",
+    "localidad": "Dolores Hidalgo, Guanajuato",
+    "ficticio": true
+  },
+  "pieza": {
+    "nombre": "Jarra azul",
+    "color": "azul",
+    "precio": 350,
+    "libre_por_pieza": 200,
+    "altura_cm": 24,
+    "existencias": 0,
+    "foto": null,
+    "glb": null,
+    "etiqueta_modelo": "Modelo de ejemplo hecho por el equipo",
+    "estado": "publicada"
+  },
+  "proceso": {
+    "version": 1,
+    "relato": "relato-jarra.txt",
+    "pasos": "proceso-jarra.json",
+    "estado": "aprobado"
+  },
+  "lote": {
+    "lugares": 40,
+    "guardados_puesto": 5,
+    "guardados_rotura": 3,
+    "costo": 1200,
+    "paso_limite": "pintar",
+    "estado": "abierto"
+  },
+  "eventos": [
+    {
+      "paso": "amasar",
+      "tipo": "empezo",
+      "ocurrio_en": "2026-12-09T09:00:00-06:00"
+    },
+    {
+      "paso": "amasar",
+      "tipo": "termino",
+      "ocurrio_en": "2026-12-09T13:00:00-06:00"
+    },
+    {
+      "paso": "tornear",
+      "tipo": "empezo",
+      "ocurrio_en": "2026-12-10T09:00:00-06:00"
+    },
+    {
+      "paso": "tornear",
+      "tipo": "termino",
+      "ocurrio_en": "2026-12-11T17:00:00-06:00"
+    },
+    {
+      "paso": "secar",
+      "tipo": "empezo",
+      "ocurrio_en": "2026-12-12T10:00:00-06:00"
+    }
+  ],
+  "clientes": [
+    {
+      "apodo": "Lupita"
+    },
+    {
+      "apodo": "Beto"
+    }
+  ],
+  "apartados": [
+    {
+      "cliente": "Lupita",
+      "turno": 1,
+      "estado": "apartado"
+    },
+    {
+      "cliente": "Beto",
+      "turno": 2,
+      "estado": "apartado"
+    }
+  ]
+}

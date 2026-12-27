@@ -5,6 +5,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import type { Pool } from "mysql2/promise";
 import { crearApp, esArchivoDeRuta } from "./app.js";
 import { almacenMysql, crearPool } from "./db/conexion.js";
+import { migrar } from "./db/migrar.js";
+import { sembrarBiblioteca } from "./db/sembrar-biblioteca.js";
 
 const aqui = path.dirname(fileURLToPath(import.meta.url));
 
@@ -36,6 +38,23 @@ async function cargarRutas(deps: { pool: Pool | null }): Promise<Router[]> {
 }
 
 const pool = crearPool(process.env.DATABASE_URL);
+
+// Con base de datos: las tablas y la biblioteca base quedan listas antes de atender a nadie.
+// Si la base no responde, el servidor arranca igual y la API lo dice en cada respuesta.
+if (pool) {
+  try {
+    const aplicadas = await migrar(pool);
+    const conexion = await pool.getConnection();
+    try {
+      await sembrarBiblioteca(conexion);
+    } finally {
+      conexion.release();
+    }
+    console.log(aplicadas.length ? `Migraciones aplicadas: ${aplicadas.join(", ")}` : "Base de datos al día.");
+  } catch (e) {
+    console.error(`No se pudo preparar la base de datos: ${e instanceof Error ? e.message : String(e)}`);
+  }
+}
 const dirWeb = path.join(raizDelRepo(aqui), "web", "dist");
 const app = crearApp({
   almacen: pool ? almacenMysql(pool) : null,

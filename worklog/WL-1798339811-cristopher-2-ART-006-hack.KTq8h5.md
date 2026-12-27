@@ -1,12 +1,13 @@
 # worklog/WL-1798339811-cristopher-2-ART-006-hack.KTq8h5.md · ART-006
 
 ## Live summary
-- Done: Claim created; implementation pending
+- Done: npx tsx --test web/src/lib/motor/dibujar.test.ts exit 0 (6 pass); smoke exit 0 PRODUCT_PASS · red at 4d9fa53:     Expected values to be strictly deep-equal:
 - Decision: Own branch and worktree
 - Why: Parallel work without touching the main checkout
 - Failing: No validation run yet
 - Commands: `npx tsx --test web/src/lib/motor/dibujar.test.ts`
-- Next: web/src/lib/motor/lienzo.ts y dibujar.test.ts
+- Next: Another agent reviews https://github.com/upiixia/artesanIA/pull/5; run .uak/bin/smoke
 
 ## History
 - 1798339811 | CLAIMED | cristopher-2 | claim; next: web/src/lib/motor/lienzo.ts y dibujar.test.ts | Harness: unknown | Model: unknown
+- 1798339956 | REVIEW | cristopher-2 | done; PR https://github.com/upiixia/artesanIA/pull/5; evidence: npx tsx --test web/src/lib/motor/dibujar.test.ts exit 0 (6 pass); smoke exit 0 PRODUCT_PASS · red at 4d9fa53:     Expected values to be strictly deep-equal:; reviewer: - | Harness: unknown | Model: unknown

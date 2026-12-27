@@ -20,3 +20,16 @@ export function conAudioDePaso(antes: AudioDePaso[], pasoId: string, audio: Audi
   const sinEste = antes.filter((a) => a.pasoId !== pasoId);
   return audio ? [...sinEste, audio] : sinEste;
 }
+
+export type PasoConVoz = { id: string; titulo: string };
+
+/** Los pasos a los que la maestra puede poner o quitar su voz: todos los que ve el público, avance como avance el lote. */
+export const pasosParaVoz = (lote: Lote): PasoConVoz[] =>
+  lote.pasos.flatMap((p) => (p.id === null || p.reservado || p.titulo === null ? [] : [{ id: p.id, titulo: p.titulo }]));
+
+/** El paso a la vista: el que eligió la maestra; si no ha elegido, el de ahora, uno que ya tenga voz, o el primero. */
+export function pasoElegido(lote: Lote, voces: readonly AudioDePaso[], eleccion: string | undefined): PasoConVoz | null {
+  const pasos = pasosParaVoz(lote);
+  const buscar = (id: string | undefined) => pasos.find((p) => p.id === id);
+  return buscar(eleccion) ?? pasoParaVoz(lote) ?? pasos.find((p) => voces.some((v) => v.pasoId === p.id)) ?? pasos[0] ?? null;
+}

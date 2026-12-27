@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { AudioDePaso } from "../../lib/audio-paso/api.js";
 import type { Lote, Paso, Punto } from "./logica.js";
-import { conAudioDePaso, pasoParaVoz } from "./voz.js";
+import { conAudioDePaso, pasoElegido, pasoParaVoz, pasosParaVoz } from "./voz.js";
 
 const PASOS: Paso[] = [
   { id: "amasar", titulo: "Amasar el barro", cita: null, duracionDicha: null, reservado: false },
@@ -52,4 +52,22 @@ test("conAudioDePaso pone, cambia y quita el audio solo de su paso", () => {
   assert.deepEqual(conAudioDePaso(antes, "torno", nuevo), [AUDIO("amasar"), nuevo]);
   assert.deepEqual(conAudioDePaso(antes, "torno", null), [AUDIO("amasar")]);
   assert.deepEqual(conAudioDePaso([], "amasar", AUDIO("amasar")), [AUDIO("amasar")]);
+});
+
+test("la maestra puede elegir cualquier paso con nombre que no sea reservado, también con el lote listo", () => {
+  const visibles = [{ id: "amasar", titulo: "Amasar el barro" }, { id: "torno", titulo: "Levantar en el torno" }];
+  assert.deepEqual(pasosParaVoz(lote({ estado: "en-curso", numero: 2, pasoId: "torno" })), visibles);
+  assert.deepEqual(pasosParaVoz(lote({ estado: "lista", numero: 4 })), visibles);
+});
+
+test("una voz ya publicada se puede quitar aunque el lote haya avanzado", () => {
+  const listo = lote({ estado: "lista", numero: 4 });
+  assert.equal(pasoElegido(listo, [AUDIO("torno")], undefined)?.id, "torno");
+  assert.equal(pasoElegido(listo, [], undefined)?.id, "amasar");
+  const enTorno = lote({ estado: "en-curso", numero: 2, pasoId: "torno" });
+  assert.equal(pasoElegido(enTorno, [AUDIO("amasar")], undefined)?.id, "torno");
+  assert.equal(pasoElegido(enTorno, [AUDIO("amasar")], "amasar")?.id, "amasar");
+  // Un paso reservado no se puede elegir.
+  assert.equal(pasoElegido(enTorno, [], "quema")?.id, "torno");
+  assert.equal(pasoElegido(lote({}, [PASOS[2]]), [], undefined), null);
 });

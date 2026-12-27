@@ -15,7 +15,7 @@ const relato = demo("relato-jarra.txt").trim();
 const respuestaGrabada = (uso: Uso) => JSON.parse(demo(`respuestas/${uso}.json`)).salida;
 
 const biblioteca = { aprobados: async () => BIBLIOTECA };
-const conIaGrabada = (): Dependencias => ({ almacen: crearAlmacenMemoria(), biblioteca, ia: crearIa({ motor: crearMotorGrabado() }) });
+const conIaGrabada = (): Dependencias => ({ almacen: crearAlmacenMemoria(), biblioteca, grabada: false, ia: crearIa({ motor: crearMotorGrabado() }) });
 
 /** Un motor de prueba: contesta solo los usos dados; el resto falla como si la IA no respondiera. */
 const motorCon = (salidas: Partial<Record<Uso, unknown>>): Motor => ({
@@ -54,7 +54,7 @@ test("un_paso_con_una_frase_que_no_esta_en_el_relato_no_se_guarda", async () => 
   const deps: Dependencias = {
     almacen: crearAlmacenMemoria(),
     biblioteca,
-    ia: crearIa({
+    grabada: false, ia: crearIa({
       motor: motorCon({
         "extraer-pasos": {
           pasos: [
@@ -76,7 +76,7 @@ test("una_escena_con_un_faltante_se_guarda_con_su_sustituto", async () => {
   const deps: Dependencias = {
     almacen: crearAlmacenMemoria(),
     biblioteca,
-    ia: crearIa({
+    grabada: false, ia: crearIa({
       motor: motorCon({
         "extraer-pasos": {
           pasos: [
@@ -111,7 +111,7 @@ test("una_escena_con_un_faltante_se_guarda_con_su_sustituto", async () => {
 });
 
 test("con_la_ia_apagada_se_agregan_pasos_a_mano", async () => {
-  const deps: Dependencias = { almacen: crearAlmacenMemoria(), biblioteca, ia: null };
+  const deps: Dependencias = { almacen: crearAlmacenMemoria(), biblioteca, grabada: false, ia: null };
   const creado = await crearProceso(deps, { piezaId: 1, relato });
   await generarProceso(deps, creado.id);
   assert.equal((await leerProceso(deps, creado.id))?.pasos.length, 0);
@@ -149,7 +149,7 @@ test("un_paso_descartado_deja_una_pregunta_pendiente", async () => {
   const deps: Dependencias = {
     almacen: crearAlmacenMemoria(),
     biblioteca,
-    ia: crearIa({
+    grabada: false, ia: crearIa({
       motor: motorCon({
         "extraer-pasos": { pasos: [{ titulo: "Hornear", cita: "Lo horneo a mil grados en el patio", duracionDicha: null }] },
       }),
@@ -168,7 +168,7 @@ test("una_escena_sin_su_sustituto_en_capas_no_se_guarda", async () => {
   const deps: Dependencias = {
     almacen: crearAlmacenMemoria(),
     biblioteca,
-    ia: crearIa({
+    grabada: false, ia: crearIa({
       motor: motorCon({
         "extraer-pasos": { pasos: [{ titulo: "Pintar de azul", cita: "la pinto de azul con pincel", duracionDicha: null }, { titulo: "Amasar el barro", cita: "Primero amaso el barro para sacarle el aire", duracionDicha: null }] },
         "dirigir-escenas": {
@@ -197,7 +197,7 @@ test("una_escena_con_un_componente_inexistente_no_se_guarda", async () => {
   const deps: Dependencias = {
     almacen: crearAlmacenMemoria(),
     biblioteca,
-    ia: crearIa({
+    grabada: false, ia: crearIa({
       motor: motorCon({
         "extraer-pasos": { pasos: [{ titulo: "Amasar el barro", cita: "Primero amaso el barro para sacarle el aire", duracionDicha: null }, { titulo: "Pintar de azul", cita: "la pinto de azul con pincel", duracionDicha: null }] },
         "dirigir-escenas": {
@@ -234,10 +234,83 @@ test("el_fondo_siempre_se_ofrece_a_la_ia_y_los_demas_comparten_etiqueta", () => 
 });
 
 test("un_proceso_no_pasa_de_14_pasos", async () => {
-  const deps: Dependencias = { almacen: crearAlmacenMemoria(), biblioteca, ia: null };
+  const deps: Dependencias = { almacen: crearAlmacenMemoria(), biblioteca, grabada: false, ia: null };
   const creado = await crearProceso(deps, { piezaId: 1, relato });
   await generarProceso(deps, creado.id);
   for (let i = 0; i < 14; i++) await agregarPaso(deps, creado.id, { titulo: `Paso ${i + 1}`, cita: "Primero amaso el barro" });
 
   await assert.rejects(agregarPaso(deps, creado.id, { titulo: "Paso 15", cita: "Primero amaso el barro" }), { codigo: "demasiados-pasos" });
+});
+
+test("un_fallo_que_no_es_de_la_ia_no_guarda_un_proceso_vacio", async () => {
+  const instante = new Date();
+  const deps: Dependencias = {
+    almacen: crearAlmacenMemoria(),
+    biblioteca: { aprobados: async () => { throw new Error("la base no responde"); } },
+    ia: crearIa({ motor: crearMotorGrabado() }),
+    grabada: true,
+    ahora: () => instante,
+  };
+  const creado = await crearProceso(deps, { piezaId: 1, relato });
+  await assert.rejects(generarProceso(deps, creado.id), { message: "la base no responde" });
+  const tras = await leerProceso(deps, creado.id);
+  assert.equal(tras?.estado, "generando", "el fallo no deja un borrador vacío a escondidas");
+  assert.equal(tras?.pasos.length, 0);
+
+  // Pasado el tiempo de vencimiento, el proceso se completa a mano.
+  const luego = { ...deps, ahora: () => new Date(instante.getTime() + 3 * 60_000) };
+  assert.equal((await leerProceso(luego, creado.id))?.estado, "borrador");
+  await agregarPaso(luego, creado.id, { titulo: "Amasar el barro", cita: "Primero amaso el barro para sacarle el aire" });
+  assert.equal((await leerProceso(luego, creado.id))?.pasos.length, 1);
+});
+
+test("un_proceso_que_se_queda_generando_pasa_a_borrador_tras_dos_minutos", async () => {
+  const instante = new Date();
+  const deps: Dependencias = { almacen: crearAlmacenMemoria(), biblioteca, ia: null, grabada: false, ahora: () => instante };
+  const creado = await crearProceso(deps, { piezaId: 1, relato });
+  const enDosMinutos = { ...deps, ahora: () => new Date(instante.getTime() + 2 * 60_000 - 1000) };
+  assert.equal((await leerProceso(enDosMinutos, creado.id))?.estado, "generando", "antes de los dos minutos sigue generando");
+  const despues = { ...deps, ahora: () => new Date(instante.getTime() + 2 * 60_000 + 1000) };
+  assert.equal((await leerProceso(despues, creado.id))?.estado, "borrador");
+});
+
+test("los_pasos_agregados_a_la_vez_quedan_todos", async () => {
+  const deps: Dependencias = { almacen: crearAlmacenMemoria(), biblioteca, ia: null, grabada: false };
+  const creado = await crearProceso(deps, { piezaId: 1, relato });
+  await generarProceso(deps, creado.id);
+  const frases = ["Primero amaso el barro para sacarle el aire", "Luego levanto la jarra en el torno", "Ya quemada la meto al esmalte blanco"];
+  const resultados = await Promise.allSettled(frases.map((cita, i) => agregarPaso(deps, creado.id, { titulo: `Paso ${i + 1}`, cita })));
+
+  assert.deepEqual(resultados.map((r) => r.status), ["fulfilled", "fulfilled", "fulfilled"]);
+  assert.equal((await leerProceso(deps, creado.id))?.pasos.length, 3);
+});
+
+test("reservar_y_corregir_a_la_vez_no_pierde_ninguno", async () => {
+  const deps = conIaGrabada();
+  const creado = await crearProceso(deps, { piezaId: 1, relato });
+  await generarProceso(deps, creado.id);
+  const primero = (await leerProceso(deps, creado.id))!.pasos[0].id;
+  await Promise.all([
+    editarPaso(deps, creado.id, primero, { reservado: true }),
+    editarPaso(deps, creado.id, primero, { titulo: "Amasar la arcilla" }),
+  ]);
+  const paso = (await leerProceso(deps, creado.id))!.pasos[0];
+  assert.deepEqual([paso.reservado, paso.titulo], [true, "Amasar la arcilla"]);
+});
+
+test("reservar_con_aprobar_a_la_vez_no_deja_una_reserva_perdida", async () => {
+  const deps = conIaGrabada();
+  const creado = await crearProceso(deps, { piezaId: 1, relato });
+  await generarProceso(deps, creado.id);
+  const primero = (await leerProceso(deps, creado.id))!.pasos[0].id;
+  const [reserva, aprobacion] = await Promise.allSettled([
+    editarPaso(deps, creado.id, primero, { reservado: true }),
+    aprobarProceso(deps, creado.id),
+  ]);
+
+  const final = (await leerProceso(deps, creado.id))!;
+  assert.equal(final.estado, "aprobado");
+  // O la reserva entró antes de aprobar, o se rechazó por estar aprobado. Nunca "aprobado y reserva perdida".
+  assert.equal(final.pasos[0].reservado, reserva.status === "fulfilled");
+  assert.equal(aprobacion.status, "fulfilled");
 });

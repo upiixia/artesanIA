@@ -1,9 +1,9 @@
-import type { Pool, ResultSetHeader, RowDataPacket } from "mysql2/promise";
+import type { Pool, PoolConnection, ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { Componente } from "../../../shared/contratos/proceso.js";
-import type { AlmacenProcesos, Biblioteca, Dibujo, Escena, Estado, PasoDeProceso, Pregunta, Proceso } from "./almacen.js";
+import type { AlmacenProcesos, Biblioteca, Cambio, Dibujo, Escena, Estado, PasoDeProceso, Pregunta, Proceso } from "./almacen.js";
 import { ErrorProceso } from "./errores.js";
 
-type FilaProceso = RowDataPacket & { id: number; pieza_id: number; version: number; relato: string; estado: Estado };
+type FilaProceso = RowDataPacket & { id: number; pieza_id: number; version: number; relato: string; estado: Estado; creado_en: Date };
 type FilaPaso = RowDataPacket & {
   slug: string; orden: number; titulo: string; cita: string; duracion_dicha: string | null; reservado: number; escena: unknown;
 };
@@ -14,92 +14,111 @@ type FilaPregunta = RowDataPacket & {
 
 const comoObjeto = (valor: unknown) => (typeof valor === "string" ? JSON.parse(valor) : valor);
 
-/** Procesos, pasos y preguntas en MySQL 8. Guardar reemplaza los pasos en una sola transacción. */
+/** Los códigos de MySQL que significan "reintenta la transacción": interbloqueo y espera de candado agotada. */
+const REINTENTABLES = new Set(["ER_LOCK_DEADLOCK", "ER_LOCK_WAIT_TIMEOUT"]);
+const INTENTOS = 5;
+
+/**
+ * Corre `usar` en una transacción. Lee confirmado (READ COMMITTED) para no tomar candados de hueco que
+ * provocan interbloqueos entre procesos distintos. Ante un interbloqueo repite la transacción entera.
+ */
+async function conTransaccion<T>(pool: Pool, usar: (c: PoolConnection) => Promise<T>): Promise<T> {
+  for (let intento = 1; ; intento++) {
+    const conexion = await pool.getConnection();
+    try {
+      await conexion.query("SET TRANSACTION ISOLATION LEVEL READ COMMITTED");
+      await conexion.beginTransaction();
+      const resultado = await usar(conexion);
+      await conexion.commit();
+      return resultado;
+    } catch (e) {
+      await conexion.rollback().catch(() => undefined);
+      const codigo = (e as { code?: string }).code;
+      if (codigo && REINTENTABLES.has(codigo) && intento < INTENTOS) {
+        await new Promise((ok) => setTimeout(ok, 10 * intento * intento + Math.random() * 20));
+        continue;
+      }
+      throw e;
+    } finally {
+      conexion.release();
+    }
+  }
+}
+
+async function leerPasos(c: { query: PoolConnection["query"] }, procesoId: number): Promise<PasoDeProceso[]> {
+  const [pasos] = await c.query<FilaPaso[]>(
+    "SELECT slug, orden, titulo, cita, duracion_dicha, reservado, escena FROM pasos WHERE proceso_id = ? ORDER BY orden",
+    [procesoId],
+  );
+  return pasos.map((p): PasoDeProceso => ({
+    id: p.slug,
+    orden: p.orden,
+    titulo: p.titulo,
+    cita: p.cita,
+    duracionDicha: p.duracion_dicha,
+    reservado: Boolean(p.reservado),
+    escena: comoObjeto(p.escena) as Escena,
+  }));
+}
+
+const aProceso = (f: FilaProceso, pasos: PasoDeProceso[]): Proceso => ({
+  id: f.id, piezaId: f.pieza_id, version: f.version, relato: f.relato, estado: f.estado, pasos, creadoEn: f.creado_en,
+});
+
+/** Procesos, pasos y preguntas en MySQL 8. Cada cambio se lee bloqueado y se guarda en la misma transacción. */
 export function almacenProcesosMysql(pool: Pool): AlmacenProcesos {
   return {
-    async crear(piezaId, relato) {
-      const conexion = await pool.getConnection();
-      try {
-        await conexion.beginTransaction();
-        // Bloquear la pieza evita dos versiones con el mismo número si se generan dos a la vez.
-        const [piezas] = await conexion.query<RowDataPacket[]>("SELECT id FROM piezas WHERE id = ? FOR UPDATE", [piezaId]);
+    crear: (piezaId, relato) =>
+      conTransaccion(pool, async (c) => {
+        // Bloquear la pieza: las altas de una misma pieza se numeran una tras otra, sin versiones repetidas.
+        const [piezas] = await c.query<RowDataPacket[]>("SELECT id FROM piezas WHERE id = ? FOR UPDATE", [piezaId]);
         if (!piezas.length) throw new ErrorProceso("pieza-no-existe", 404, "No existe esa pieza. Revisa el enlace.");
-        const [version] = await conexion.query<RowDataPacket[]>(
+        const [version] = await c.query<RowDataPacket[]>(
           "SELECT COALESCE(MAX(version), 0) + 1 AS siguiente FROM procesos WHERE pieza_id = ?",
           [piezaId],
         );
         const numero = Number(version[0].siguiente);
-        const [r] = await conexion.query<ResultSetHeader>(
+        const [r] = await c.query<ResultSetHeader>(
           "INSERT INTO procesos (pieza_id, version, relato, estado) VALUES (?, ?, ?, 'generando')",
           [piezaId, numero, relato],
         );
-        await conexion.commit();
-        return { id: r.insertId, piezaId, version: numero, relato, estado: "generando", pasos: [] };
-      } catch (e) {
-        await conexion.rollback();
-        throw e;
-      } finally {
-        conexion.release();
-      }
-    },
+        const [filas] = await c.query<FilaProceso[]>(
+          "SELECT id, pieza_id, version, relato, estado, creado_en FROM procesos WHERE id = ?", [r.insertId]);
+        return aProceso(filas[0], []);
+      }),
 
     async leer(id) {
       const [procesos] = await pool.query<FilaProceso[]>(
-        "SELECT id, pieza_id, version, relato, estado FROM procesos WHERE id = ?",
+        "SELECT id, pieza_id, version, relato, estado, creado_en FROM procesos WHERE id = ?",
         [id],
       );
       if (!procesos.length) return null;
-      const f = procesos[0];
-      const [pasos] = await pool.query<FilaPaso[]>(
-        "SELECT slug, orden, titulo, cita, duracion_dicha, reservado, escena FROM pasos WHERE proceso_id = ? ORDER BY orden",
-        [id],
-      );
-      return {
-        id: f.id,
-        piezaId: f.pieza_id,
-        version: f.version,
-        relato: f.relato,
-        estado: f.estado,
-        pasos: pasos.map((p): PasoDeProceso => ({
-          id: p.slug,
-          orden: p.orden,
-          titulo: p.titulo,
-          cita: p.cita,
-          duracionDicha: p.duracion_dicha,
-          reservado: Boolean(p.reservado),
-          escena: comoObjeto(p.escena) as Escena,
-        })),
-      };
+      return aProceso(procesos[0], await leerPasos(pool, id));
     },
 
-    async guardar(proceso, preguntasNuevas = []) {
-      const conexion = await pool.getConnection();
-      try {
-        await conexion.beginTransaction();
-        // Bloquear la fila: si otra petición aprobó el proceso mientras esta editaba, no se pisa la aprobación.
-        const [actual] = await conexion.query<RowDataPacket[]>("SELECT estado FROM procesos WHERE id = ? FOR UPDATE", [proceso.id]);
-        if (!actual.length) throw new ErrorProceso("no-encontrado", 404, "No existe ese proceso. Revisa el enlace.");
-        if (actual[0].estado === "aprobado" && proceso.estado !== "aprobado")
-          throw new ErrorProceso("proceso-aprobado", 409, "Este proceso ya está aprobado y no se edita.");
-        await conexion.query("UPDATE procesos SET estado = ? WHERE id = ?", [proceso.estado, proceso.id]);
-        await conexion.query("DELETE FROM pasos WHERE proceso_id = ?", [proceso.id]);
+    modificar: (id, cambiar) =>
+      conTransaccion(pool, async (c) => {
+        const [filas] = await c.query<FilaProceso[]>(
+          "SELECT id, pieza_id, version, relato, estado, creado_en FROM procesos WHERE id = ? FOR UPDATE",
+          [id],
+        );
+        if (!filas.length) return null;
+        const actual = aProceso(filas[0], await leerPasos(c, id));
+        const { proceso, preguntasNuevas = [] }: Cambio = cambiar(actual);
+
+        await c.query("UPDATE procesos SET estado = ? WHERE id = ?", [proceso.estado, id]);
+        await c.query("DELETE FROM pasos WHERE proceso_id = ?", [id]);
         if (proceso.pasos.length)
-          await conexion.query(
+          await c.query(
             "INSERT INTO pasos (proceso_id, orden, slug, titulo, cita, duracion_dicha, reservado, escena) VALUES ?",
             [proceso.pasos.map((p) => [
-              proceso.id, p.orden, p.id, p.titulo, p.cita, p.duracionDicha, p.reservado ? 1 : 0, JSON.stringify(p.escena),
+              id, p.orden, p.id, p.titulo, p.cita, p.duracionDicha, p.reservado ? 1 : 0, JSON.stringify(p.escena),
             ])],
           );
         for (const texto of preguntasNuevas)
-          await conexion.query("INSERT INTO preguntas (proceso_id, texto, estado) VALUES (?, ?, 'pendiente')", [proceso.id, texto]);
-        await conexion.commit();
-      } catch (e) {
-        await conexion.rollback();
-        throw e;
-      } finally {
-        conexion.release();
-      }
-    },
+          await c.query("INSERT INTO preguntas (proceso_id, texto, estado) VALUES (?, ?, 'pendiente')", [id, texto]);
+        return proceso;
+      }),
 
     async preguntas(id) {
       const [filas] = await pool.query<FilaPregunta[]>(
@@ -115,14 +134,28 @@ export function almacenProcesosMysql(pool: Pool): AlmacenProcesos {
         estado: f.estado,
       }));
     },
+
+    async clavePorPieza(piezaId) {
+      const [filas] = await pool.query<RowDataPacket[]>(
+        "SELECT t.clave_maestro FROM piezas p JOIN talleres t ON t.id = p.taller_id WHERE p.id = ?", [piezaId]);
+      return filas.length ? String(filas[0].clave_maestro) : null;
+    },
+
+    async clavePorProceso(id) {
+      const [filas] = await pool.query<RowDataPacket[]>(
+        "SELECT t.clave_maestro FROM procesos pr JOIN piezas p ON p.id = pr.pieza_id JOIN talleres t ON t.id = p.taller_id WHERE pr.id = ?",
+        [id],
+      );
+      return filas.length ? String(filas[0].clave_maestro) : null;
+    },
   };
 }
 
-/** La biblioteca común aprobada. Un dibujo que no cumple el contrato no se ofrece a la IA. */
+/** La biblioteca aprobada de la pieza: la común y la de su espacio. Un dibujo que no cumple el contrato no se ofrece a la IA. */
 export function bibliotecaMysql(pool: Pool): Biblioteca {
   return {
     async aprobados(piezaId) {
-      // Primero los del espacio de la pieza (espacio_id no vacío): si un slug choca con uno común, gana el del espacio.
+      // Si un slug choca entre la común y la del espacio, gana la del espacio.
       const [filas] = await pool.query<RowDataPacket[]>(
         `SELECT c.datos, c.slug FROM componentes c
          WHERE c.estado = 'aprobado' AND (c.espacio_id IS NULL OR c.espacio_id = (
@@ -134,9 +167,9 @@ export function bibliotecaMysql(pool: Pool): Biblioteca {
       const dibujos: Dibujo[] = [];
       for (const f of filas) {
         if (vistos.has(f.slug)) continue;
+        vistos.add(f.slug);
         const r = Componente.safeParse(comoObjeto(f.datos));
         if (r.success) dibujos.push(r.data);
-        vistos.add(f.slug);
       }
       return dibujos;
     },

@@ -33,7 +33,11 @@ export type Proceso = {
   relato: string;
   estado: Estado;
   pasos: PasoDeProceso[];
+  creadoEn: Date;
 };
+
+/** Lo que devuelve `modificar`: el proceso ya cambiado y las preguntas nuevas que se guardan con él. */
+export type Cambio = { proceso: Proceso; preguntasNuevas?: string[] };
 
 /** Lo que guarda la base: procesos, pasos y preguntas. Los Fakes en memoria cumplen esta misma interfaz. */
 export interface AlmacenProcesos {
@@ -41,11 +45,16 @@ export interface AlmacenProcesos {
   crear(piezaId: number, relato: string): Promise<Proceso>;
   leer(id: number): Promise<Proceso | null>;
   /**
-   * Reemplaza el estado y la lista completa de pasos, y agrega las preguntas nuevas, todo junto.
-   * Si la base ya dice `aprobado`, no vuelve a escribir: rechaza con `proceso-aprobado`.
+   * Lee el proceso bloqueado, deja que `cambiar` decida (puede lanzar ErrorProceso) y guarda el resultado
+   * en la misma transacción. Dos cambios sobre el mismo proceso se hacen uno después del otro.
+   * Devuelve null si el proceso no existe.
    */
-  guardar(proceso: Proceso, preguntasNuevas?: string[]): Promise<void>;
+  modificar(id: number, cambiar: (actual: Proceso) => Cambio): Promise<Proceso | null>;
   preguntas(id: number): Promise<Pregunta[]>;
+  /** La clave de maestro del taller dueño de la pieza; null si la pieza no existe. */
+  clavePorPieza(piezaId: number): Promise<string | null>;
+  /** La clave de maestro del taller dueño del proceso; null si el proceso no existe. */
+  clavePorProceso(id: number): Promise<string | null>;
 }
 
 /** Los dibujos aprobados que puede usar una escena de la pieza: la biblioteca común y los de su espacio. */

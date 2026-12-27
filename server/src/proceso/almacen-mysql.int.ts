@@ -42,6 +42,7 @@ test("el_almacen_de_mysql_guarda_versiones_pasos_y_aprobacion", { skip: !url && 
         almacen: almacenProcesosMysql(pool),
         biblioteca: bibliotecaMysql(pool),
         ia: crearIa({ motor: crearMotorGrabado() }),
+        grabada: true,
       };
       const biblio = await deps.biblioteca.aprobados(piezaId);
       assert.ok(biblio.length >= 16, "la biblioteca base está sembrada");
@@ -63,15 +64,12 @@ test("el_almacen_de_mysql_guarda_versiones_pasos_y_aprobacion", { skip: !url && 
       assert.equal(editado?.pasos.at(-1)?.reservado, true);
       assert.deepEqual(editado?.pasos.map((p) => p.orden), [0, 1, 2, 3, 4, 5, 6]);
 
-      await deps.almacen.guardar(editado!, ["Pregunta de prueba"]);
+      await deps.almacen.modificar(primero.id, (p) => ({ proceso: p, preguntasNuevas: ["Pregunta de prueba"] }));
       const preguntas = await deps.almacen.preguntas(primero.id);
       assert.deepEqual(preguntas.map((p) => [p.texto, p.estado]), [["Pregunta de prueba", "pendiente"]]);
 
       await aprobarProceso(deps, primero.id);
       assert.equal((await leerProceso(deps, primero.id))?.estado, "aprobado");
-      // Una escritura vieja que llega después de aprobar no puede volver a abrir el proceso.
-      await assert.rejects(deps.almacen.guardar({ ...editado!, estado: "borrador" }), (e: unknown) =>
-        e instanceof ErrorProceso && e.codigo === "proceso-aprobado");
       await assert.rejects(editarPaso(deps, primero.id, "tornear", { reservado: false }), (e: unknown) =>
         e instanceof ErrorProceso && e.codigo === "proceso-aprobado");
 

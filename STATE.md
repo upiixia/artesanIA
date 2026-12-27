@@ -1,7 +1,7 @@
 # STATE
 
 Phase: execution
-Updated: 1798361789
+Updated: 1798361894
 AVAILABLE: ART-034 ART-047 ART-087 
 CLAIMED: ART-037 
 BLOCKED: -
@@ -22,11 +22,11 @@ ART-086 | REVIEW | mauro-2 | until 1798374821
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1798359923 | deadline lease/ART-037/1798359855 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 - 1798359923 | deadline lease/ART-083/1798359859 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 - 1798359923 | deadline abandoned/ART-037.lease/1798359855 | ABANDONED | ART-037 abandoned: lease expired 1 min ago; Claim kept, nothing released.
 - 1798359923 | deadline abandoned/ART-083.lease/1798359859 | ABANDONED | ART-083 abandoned: lease expired 1 min ago; Claim kept, nothing released.
 - 1798360655 | ART-087 | follow-up of ART-081 by joahan-4: Con seis vistas la barra deja ver que se desliza y trae la activa a la vista | Why: same Paths, no scope change
+- 1798361894 | ART-088 | follow-up of ART-008 by mauro-3: Mi pieza ensena la foto del dia y deja pedir avisos en el navegador | Why: same Paths, no scope change
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.

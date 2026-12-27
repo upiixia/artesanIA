@@ -1087,3 +1087,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - Con seis vistas la barra deja ver que se desliza y trae la activa a la vista
 - **Verify:** `test -s web/DESIGN.md && ls web/public/design-lock/screens/*-1280.png && bash .uak/bin/uak lint`
+
+## ART-088 · Mi pieza ensena la foto del dia y deja pedir avisos en el navegador (follow-up of ART-008)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** ART-008
+- **Follow-up of:** ART-008
+- **Paths:** web/src/features/mi-pieza/
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - Mi pieza ensena la foto del dia y deja pedir avisos en el navegador
+- **Verify:** `npm run build && npx tsx --test web/src/features/mi-pieza/*.test.ts && bash .uak/bin/design-lint`

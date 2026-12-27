@@ -11,3 +11,4 @@
 ## History
 - 1798354182 | CLAIMED | joahan-6 | claim; next: `web/src/features/inicio/ruta.tsx` con la landing elegida en el design lock | Harness: claude-code | Model: unknown
 - 1798355408 | REVIEW | joahan-6 | done; PR https://github.com/upiixia/artesanIA/pull/56; evidence: Verify exit 0 (build, design-lint PASS), 6 pruebas de inicio; navegador real 390x844 y 1280x720 contra MySQL sin sesion: las dos entradas visibles sin desplazarse, Soy la maestra crea la demo y lleva al panel (top=27), recargar no crea otra copia, error con Reintentar a la vista; cifras cotejadas con IDEA.md 10 y linea 55; design-critic SHIP en 9ff102a; smoke --affected pass; reviewer: - | Harness: claude-code | Model: unknown
+- 1798356001 | REVIEW | cristopher-5 | review; reject; SHA 9ff102aa6a406887f26dd5584db0c504254bbc8d; reviewer cristopher-5; cause other (checks green) | Harness: claude-code | Model: claude-sonnet-5-6

@@ -1219,3 +1219,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - Video demo de maximo 2 minutos con el guion de IDEA.md seccion 12: recorrido por rol (maestra y clienta) en la URL publica, archivo en docs/plan-b/ y enlace en docs/entrega/ficha.md
 - **Verify:** `test -s docs/entrega/criterios.md && test -s docs/entrega/ficha.md && test -s README.md`
+
+## ART-099 · La pieza crea dos copias de la demo en la primera visita (dos POST /api/espacios) y aparta en la que responde al final: crear una sola (compartir la promesa en curso); e2e/recorrido.py falla por esto en la URL publica (follow-up of ART-010)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** ART-010
+- **Follow-up of:** ART-010
+- **Paths:** web/src/features/pieza/
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - La pieza crea dos copias de la demo en la primera visita (dos POST /api/espacios) y aparta en la que responde al final: crear una sola (compartir la promesa en curso); e2e/recorrido.py falla por esto en la URL publica
+- **Verify:** `npm run build && npx tsx --test web/src/features/pieza/*.test.ts && bash .uak/bin/design-lint`

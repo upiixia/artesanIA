@@ -108,3 +108,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1798374185 | deadline lease/ART-092/1798374183 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 - 1798374185 | deadline abandoned/ART-089.lease/1798374176 | ABANDONED | ART-089 abandoned: lease expired 0 min ago; Claim kept, nothing released.
 - 1798374185 | deadline abandoned/ART-092.lease/1798374183 | ABANDONED | ART-092 abandoned: lease expired 0 min ago; Claim kept, nothing released.
+- 1798374323 | ART-099 | follow-up of ART-010 by cris-terminal-1: La pieza crea dos copias de la demo en la primera visita (dos POST /api/espacios) y aparta en la que responde al final: crear una sola (compartir la promesa en curso); e2e/recorrido.py falla por esto en la URL publica | Why: same Paths, no scope change

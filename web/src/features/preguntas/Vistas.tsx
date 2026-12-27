@@ -7,10 +7,10 @@ function EnlaceFuente({ titulo, url }: { titulo: string; url: string }) {
   const enlace = enlaceSeguro(url);
   if (!enlace) return <span className="text-lg text-text">{titulo}</span>;
   return (
-    <a href={enlace} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[48px] flex-col justify-center break-words text-lg font-semibold text-accent underline underline-offset-4">
-      {titulo}
-      <span className="text-base font-normal text-text-2">{sitio(url)}, se abre en otra pestaña</span>
-    </a>
+    <span className="flex min-w-0 flex-col items-start">
+      <a href={enlace} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[48px] items-center break-words text-lg font-semibold text-accent underline underline-offset-4">{titulo}</a>
+      <span className="text-base text-text-2">{sitio(url)}, se abre en otra pestaña</span>
+    </span>
   );
 }
 
@@ -46,6 +46,16 @@ export function VistaPregunta({ pregunta, numero, total, enviando, error, onResp
           <EnlaceFuente {...fuente} />
         </div>
       )}
+      <div className="flex flex-wrap gap-3">
+        {fuente && (
+          <>
+            <Boton variante="linea" disabled={enviando} onClick={() => onResponder({ respuesta: "sí" })}>Sí, así lo hago</Boton>
+            <Boton variante="linea" disabled={enviando} onClick={() => onResponder({ respuesta: "no" })}>No lo hago así</Boton>
+          </>
+        )}
+        <Boton variante="linea" disabled={enviando} onClick={() => onResponder({ saltada: true })}>Saltar</Boton>
+      </div>
+      {error && <p role="alert" className="text-lg text-bad">{error}</p>}
       <form
         className="flex flex-col gap-4"
         onSubmit={(e) => {
@@ -54,7 +64,7 @@ export function VistaPregunta({ pregunta, numero, total, enviando, error, onResp
         }}
       >
         <label className="flex flex-col gap-2 text-lg text-text">
-          Cuéntalo con tus palabras
+          {fuente ? "O cuéntalo con tus palabras" : "Cuéntalo con tus palabras"}
           <textarea
             rows={3}
             maxLength={MAXIMO_LETRAS}
@@ -63,17 +73,7 @@ export function VistaPregunta({ pregunta, numero, total, enviando, error, onResp
             className="rounded-[var(--radius-md)] border border-text-2 bg-bg px-4 py-3 text-lg text-text"
           />
         </label>
-        {error && <p role="alert" className="text-lg text-bad">{error}</p>}
-        <div className="flex flex-wrap gap-3">
-          <Boton type="submit" disabled={!limpio || enviando}>{enviando ? "Guardando…" : "Guardar respuesta"}</Boton>
-          {fuente && (
-            <>
-              <Boton variante="linea" disabled={enviando} onClick={() => onResponder({ respuesta: "sí" })} type="button">Sí, así lo hago</Boton>
-              <Boton variante="linea" disabled={enviando} onClick={() => onResponder({ respuesta: "no" })} type="button">No lo hago así</Boton>
-            </>
-          )}
-          <Boton variante="linea" disabled={enviando} onClick={() => onResponder({ saltada: true })} type="button">Saltar</Boton>
-        </div>
+        <Boton type="submit" className="self-start" disabled={!limpio || enviando}>{enviando ? "Guardando…" : "Guardar respuesta"}</Boton>
       </form>
     </Superficie>
   );

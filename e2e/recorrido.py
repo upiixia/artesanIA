@@ -55,23 +55,25 @@ def levantar():
     raise SystemExit("El servidor no arrancó. Revisa DATABASE_URL.")
 
 
+def parar(servidor):
+    servidor.terminate()
+    servidor.wait(10)
+
+
 class Recorrido(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.url, cls.servidor = os.environ.get("E2E_URL", "").rstrip("/"), None
+        # Con addClassCleanup, cada recurso se libera aunque setUpClass falle a mitad (unittest no llama tearDownClass entonces).
+        # Se apilan en orden inverso: navegador, Playwright y, al final, el servidor.
+        cls.url = os.environ.get("E2E_URL", "").rstrip("/")
         if not cls.url:
             cls.url, cls.servidor = levantar()
+            cls.addClassCleanup(parar, cls.servidor)
         cls.pw = sync_playwright().start()
+        cls.addClassCleanup(cls.pw.stop)
         cls.navegador = cls.pw.chromium.launch(channel=os.environ.get("E2E_NAVEGADOR") or None)
+        cls.addClassCleanup(cls.navegador.close)
         CAPTURAS.mkdir(parents=True, exist_ok=True)
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.navegador.close()
-        cls.pw.stop()
-        if cls.servidor:
-            cls.servidor.terminate()
-            cls.servidor.wait(10)
 
     def ventana(self, tamano, movimiento="no-preference"):
         """Una ventana privada: sin sesión, sin cookies y sin nada guardado (A16)."""

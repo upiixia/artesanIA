@@ -82,3 +82,5 @@ Why: a reversible option after 15 min keeps work moving.
 - 1798359923 | deadline abandoned/ART-083.lease/1798359859 | ABANDONED | ART-083 abandoned: lease expired 1 min ago; Claim kept, nothing released.
 - 1798360655 | ART-087 | follow-up of ART-081 by joahan-4: Con seis vistas la barra deja ver que se desliza y trae la activa a la vista | Why: same Paths, no scope change
 - 1798361894 | ART-088 | follow-up of ART-008 by mauro-3: Mi pieza ensena la foto del dia y deja pedir avisos en el navegador | Why: same Paths, no scope change
+- 1798364299 | deadline lease/ART-037/1798364018 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
+- 1798364299 | deadline abandoned/ART-037.lease/1798364018 | ABANDONED | ART-037 abandoned: lease expired 4 min ago; Claim kept, nothing released.

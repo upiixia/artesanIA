@@ -121,9 +121,9 @@ export function rutaAudioPaso({ almacen }: { almacen: AlmacenAudios }): Router {
 }
 
 // ---------------------------------------------------------------------------------------------
-// MySQL. El audio cuelga del renglón de su paso (migración 005): se borra junto con el espacio.
+// MySQL. El audio vive en el renglón de su paso (migración 005): se borra junto con el espacio.
 
-const DEL_LOTE = "FROM lotes l JOIN pasos p ON p.proceso_id = l.proceso_id";
+const DEL_PASO = "lotes l JOIN pasos p ON p.proceso_id = l.proceso_id";
 
 export function almacenAudiosMysql(pool: Pool): AlmacenAudios {
   const lotes = almacenLotesMysql(pool);
@@ -132,32 +132,29 @@ export function almacenAudiosMysql(pool: Pool): AlmacenAudios {
 
     async guardar(loteId, pasoId, { bytes, mime }) {
       const subidoEn = new Date();
-      const [pasos] = await pool.query<RowDataPacket[]>(
-        `SELECT p.id ${DEL_LOTE} WHERE l.id = ? AND p.slug = ?`, [loteId, pasoId]);
-      if (!pasos[0]) throw new ErrorDeRegla("paso-no-encontrado", "Ese paso no es de este lote.", 404);
       // `execute` manda los bytes tal cual; `query` los escribiría en hexadecimal, al doble de tamaño.
       await pool.execute(
-        `INSERT INTO audios_paso (paso_id, datos, mime, subido_en) VALUES (?, ?, ?, ?)
-         ON DUPLICATE KEY UPDATE datos = VALUES(datos), mime = VALUES(mime), subido_en = VALUES(subido_en)`,
-        [pasos[0].id, bytes, mime, subidoEn]);
+        `UPDATE ${DEL_PASO} SET p.audio_datos = ?, p.audio_mime = ?, p.audio_subido_en = ? WHERE l.id = ? AND p.slug = ?`,
+        [bytes, mime, subidoEn, loteId, pasoId]);
       return subidoEn;
     },
 
     async subidos(loteId) {
       const [filas] = await pool.query<RowDataPacket[]>(
-        `SELECT p.slug, a.subido_en ${DEL_LOTE} JOIN audios_paso a ON a.paso_id = p.id WHERE l.id = ? ORDER BY p.orden, p.id`, [loteId]);
-      return filas.map((f) => ({ pasoId: f.slug as string, subidoEn: f.subido_en as Date }));
+        `SELECT p.slug, p.audio_subido_en FROM ${DEL_PASO} WHERE l.id = ? AND p.audio_subido_en IS NOT NULL ORDER BY p.orden, p.id`, [loteId]);
+      return filas.map((f) => ({ pasoId: f.slug as string, subidoEn: f.audio_subido_en as Date }));
     },
 
     async leer(loteId, pasoId) {
       const [filas] = await pool.query<RowDataPacket[]>(
-        `SELECT a.datos, a.mime ${DEL_LOTE} JOIN audios_paso a ON a.paso_id = p.id WHERE l.id = ? AND p.slug = ?`, [loteId, pasoId]);
-      return filas[0] ? { bytes: filas[0].datos as Buffer, mime: filas[0].mime as string } : null;
+        `SELECT p.audio_datos, p.audio_mime FROM ${DEL_PASO} WHERE l.id = ? AND p.slug = ? AND p.audio_datos IS NOT NULL`, [loteId, pasoId]);
+      return filas[0] ? { bytes: filas[0].audio_datos as Buffer, mime: filas[0].audio_mime as string } : null;
     },
 
     async quitar(loteId, pasoId) {
       const [r] = await pool.query<ResultSetHeader>(
-        `DELETE a ${DEL_LOTE} JOIN audios_paso a ON a.paso_id = p.id WHERE l.id = ? AND p.slug = ?`, [loteId, pasoId]);
+        `UPDATE ${DEL_PASO} SET p.audio_datos = NULL, p.audio_mime = NULL, p.audio_subido_en = NULL
+          WHERE l.id = ? AND p.slug = ? AND p.audio_datos IS NOT NULL`, [loteId, pasoId]);
       return r.affectedRows > 0;
     },
   };

@@ -20,17 +20,19 @@ const m003: Migracion = {
   ],
 };
 
-// La voz de la maestra en un paso. Solo hay renglón si ella dio su permiso, el día de `subido_en`; retirarlo lo borra.
+// La voz de la maestra en un paso. Solo hay audio si ella dio su permiso, el día de `audio_subido_en`; retirarlo lo
+// borra. Como la foto: un solo ALTER, y antes se pregunta si ya está.
 const m005: Migracion = {
-  nombre: "005-audios-paso",
+  nombre: "005-audio-paso",
   sentencias: [
-    `CREATE TABLE IF NOT EXISTS audios_paso (
-       paso_id BIGINT UNSIGNED NOT NULL PRIMARY KEY,
-       datos MEDIUMBLOB NOT NULL,
-       mime VARCHAR(20) NOT NULL,
-       subido_en DATETIME(3) NOT NULL,
-       CONSTRAINT audios_paso_paso FOREIGN KEY (paso_id) REFERENCES pasos (id) ON DELETE CASCADE
-     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+    `SET @agregar_audio = IF(
+       (SELECT COUNT(*) FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'pasos' AND COLUMN_NAME = 'audio_datos') = 0,
+       'ALTER TABLE pasos ADD COLUMN audio_datos MEDIUMBLOB NULL, ADD COLUMN audio_mime VARCHAR(20) NULL, ADD COLUMN audio_subido_en DATETIME(3) NULL',
+       'DO 0')`,
+    "PREPARE agregar_audio FROM @agregar_audio",
+    "EXECUTE agregar_audio",
+    "DEALLOCATE PREPARE agregar_audio",
   ],
 };
 

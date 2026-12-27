@@ -11,3 +11,4 @@
 ## History
 - 1798339417 | CLAIMED | joahan-3 | claim; next: interfaz Fuentes y Fake | Harness: claude-code | Model: claude-sonnet-5-6
 - 1798339566 | REVIEW | joahan-3 | done; PR https://github.com/upiixia/artesanIA/pull/4; evidence: npx tsx --test server/src/mcp/*.test.ts exit 0 (5 pass, 0 fail); npm run build exit 0; npx tsx --test server/src/app.test.ts exit 0 (5 pass); SHA 322f3ea · red at 00d03b5:     Expected values to be strictly equal:; reviewer: - | Harness: claude-code | Model: claude-sonnet-5-6
+- 1798339702 | REVIEW | cristopher-1 | review; reject; SHA 322f3ea52079324798a0bcd095a646da5a31a67c; reviewer cristopher-1; cause failure-path-not-handled (checks green) | Harness: claude-code | Model: unknown

@@ -13,3 +13,4 @@
 - 1798352975 | CLAIMED | cristopher-22 | Paths extended: +server/src/db/consultas-espacios.ts · why: la pieza publica solo ensena procesos con permiso y la demo nace con el suyo | Harness: unknown | Model: unknown
 - 1798352978 | CLAIMED | cristopher-22 | Paths extended: +server/src/db/sembrar.ts · why: la pieza publica solo ensena procesos con permiso y la demo nace con el suyo | Harness: unknown | Model: unknown
 - 1798353093 | REVIEW | cristopher-22 | done; PR https://github.com/upiixia/artesanIA/pull/47; evidence: permisos.test 5 pass; permisos.int.test con MySQL 4 pass; db e integracion con MySQL 16 pass; smoke --affected PASS · red at 1d298e2:     Expected values to be strictly deep-equal:; reviewer: - | Harness: unknown | Model: unknown
+- 1798353243 | REVIEW | cristopher-1 | review; approve; SHA 978c6c468cc448f752b42d81d5ced47b0206fa43; reviewer cristopher-1 (checks green) | Harness: claude-code | Model: claude-opus-5-6

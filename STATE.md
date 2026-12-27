@@ -1,7 +1,7 @@
 # STATE
 
 Phase: execution
-Updated: 1798360273
+Updated: 1798360277
 AVAILABLE: ART-034 ART-047 
 CLAIMED: ART-037 ART-083 ART-085 ART-086 
 BLOCKED: -
@@ -10,7 +10,7 @@ INTEGRATED: (67; last 12) ... ART-072 ART-073 ART-074 ART-075 ART-076 ART-077 AR
 CANCELLED: -
 
 Claims (first 24; status --task ID shows detail):
-ART-010 | REVIEW | joahan-5 | until 1798371796
+ART-010 | REVIEW | joahan-5 | until 1798374677
 ART-030 | REVIEW | mauro-1 | until 1798373216
 ART-037 | CLAIMED | cristopher-30 | until 1798359855 (EXPIRED: release --expired --read-summary TOKEN)
 ART-044 | REVIEW | mauro-3 | until 1798374212

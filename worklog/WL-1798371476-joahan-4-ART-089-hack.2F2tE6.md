@@ -10,3 +10,4 @@
 
 ## History
 - 1798371476 | CLAIMED | joahan-4 | claim; next: Write its tests, see them fail (uak red ART-089), then implement until this passes: `npm run build && npx tsx --test web/src/features/taller/*.test.ts && bash .uak/bin/design-lint`; lessons shown #14 | Harness: claude-code | Model: unknown
+- 1798374211 | AVAILABLE | cristopher-43 | release; claim released by cristopher-43; reason: -; summary kept | Harness: claude-code | Model: claude-opus-5-6

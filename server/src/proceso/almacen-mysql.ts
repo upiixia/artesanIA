@@ -2,8 +2,9 @@ import type { Pool, PoolConnection, ResultSetHeader, RowDataPacket } from "mysql
 import { Componente } from "../../../shared/contratos/proceso.js";
 import type { AlmacenProcesos, Biblioteca, Cambio, Dibujo, Escena, Estado, PasoDeProceso, Pregunta, Proceso } from "./almacen.js";
 import { ErrorProceso } from "./errores.js";
+import { VENCE_GENERANDO_SEGUNDOS } from "./almacen.js";
 
-type FilaProceso = RowDataPacket & { id: number; pieza_id: number; version: number; relato: string; estado: Estado; creado_en: Date };
+type FilaProceso = RowDataPacket & { id: number; pieza_id: number; version: number; relato: string; estado: Estado; vencido: number };
 type FilaPaso = RowDataPacket & {
   slug: string; orden: number; titulo: string; cita: string; duracion_dicha: string | null; reservado: number; escena: unknown;
 };
@@ -61,8 +62,14 @@ async function leerPasos(c: { query: PoolConnection["query"] }, procesoId: numbe
   }));
 }
 
+// La edad se mide en la base con UTC_TIMESTAMP(3) de un lado y de otro: no depende de la zona de ninguna sesión.
+const SELECCION_PROCESO = `SELECT id, pieza_id, version, relato, estado,
+  (TIMESTAMPDIFF(MICROSECOND, creado_en, UTC_TIMESTAMP(3)) > ${VENCE_GENERANDO_SEGUNDOS * 1_000_000}) AS vencido
+  FROM procesos`;
+
 const aProceso = (f: FilaProceso, pasos: PasoDeProceso[]): Proceso => ({
-  id: f.id, piezaId: f.pieza_id, version: f.version, relato: f.relato, estado: f.estado, pasos, creadoEn: f.creado_en,
+  id: f.id, piezaId: f.pieza_id, version: f.version, relato: f.relato, estado: f.estado, pasos,
+  vencido: f.estado === "generando" && Boolean(f.vencido),
 });
 
 /** Procesos, pasos y preguntas en MySQL 8. Cada cambio se lee bloqueado y se guarda en la misma transacción. */
@@ -79,17 +86,16 @@ export function almacenProcesosMysql(pool: Pool): AlmacenProcesos {
         );
         const numero = Number(version[0].siguiente);
         const [r] = await c.query<ResultSetHeader>(
-          "INSERT INTO procesos (pieza_id, version, relato, estado) VALUES (?, ?, ?, 'generando')",
+          "INSERT INTO procesos (pieza_id, version, relato, estado, creado_en) VALUES (?, ?, ?, 'generando', UTC_TIMESTAMP(3))",
           [piezaId, numero, relato],
         );
-        const [filas] = await c.query<FilaProceso[]>(
-          "SELECT id, pieza_id, version, relato, estado, creado_en FROM procesos WHERE id = ?", [r.insertId]);
+        const [filas] = await c.query<FilaProceso[]>(`${SELECCION_PROCESO} WHERE id = ?`, [r.insertId]);
         return aProceso(filas[0], []);
       }),
 
     async leer(id) {
       const [procesos] = await pool.query<FilaProceso[]>(
-        "SELECT id, pieza_id, version, relato, estado, creado_en FROM procesos WHERE id = ?",
+        `${SELECCION_PROCESO} WHERE id = ?`,
         [id],
       );
       if (!procesos.length) return null;
@@ -99,7 +105,7 @@ export function almacenProcesosMysql(pool: Pool): AlmacenProcesos {
     modificar: (id, cambiar) =>
       conTransaccion(pool, async (c) => {
         const [filas] = await c.query<FilaProceso[]>(
-          "SELECT id, pieza_id, version, relato, estado, creado_en FROM procesos WHERE id = ? FOR UPDATE",
+          `${SELECCION_PROCESO} WHERE id = ? FOR UPDATE`,
           [id],
         );
         if (!filas.length) return null;

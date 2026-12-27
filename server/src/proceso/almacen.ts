@@ -33,8 +33,12 @@ export type Proceso = {
   relato: string;
   estado: Estado;
   pasos: PasoDeProceso[];
-  creadoEn: Date;
+  /** true si sigue en `generando` más de VENCE_GENERANDO_SEGUNDOS desde su alta. Lo mide el almacén, no el reloj de Node. */
+  vencido: boolean;
 };
+
+/** Un proceso que sigue "generando" pasado este tiempo nadie lo está generando (reinicio o fallo): pasa a borrador. */
+export const VENCE_GENERANDO_SEGUNDOS = 120;
 
 /** Lo que devuelve `modificar`: el proceso ya cambiado y las preguntas nuevas que se guardan con él. */
 export type Cambio = { proceso: Proceso; preguntasNuevas?: string[] };

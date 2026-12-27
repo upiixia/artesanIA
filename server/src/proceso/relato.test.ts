@@ -243,13 +243,12 @@ test("un_proceso_no_pasa_de_14_pasos", async () => {
 });
 
 test("un_fallo_que_no_es_de_la_ia_no_guarda_un_proceso_vacio", async () => {
-  const instante = new Date();
+  let reloj = new Date();
   const deps: Dependencias = {
-    almacen: crearAlmacenMemoria(),
+    almacen: crearAlmacenMemoria(undefined, () => reloj),
     biblioteca: { aprobados: async () => { throw new Error("la base no responde"); } },
     ia: crearIa({ motor: crearMotorGrabado() }),
     grabada: true,
-    ahora: () => instante,
   };
   const creado = await crearProceso(deps, { piezaId: 1, relato });
   await assert.rejects(generarProceso(deps, creado.id), { message: "la base no responde" });
@@ -258,20 +257,20 @@ test("un_fallo_que_no_es_de_la_ia_no_guarda_un_proceso_vacio", async () => {
   assert.equal(tras?.pasos.length, 0);
 
   // Pasado el tiempo de vencimiento, el proceso se completa a mano.
-  const luego = { ...deps, ahora: () => new Date(instante.getTime() + 3 * 60_000) };
-  assert.equal((await leerProceso(luego, creado.id))?.estado, "borrador");
-  await agregarPaso(luego, creado.id, { titulo: "Amasar el barro", cita: "Primero amaso el barro para sacarle el aire" });
-  assert.equal((await leerProceso(luego, creado.id))?.pasos.length, 1);
+  reloj = new Date(reloj.getTime() + 3 * 60_000);
+  assert.equal((await leerProceso(deps, creado.id))?.estado, "borrador");
+  await agregarPaso(deps, creado.id, { titulo: "Amasar el barro", cita: "Primero amaso el barro para sacarle el aire" });
+  assert.equal((await leerProceso(deps, creado.id))?.pasos.length, 1);
 });
 
 test("un_proceso_que_se_queda_generando_pasa_a_borrador_tras_dos_minutos", async () => {
-  const instante = new Date();
-  const deps: Dependencias = { almacen: crearAlmacenMemoria(), biblioteca, ia: null, grabada: false, ahora: () => instante };
+  let reloj = new Date();
+  const deps: Dependencias = { almacen: crearAlmacenMemoria(undefined, () => reloj), biblioteca, ia: null, grabada: false };
   const creado = await crearProceso(deps, { piezaId: 1, relato });
-  const enDosMinutos = { ...deps, ahora: () => new Date(instante.getTime() + 2 * 60_000 - 1000) };
-  assert.equal((await leerProceso(enDosMinutos, creado.id))?.estado, "generando", "antes de los dos minutos sigue generando");
-  const despues = { ...deps, ahora: () => new Date(instante.getTime() + 2 * 60_000 + 1000) };
-  assert.equal((await leerProceso(despues, creado.id))?.estado, "borrador");
+  reloj = new Date(reloj.getTime() + 2 * 60_000 - 1000);
+  assert.equal((await leerProceso(deps, creado.id))?.estado, "generando", "antes de los dos minutos sigue generando");
+  reloj = new Date(reloj.getTime() + 2000);
+  assert.equal((await leerProceso(deps, creado.id))?.estado, "borrador");
 });
 
 test("los_pasos_agregados_a_la_vez_quedan_todos", async () => {

@@ -12,30 +12,21 @@ export type Dependencias = {
   ia: Ia | null;
   /** true si el motor activo es el de respuestas grabadas: la pantalla lo dice. */
   grabada: boolean;
-  /** Reloj inyectable: las pruebas lo adelantan para ver la recuperación. */
-  ahora?: () => Date;
 };
 
 /** Tope del relato: el mismo que el texto de una transcripción. */
 export const MAXIMO_RELATO = 5000;
 const MINIMO_PASOS_PARA_APROBAR = 2;
-/** Un proceso que sigue "generando" pasado este tiempo nadie lo está generando (reinicio o fallo): pasa a borrador. */
-export const VENCE_GENERANDO_MS = 2 * 60_000;
-
-const ahoraDe = (d: Dependencias) => (d.ahora ?? (() => new Date()))();
-
 const noExiste = () => new ErrorProceso("no-encontrado", 404, "No existe ese proceso. Revisa el enlace.");
 
-/** Un proceso que lleva generando demasiado tiempo se trata como borrador: sus pasos se completan a mano. */
-export function vigente(p: Proceso, ahora: Date): Proceso {
-  if (p.estado === "generando" && ahora.getTime() - p.creadoEn.getTime() > VENCE_GENERANDO_MS) return { ...p, estado: "borrador", pasos: [] };
-  return p;
+/** Un proceso que lleva generando demasiado tiempo (lo dice el almacén) se trata como borrador: se completa a mano. */
+export function vigente(p: Proceso): Proceso {
+  return p.vencido ? { ...p, estado: "borrador", pasos: [], vencido: false } : p;
 }
 
 /** Lee bloqueado, aplica `aplicar` (pura, puede lanzar ErrorProceso) y guarda todo en una transacción. */
 async function cambiar(d: Dependencias, id: number, aplicar: (p: Proceso) => Cambio): Promise<Proceso> {
-  const ahora = ahoraDe(d);
-  const guardado = await d.almacen.modificar(id, (actual) => aplicar(vigente(actual, ahora)));
+  const guardado = await d.almacen.modificar(id, (actual) => aplicar(vigente(actual)));
   if (!guardado) throw noExiste();
   return guardado;
 }
@@ -129,7 +120,7 @@ export async function generarProceso(d: Dependencias, id: number): Promise<void>
 
 export async function leerProceso(d: Dependencias, id: number): Promise<Proceso | null> {
   const p = await d.almacen.leer(id);
-  return p ? vigente(p, ahoraDe(d)) : null;
+  return p ? vigente(p) : null;
 }
 
 /** Con la IA apagada, la persona agrega cada paso con su frase del relato. Va al final. */

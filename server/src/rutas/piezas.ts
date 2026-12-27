@@ -10,6 +10,9 @@ const error = (res: Response, estado: number, codigo: string, mensaje: string) =
  * `libre_por_pieza` y `costo` no tienen por dónde salir.
  */
 export function vistaPieza(p: DatosPieza) {
+  // El identificador de un paso dice de qué trata ("esmaltar"): uno reservado sale solo con su lugar.
+  const visible = new Map((p.proceso?.pasos ?? []).map((s, i) => [s.id, s.reservado ? `reservado-${i + 1}` : s.id]));
+  const pasoLimite = p.lote?.pasoLimite ?? null;
   const paraApartar = p.lote ? p.lote.lugares - p.lote.guardados : 0;
   return {
     id: p.id, nombre: p.nombre, color: p.color, precio: p.precio, alturaCm: p.alturaCm, existencias: p.existencias,
@@ -20,12 +23,12 @@ export function vistaPieza(p: DatosPieza) {
       version: p.proceso.version,
       // De un paso reservado solo se sabe que existe: "Hay un paso que el taller prefiere guardar".
       pasos: p.proceso.pasos.map((s) => s.reservado
-        ? { id: s.id, titulo: null, cita: null, duracionDicha: null, reservado: true, escena: null }
+        ? { id: visible.get(s.id)!, titulo: null, cita: null, duracionDicha: null, reservado: true, escena: null }
         : { id: s.id, titulo: s.titulo, cita: s.cita, duracionDicha: s.duracionDicha, reservado: false, escena: s.escena }),
     },
     lote: p.lote && {
       id: p.lote.id,
-      pasoLimite: p.lote.pasoLimite,
+      pasoLimite: pasoLimite && (visible.get(pasoLimite) ?? null),
       lugares: {
         total: p.lote.lugares, guardados: p.lote.guardados, paraApartar,
         apartados: p.lote.ocupados, disponibles: Math.max(0, paraApartar - p.lote.ocupados),

@@ -207,3 +207,27 @@ test("un_tope_diario_mal_escrito_no_quita_el_limite", () => {
   for (const topeDiario of [Number.NaN, -1, 1.5, Number.POSITIVE_INFINITY])
     assert.throws(() => crearIlustrador({ ia: iaCon(tina).ia, galeria: galeria().g, topeDiario }), /TOPE_GENERACIONES_DIA/);
 });
+
+test("las_etiquetas_se_normalizan_antes_de_comparar_y_guardar", async () => {
+  const { g, borradores } = galeria();
+  const { ia, recibidas } = iaCon(tina);
+  const ilustrador = crearIlustrador({ ia, galeria: g, topeDiario: 50 });
+  await ilustrador.ilustrar({ ...TINA, etiquetas: ["Bañar", " Tina baja ", "bañar", "¡!"] });
+  assert.deepEqual(borradores[0].etiquetas, ["banar", "tina-baja"]);
+  // Escritas de otra forma siguen siendo las mismas: no se paga otro dibujo.
+  const otra = { ...TINA, slug: "tina-blanca", etiquetas: ["TINA BAJA", "banar"] };
+  assert.equal((await ilustrador.ilustrar(otra)).estado, "reutilizado");
+  assert.equal(recibidas.length, 1);
+
+  // Lo guardado cabe en el contrato: 12 etiquetas de hasta 40 letras.
+  const largas = galeria();
+  const muchas = [`${"a".repeat(39)} bcd`, ...Array.from({ length: 14 }, (_, i) => `Etiqueta ${i}`)];
+  await crearIlustrador({ ia: iaCon(tina).ia, galeria: largas.g, topeDiario: 50 }).ilustrar({ ...TINA, etiquetas: muchas });
+  assert.equal(largas.borradores[0].etiquetas.length, 12);
+  assert.equal(largas.borradores[0].etiquetas[0], "a".repeat(39));
+
+  // Si ninguna sirve, quedan las de la IA.
+  const nada = galeria();
+  await crearIlustrador({ ia: iaCon(tina).ia, galeria: nada.g, topeDiario: 50 }).ilustrar({ ...TINA, etiquetas: ["¡!", " "] });
+  assert.deepEqual(nada.borradores, [tina]);
+});

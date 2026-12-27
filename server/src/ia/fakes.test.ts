@@ -132,3 +132,33 @@ test("cada_llamada_se_guarda_en_llamadas_ia", async () => {
     ["INSERT INTO llamadas_ia (uso, modelo, ms, tokens, valido) VALUES (?, ?, ?, ?, ?)", ["transcribir", "m", 7, null, true]],
   ]);
 });
+
+test("el_motor_grabado_usa_los_ids_de_los_pasos_que_se_le_dieron", async () => {
+  // Un proceso recién generado nombra sus pasos a su manera: la grabación se acomoda por orden.
+  const propios = pasos.map((p, i) => ({ ...p, id: `paso-${i + 1}-${p.id}` }));
+  const ia = crearIa({ motor: crearMotorGrabado() });
+
+  const r = await ia.dirigirEscenas({ pasos: propios, componentes: [] });
+  assert.equal(r.grabada, true);
+  assert.deepEqual(r.datos.escenas, proceso.pasos.map((p, i) => ({ pasoId: propios[i].id, escena: p.escena })));
+
+  // "Ya metí las jarras al horno" sigue siendo el cuarto paso, con el id que tenga en este proceso.
+  const aviso = { texto: "ya metí las jarras al horno", pasos: propios };
+  assert.deepEqual((await ia.reconocerPaso(aviso)).datos, { pasoId: propios[3].id });
+
+  // Con otra cantidad de pasos no se adivina: la respuesta grabada no vale y se dice.
+  await assert.rejects(ia.dirigirEscenas({ pasos: propios.slice(0, 3), componentes: [] }), (e) => e instanceof ErrorDeIa && e.codigo === "no-valida");
+});
+
+test("al_reordenar_los_pasos_cada_uno_conserva_su_escena_grabada", async () => {
+  // La maestra corrige el orden: los ids son los de la grabación, en otro lugar.
+  const movidos = [pasos[1], pasos[0], ...pasos.slice(2).reverse()];
+  const ia = crearIa({ motor: crearMotorGrabado() });
+  const { escenas } = (await ia.dirigirEscenas({ pasos: movidos, componentes: [] })).datos;
+  assert.equal(escenas.length, proceso.pasos.length);
+  for (const p of proceso.pasos) assert.deepEqual(escenas.find((e) => e.pasoId === p.id)?.escena, p.escena, p.id);
+
+  // "Ya metí las jarras al horno" es la primera quema, esté en el lugar que esté.
+  const aviso = { aviso: "ya metí las jarras al horno", pasos: movidos };
+  assert.deepEqual((await ia.reconocerPaso(aviso)).datos, { pasoId: pasos[3].id });
+});

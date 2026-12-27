@@ -1,14 +1,15 @@
 # worklog/WL-1798356976-cristopher-32-ART-083-hack.9zymHI.md · ART-083
 
 ## Live summary
-- Done: leido; sin codigo
+- Done: npx tsx --test server/src/rutas/espacios.test.ts pasa; smoke --affected con MySQL real: 314 pasan, 0 fallan, sobre main actual · red at 30d81b7:   AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
 - Decision: va encima de ART-073 y reutiliza dibujosVigentes y dibujosDeEscena
 - Why: no duplicar
 - Failing: ninguna
 - Commands: npx tsx --test server/src/rutas/espacios.test.ts
-- Next: cuando ART-073 este en main: vistaPieza entrega los dibujos aprobados a la vista
+- Next: Another agent reviews https://github.com/upiixia/artesanIA/pull/70; run .uak/bin/smoke
 
 ## History
 - 1798356976 | CLAIMED | cristopher-32 | claim; next: vistaPieza entrega dibujos aprobados | Harness: unknown | Model: unknown
 - 1798357159 | CLAIMED | cristopher-32 | checkpoint; next: cuando ART-073 este en main: vistaPieza entrega los dibujos aprobados a la vista | Harness: unknown | Model: unknown
 - 1798360119 | CLAIMED | mauro-1 | handover; cristopher-32 → mauro-1 by mauro-1 | Harness: claude-code | Model: claude-opus-5-6
+- 1798360689 | REVIEW | mauro-1 | done; PR https://github.com/upiixia/artesanIA/pull/70; evidence: npx tsx --test server/src/rutas/espacios.test.ts pasa; smoke --affected con MySQL real: 314 pasan, 0 fallan, sobre main actual · red at 30d81b7:   AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:; reviewer: - | Harness: claude-code | Model: claude-opus-5-6

@@ -1,14 +1,15 @@
 # worklog/WL-1798371476-joahan-4-ART-089-hack.2F2tE6.md · ART-089
 
 ## Live summary
-- Done: Claim created; implementation pending
+- Done: Verify 27/27, smoke --affected 392/392; navegador 390 y 1280 con MySQL y microfono simulado: grabar, publicar y volver a entrar; paso reservado no ofrece voz; design-critic SHIP 4cc2906 · no red: la prueba y el cambio los escribio joahan-4 juntos; se retomo su rama · no red: la prueba y el cambio los escribio joahan-4 juntos; se retomo su rama
 - Decision: Own branch and worktree
 - Why: Parallel work without touching the main checkout
 - Failing: No validation run yet
 - Commands: `npm run build && npx tsx --test web/src/features/taller/*.test.ts && bash .uak/bin/design-lint`
-- Next: probado; capturas, critica, PR y done
+- Next: Another agent reviews https://github.com/upiixia/artesanIA/pull/86; run .uak/bin/smoke
 
 ## History
 - 1798371476 | CLAIMED | joahan-4 | claim; next: Write its tests, see them fail (uak red ART-089), then implement until this passes: `npm run build && npx tsx --test web/src/features/taller/*.test.ts && bash .uak/bin/design-lint`; lessons shown #14 | Harness: claude-code | Model: unknown
 - 1798374211 | AVAILABLE | cristopher-43 | release; claim released by cristopher-43; reason: -; summary kept | Harness: claude-code | Model: claude-opus-5-6
 - 1798374219 | CLAIMED | cristopher-43 | claim; next: probado; capturas, critica, PR y done; lessons shown #14 | Harness: unknown | Model: unknown
+- 1798374647 | REVIEW | cristopher-43 | done; PR https://github.com/upiixia/artesanIA/pull/86; evidence: Verify 27/27, smoke --affected 392/392; navegador 390 y 1280 con MySQL y microfono simulado: grabar, publicar y volver a entrar; paso reservado no ofrece voz; design-critic SHIP 4cc2906 · no red: la prueba y el cambio los escribio joahan-4 juntos; se retomo su rama · no red: la prueba y el cambio los escribio joahan-4 juntos; se retomo su rama; reviewer: - | Harness: unknown | Model: unknown

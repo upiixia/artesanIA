@@ -89,7 +89,7 @@ test("apartar_ocupa_un_lugar_y_el_lote_lo_muestra", async () => {
   assert.equal(lote().apartados[3].cliente.id, lote().apartados[2].cliente.id);
 });
 
-test("dos_a_la_vez_dejan_uno_solo_y_el_otro_queda_en_la_fila_con_su_turno", async () => {
+test("dos_personas_no_se_quedan_el_ultimo_lugar", async () => {
   const { almacen } = almacenFake({ lugares: 11 }); // 11 − 8 guardados − 2 apartados = 1
   const pedir = servidor(almacen);
   const r = await Promise.all([pedir("POST", "", de("Ana")), pedir("POST", "", de("Beto"))]);

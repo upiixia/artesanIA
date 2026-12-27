@@ -928,3 +928,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - DEMO_MODE con espacios tampoco usa la red al buscar fuentes
 - **Verify:** `npx tsx --test server/src/mcp/*.test.ts`
+
+## ART-075 · La revision de datos privados cubre confirmar, cancelar, abrir y reiniciar la copia (follow-up of ART-066)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** ART-066
+- **Follow-up of:** ART-066
+- **Paths:** server/src/integracion/
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - La revision de datos privados cubre confirmar, cancelar, abrir y reiniciar la copia
+- **Verify:** `npx tsx --test server/src/integracion/demo.int.ts`

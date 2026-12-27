@@ -1243,3 +1243,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - La jarra azul sigue azul en El lote aunque cambie el color de los botones
 - **Verify:** `npm run build && npx tsx --test web/src/features/lote/*.test.ts && bash .uak/bin/design-lint`
+
+## ART-101 · La pagina publica se compila en modo de produccion aunque Think4ever compile en modo de desarrollo, y el servidor de desarrollo abre (follow-up of ART-047)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** ART-047
+- **Follow-up of:** ART-047
+- **Paths:** package.json, package-lock.json, .env.example, server/tsconfig.json, server/src/index.ts, server/src/app.ts, server/src/app.test.ts, server/src/db/conexion.ts, web/index.html, web/vite.config.ts, web/tsconfig.json, web/src/main.tsx, web/src/minima/
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - La pagina publica se compila en modo de produccion aunque Think4ever compile en modo de desarrollo, y el servidor de desarrollo abre
+- **Verify:** `npm run build && npx tsx --test server/src/app.test.ts`

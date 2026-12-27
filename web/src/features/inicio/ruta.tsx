@@ -103,7 +103,7 @@ const PASOS_COMO_FUNCIONA = [
 const CIFRAS = [
   {
     valor: "18.9 %",
-    etiqueta: "del PIB: artesanías en 2025, según el INEGI",
+    etiqueta: "del PIB del sector cultural lo dieron las artesanías en 2025",
     fuente: "INEGI, Cuenta Satélite de la Cultura 2025",
     url: "https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2026/cultura/CSCM2025_RR.pdf",
   },
@@ -196,7 +196,7 @@ export default function Inicio() {
               etiqueta="Una jarra azul secando a la sombra en el taller de demostración Barro Vivo, paso 3 de 7"
             />
           </div>
-          <figcaption className="text-base text-text-2">Datos ficticios · Jarra azul, Taller Barro Vivo, paso 3 de 7: secando a la sombra.</figcaption>
+          <figcaption className="text-base text-text-2">Ejemplo ficticio · Jarra azul, Taller Barro Vivo, paso 3 de 7: secando a la sombra.</figcaption>
         </figure>
       </section>
 

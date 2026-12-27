@@ -10,7 +10,7 @@ import { crearIa } from "../../../../server/src/ia/proveedor.js";
 import { CLAVE_PRUEBA, crearAlmacenMemoria } from "../../../../server/src/proceso/almacen-memoria.js";
 import { rutaProcesos } from "../../../../server/src/rutas/procesos.js";
 import { crearApi } from "./api";
-import { AVISO_RESERVADO, frases, leerDireccion, puedeAprobar, resumirPreguntas, tocarAprobacion, type Paso, type VistaProceso } from "./logica";
+import { AVISO_RESERVADO, confirmacionLista, ESPERA_CONFIRMAR_MS, frases, leerDireccion, puedeAprobar, resumirPreguntas, tocarAprobacion, type Paso, type VistaProceso } from "./logica";
 import { ConfirmarAprobacion, ListaDePasos, type AccionesPaso } from "./vistas";
 
 // Los componentes del kit compilan con JSX clásico fuera de Vite: necesitan React a la vista.
@@ -83,6 +83,18 @@ test("aprobar_pide_confirmacion_y_congela_el_proceso", async () => {
   } finally {
     await new Promise<void>((ok) => servidor.close(() => ok()));
   }
+});
+
+test("un_doble_toque_no_confirma_la_aprobacion", () => {
+  // El segundo toque del doble toque cae sobre "Sí, aprobar" justo al abrirse la pregunta: no cuenta.
+  assert.equal(ESPERA_CONFIRMAR_MS, 600);
+  assert.equal(confirmacionLista(1000, 1200), false, "a 200 ms de abrirse no se confirma");
+  assert.equal(confirmacionLista(1000, 1599), false, "justo antes de 600 ms tampoco");
+  assert.equal(confirmacionLista(1000, 1600), true, "a partir de 600 ms ya cuenta");
+  assert.deepEqual(tocarAprobacion("confirmando", "confirmar", false), { fase: "confirmando", enviar: false });
+  assert.deepEqual(tocarAprobacion("confirmando", "confirmar", true), { fase: "enviando", enviar: true });
+  // Un toque que llega temprano no cancela ni cambia nada: la pregunta sigue abierta.
+  assert.deepEqual(tocarAprobacion("confirmando", "cancelar", false), { fase: "listo", enviar: false });
 });
 
 test("la_direccion_solo_acepta_numeros_de_pieza_y_de_proceso", () => {

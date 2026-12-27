@@ -39,6 +39,9 @@ test("retirar_el_relato_pide_confirmacion", () => {
   assert.match(html, /No, dejarlo/);
   assert.match(html, /lotes en curso/i);
   assert.match(html, /siguen/i);
+  // La página del lote es pública: no solo quien apartó sigue viendo los pasos.
+  assert.match(html, /página del lote/);
+  assert.match(html, /quien la visite/);
   // Una versión nueva sin permiso puede tener publicada la anterior: también se puede retirar.
   assert.match(pintar(), /Retirar mi relato/);
 });

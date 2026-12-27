@@ -23,6 +23,7 @@ export default function PantallaPermisos() {
   const [confirmando, setConfirmando] = useState(false);
   const [guardando, setGuardando] = useState<PropsVista["guardando"]>(null);
   const [errores, setErrores] = useState<PropsVista["errores"]>({});
+  const [retirado, setRetirado] = useState(false);
   const habiaConfirmacion = useRef(false);
 
   const olvidarClave = useCallback((mensaje: string) => {
@@ -48,13 +49,18 @@ export default function PantallaPermisos() {
   };
 
   useEffect(() => {
-    if (confirmando) document.getElementById("titulo-retiro")?.focus();
+    if (confirmando) {
+      // En el teléfono los botones quedan bajo la orilla: se trae la pregunta entera y luego el foco.
+      document.getElementById("retiro")?.scrollIntoView({ block: "nearest" });
+      document.getElementById("titulo-retiro")?.focus({ preventScroll: true });
+    }
     // Al cerrar la pregunta, el foco vuelve a la primera respuesta que quede en su lugar.
     else if (habiaConfirmacion.current) document.querySelector<HTMLButtonElement>("fieldset button")?.focus();
     habiaConfirmacion.current = confirmando;
   }, [confirmando]);
 
   const tocar = async (accion: Accion) => {
+    setRetirado(false);
     const toque = alTocar(accion);
     if ("confirmar" in toque) return setConfirmando(true);
     if (procesoId === null) return;
@@ -64,6 +70,7 @@ export default function PantallaPermisos() {
     try {
       setDatos(await guardarPermiso(procesoId, clave, toque.cambio));
       setConfirmando(false);
+      setRetirado(accion === "confirmar-retiro");
     } catch (e) {
       if (e instanceof Rechazo && (e.estado === 401 || e.estado === 403)) olvidarClave(e.message);
       else setErrores({ [cual]: mensajeDe(e) });
@@ -79,14 +86,14 @@ export default function PantallaPermisos() {
 
   return (
     <div className="flex flex-col gap-8">
-      <EncabezadoVista titulo="Tus permisos" apoyo="Tú decides qué se publica de tu trabajo y qué se comparte." />
+      <EncabezadoVista titulo="Tus permisos" apoyo="Son dos permisos distintos: puedes dar uno, los dos o ninguno. Si no tocas nada, todo se queda como está." />
       {procesoId === null ? (
         <Superficie className="flex max-w-[60ch] flex-col items-start gap-4">
           <p className="text-lg text-text">Falta decir de qué proceso son los permisos. Abre esta página desde tu taller.</p>
           <Enlace href="/taller">Ir a Mi taller</Enlace>
         </Superficie>
       ) : datos ? (
-        <VistaPermisos datos={datos} confirmando={confirmando} guardando={guardando} errores={errores}
+        <VistaPermisos datos={datos} confirmando={confirmando} guardando={guardando} errores={errores} retirado={retirado}
           onAccion={(a) => void tocar(a)} onCancelar={() => setConfirmando(false)} />
       ) : (
         <Superficie className="max-w-[560px]">

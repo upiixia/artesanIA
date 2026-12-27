@@ -9,6 +9,8 @@ export type PropsVista = {
   confirmando: boolean;
   guardando: keyof Permisos | null;
   errores: Partial<Record<keyof Permisos, string>>;
+  /** Se dice después de retirar: sin permiso previo, la pantalla se ve igual que antes. */
+  retirado?: boolean;
   onAccion: (accion: Accion) => void;
   onCancelar: () => void;
 };
@@ -33,12 +35,12 @@ function Pregunta({ titulo, dado, siDado, noDado, error, children }: {
 }
 
 /** Las dos preguntas, cada una con su respuesta. Nada se marca ni se guarda hasta que la maestra toca. */
-export function VistaPermisos({ datos, confirmando, guardando, errores, onAccion, onCancelar }: PropsVista) {
+export function VistaPermisos({ datos, confirmando, guardando, errores, retirado, onAccion, onCancelar }: PropsVista) {
   const { publicar, biblioteca } = datos.permisos;
   const ocupado = guardando !== null;
   return (
     <DisenoVista receta="flujo">
-      <div className="flex flex-col gap-6">
+      <div>
         <Pregunta titulo="¿Publicamos los pasos de tu relato?" dado={publicar} siDado="Sí diste permiso"
           noDado="Todavía no das este permiso" error={errores.publicar}>
           <p className="max-w-[55ch] text-lg text-text-2">
@@ -46,8 +48,9 @@ export function VistaPermisos({ datos, confirmando, guardando, errores, onAccion
               ? "La gente puede ver cómo haces la pieza, con tus palabras, en su página."
               : "Si dices que sí, la gente ve cómo haces la pieza, con tus palabras, en su página. Los pasos que guardaste no se muestran."}
           </p>
+          {retirado && <p role="status" className="text-lg font-semibold text-ok">Listo: tu relato ya no se ve en la página de la pieza.</p>}
           {confirmando ? (
-            <div role="group" aria-labelledby="titulo-retiro" className="flex w-full flex-col gap-3 border-t border-line pt-4">
+            <div id="retiro" role="group" aria-labelledby="titulo-retiro" className="scroll-mb-24 flex w-full flex-col gap-3 border-t border-line pt-4">
               <div id="titulo-retiro" tabIndex={-1}>
                 <EncabezadoSeccion titulo="¿Retiramos tu relato?" />
               </div>
@@ -55,7 +58,7 @@ export function VistaPermisos({ datos, confirmando, guardando, errores, onAccion
                 Deja de verse en la página de la pieza, también el de las versiones anteriores.
               </p>
               <p className="max-w-[55ch] text-lg text-text">
-                Los lotes en curso siguen igual: quien apartó sigue viendo los pasos y tus frases, tal como estaban al abrir el lote.
+                Los lotes en curso siguen igual: en la página del lote se siguen viendo los pasos y tus frases, tal como estaban al abrirlo, para quien apartó y para quien la visite.
               </p>
               <div className="flex flex-wrap gap-3">
                 <Boton disabled={ocupado} onClick={() => onAccion("confirmar-retiro")}>
@@ -78,12 +81,13 @@ export function VistaPermisos({ datos, confirmando, guardando, errores, onAccion
             </>
           )}
         </Pregunta>
+      </div>
 
+      <div>
         <Pregunta titulo="¿Prestamos tus dibujos a otros talleres?" dado={biblioteca} siDado="Sí diste permiso"
           noDado="Todavía no das este permiso" error={errores.biblioteca}>
           <p className="max-w-[55ch] text-lg text-text-2">
-            Son los dibujos que se hicieron para tu proceso y que tú aprobaste. Pasan a la biblioteca común y otros talleres
-            pueden usarlos. Los que ya pasaron se quedan ahí, aunque después digas que no.
+            Los dibujos de tu proceso que aprobaste pasan a la biblioteca común, para otros talleres. Lo que ya pasó se queda ahí.
           </p>
           {datos.soloEnTuCopia && (
             <p className="max-w-[55ch] text-lg text-text">Estás en una copia de prueba: tu respuesta se guarda, pero ningún dibujo sale de ella.</p>
@@ -100,10 +104,6 @@ export function VistaPermisos({ datos, confirmando, guardando, errores, onAccion
         </Pregunta>
       </div>
 
-      <div className="flex flex-col gap-4 text-lg text-text-2">
-        <p>Son dos permisos distintos. Puedes dar uno, los dos o ninguno.</p>
-        <p>Tu relato es tuyo. Si no tocas nada, todo se queda como está.</p>
-      </div>
     </DisenoVista>
   );
 }

@@ -3,7 +3,9 @@ import { Boton } from "../ui/Button";
 import { crearReproductor, type EstadoVoz, type Opciones } from "./reproductor";
 
 const altavozDelNavegador: Opciones["abrir"] = (url, { alTerminar, alFallar }) => {
-  const audio = new Audio(url);
+  // setAttribute y no new Audio(url): así la URL pasa por el prefijo de instalar.ts.
+  const audio = new Audio();
+  audio.setAttribute("src", url);
   audio.addEventListener("ended", alTerminar);
   audio.addEventListener("error", alFallar);
   return {

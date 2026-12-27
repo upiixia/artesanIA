@@ -57,7 +57,8 @@ export function dibujosDeEscena(escena: unknown): string[] {
     .filter((slug): slug is string => typeof slug === "string");
 }
 
-async function leerDibujos(db: Lector, espacioId: number, escenas: unknown[]): Promise<Dibujo[]> {
+/** Los dibujos de la IA que se pueden enseñar de esas escenas, para el espacio del taller. */
+export async function leerDibujos(db: Lector, espacioId: number, escenas: unknown[]): Promise<Dibujo[]> {
   const slugs = [...new Set(escenas.flatMap(dibujosDeEscena))];
   if (!slugs.length) return [];
   const [filas] = await db.query<RowDataPacket[]>(

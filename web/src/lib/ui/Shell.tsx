@@ -24,9 +24,16 @@ export function BarraVistas({ entradas }: { entradas: Entrada[] }) {
     const barra = lista.current;
     const boton = barra?.querySelector<HTMLElement>('[aria-current="page"]');
     if (!barra || !boton) return;
-    const b = barra.getBoundingClientRect();
-    const a = boton.getBoundingClientRect();
-    barra.scrollLeft += a.left + a.width / 2 - (b.left + b.width / 2);
+    const centrar = () => {
+      const b = barra.getBoundingClientRect();
+      const a = boton.getBoundingClientRect();
+      barra.scrollLeft += a.left + a.width / 2 - (b.left + b.width / 2);
+    };
+    // Las palabras cambian de ancho cuando llegan las fuentes; observar también avisa la primera vez.
+    const medidas = new ResizeObserver(centrar);
+    medidas.observe(barra);
+    for (const entrada of barra.children) medidas.observe(entrada);
+    return () => medidas.disconnect();
   }, [activa, entradas.length]);
   return (
     <nav aria-label="Vistas" className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface md:static md:min-w-0 md:border-t-0 md:bg-transparent">

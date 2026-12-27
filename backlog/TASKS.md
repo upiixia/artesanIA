@@ -1267,3 +1267,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - En celular, Apartar se ve sin deslizar: la linea guia del rol se oculta en pantallas chicas
 - **Verify:** `test -s web/DESIGN.md && ls web/public/design-lock/screens/*-1280.png && bash .uak/bin/uak lint`
+
+## ART-103 · Portada mas creativa y clara: la escena del taller como protagonista, los dos caminos (clienta y maestra) evidentes, y la historia de la pieza contada paso a paso con los dibujos del taller (follow-up of ART-096)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** ART-096
+- **Follow-up of:** ART-096
+- **Paths:** web/src/index.css, web/DESIGN.md, web/src/features/inicio/, web/src/lib/ui/taller/
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - Portada mas creativa y clara: la escena del taller como protagonista, los dos caminos (clienta y maestra) evidentes, y la historia de la pieza contada paso a paso con los dibujos del taller
+- **Verify:** `npm run build && npx tsx --test web/src/features/inicio/*.test.ts && bash .uak/bin/design-lint && bash .uak/bin/uak lint`

@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import type { Pool, PoolConnection, ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import type { EventoPaso } from "../../../shared/reglas/reglas.js";
+import { avisarCambios } from "./consultas-avisos.js";
 import { NO_SE_APARTAN } from "./consultas-fila.js";
 
 export type EstadoApartado = "en-fila" | "apartado" | "confirmado" | "cancelado" | "entregado";
@@ -92,6 +93,8 @@ export function almacenApartadosMysql(pool: Pool): AlmacenApartados {
           },
           async cambiarEstado(id, estado) {
             await c.query("UPDATE apartados SET estado = ? WHERE id = ? AND lote_id = ?", [estado, id, loteId]);
+            // Sube de la fila porque otra persona canceló: tiene que saberlo para poder confirmar.
+            if (estado === "apartado") await avisarCambios(c, loteId, [{ id, estado, resultado: null }]);
           },
         });
         await c.commit();

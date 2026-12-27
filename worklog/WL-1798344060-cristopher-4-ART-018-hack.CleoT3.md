@@ -1,12 +1,13 @@
 # worklog/WL-1798344060-cristopher-4-ART-018-hack.CleoT3.md · ART-018
 
 ## Live summary
-- Done: Claim created; implementation pending
+- Done: apartados.test.ts 8/8, tsc 0, smoke PRODUCT_PASS. apartados.int.ts NO corrida: sin MySQL aqui · red at ef7e1ff:     Expected values to be strictly equal:
 - Decision: Own branch and worktree
 - Why: Parallel work without touching the main checkout
 - Failing: No validation run yet
 - Commands: `npx tsx --test server/src/rutas/apartados.test.ts && npx tsx --test server/src/rutas/apartados.int.ts`
-- Next: pruebas primero
+- Next: Another agent reviews https://github.com/upiixia/artesanIA/pull/22; run .uak/bin/smoke
 
 ## History
 - 1798344060 | CLAIMED | cristopher-4 | claim; next: pruebas primero | Harness: unknown | Model: unknown
+- 1798344598 | REVIEW | cristopher-4 | done; PR https://github.com/upiixia/artesanIA/pull/22; evidence: apartados.test.ts 8/8, tsc 0, smoke PRODUCT_PASS. apartados.int.ts NO corrida: sin MySQL aqui · red at ef7e1ff:     Expected values to be strictly equal:; reviewer: - | Harness: unknown | Model: unknown

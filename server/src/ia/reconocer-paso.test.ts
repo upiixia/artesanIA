@@ -57,3 +57,14 @@ test("si_la_ia_falla_el_error_sube", async () => {
   };
   await assert.rejects(proponerPaso(caida, "hola", LOTE), ErrorDeIa);
 });
+
+test("una_grabacion_que_no_sirve_tambien_se_dice_grabada", async () => {
+  // Con otra cantidad de pasos que la grabación, el proveedor la rechaza. Sigue siendo una respuesta grabada.
+  const corto = { pasos: PASOS.slice(0, 2), eventos: [] };
+  const motor = elegirMotor({});
+  const r = await proponerPaso(crearIa({ motor }), "ya metí las jarras al horno", corto, motor.grabado);
+  assert.deepEqual([r.propuesta, r.grabada], [null, true]);
+  // Un modelo real que contestó mal no es una grabación.
+  const real = crearIa({ motor: { grabado: false, modelo: () => "prueba", llamar: async () => ({ salida: { pasoId: "volar" }, tokens: null }) } });
+  assert.equal((await proponerPaso(real, "no sé", corto, false)).grabada, false);
+});

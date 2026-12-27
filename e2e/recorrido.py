@@ -8,6 +8,7 @@ no toca la de nadie. Las capturas quedan en .uak-shots/ART-037/ (o en E2E_CAPTUR
 """
 import os
 import re
+import shutil
 import socket
 import subprocess
 import time
@@ -34,7 +35,7 @@ def levantar():
     """El servidor compilado de esta copia del repo, con respuestas grabadas. Devuelve la dirección y el proceso."""
     if not os.environ.get("DATABASE_URL"):
         raise SystemExit("Falta E2E_URL (la app publicada) o DATABASE_URL (para levantarla aquí).")
-    subprocess.run(["npm", "run", "build"], cwd=RAIZ, check=True, stdout=subprocess.DEVNULL)
+    subprocess.run([shutil.which("npm") or "npm", "run", "build"], cwd=RAIZ, check=True, stdout=subprocess.DEVNULL)
     puerto = puerto_libre()
     servidor = subprocess.Popen(
         ["node", "server/dist/server/src/index.js"], cwd=RAIZ, stdout=subprocess.DEVNULL,

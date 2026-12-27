@@ -92,3 +92,12 @@ test("la_clave_de_otro_espacio_no_sirve", async () => {
   assert.equal(r.json.error.codigo, "cliente-no-encontrado");
   assert.deepEqual(await estados(otro), []);
 });
+
+test("la_misma_llave_en_mayusculas_es_la_misma_llave", async () => {
+  const loteId = await crearLote(5);
+  const llave = `abcdef-${clave()}`;
+  const r = [];
+  for (const k of [llave, llave.toUpperCase()]) r.push(await pedir("POST", "", { loteId, apodo: "Ana" }, { "idempotency-key": k }));
+  assert.deepEqual(r.map((x) => x.estado), [201, 200]);
+  assert.deepEqual(await estados(loteId), ["apartado"]);
+});

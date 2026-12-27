@@ -132,7 +132,8 @@ function leerPedido(req: Request): Pedido & { loteId: number } {
   if (!loteId) throw new NoSePuede(400, "lote-invalido", "Falta decir en qué lote quieres apartar.");
   const clave = claveDe(req);
   // La llave abre la respuesta del primer toque, que trae la clave privada: tiene que ser difícil de adivinar.
-  const llave = req.get("idempotency-key") ?? null;
+  // En minúsculas, porque MySQL no distingue mayúsculas al compararla.
+  const llave = req.get("idempotency-key")?.toLowerCase() ?? null;
   if (llave !== null && !/^[\w-]{16,80}$/.test(llave))
     throw new NoSePuede(400, "llave-invalida", "La cabecera Idempotency-Key lleva de 16 a 80 letras, números o guiones. Usa un UUID.");
   const texto: unknown = req.body?.apodo;

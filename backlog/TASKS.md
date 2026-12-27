@@ -1075,3 +1075,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - Mi taller deja avisar con voz o texto y subir la foto del dia
 - **Verify:** `npm run build && npx tsx --test web/src/features/taller/*.test.ts && bash .uak/bin/design-lint`
+
+## ART-087 · Con seis vistas la barra deja ver que se desliza y trae la activa a la vista (follow-up of ART-081)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** ART-081
+- **Follow-up of:** ART-081
+- **Paths:** web/DESIGN.md, web/src/index.css, web/src/lib/ui/, web/src/App.tsx, web/public/design-lock/
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - Con seis vistas la barra deja ver que se desliza y trae la activa a la vista
+- **Verify:** `test -s web/DESIGN.md && ls web/public/design-lock/screens/*-1280.png && bash .uak/bin/uak lint`

@@ -93,3 +93,5 @@ Why: a reversible option after 15 min keeps work moving.
 - 1798366994 | ART-092 | follow-up of ART-069 by omar-9: La foto de un paso reservado no dice que la ve quien aparto | Why: same Paths, no scope change
 - 1798367169 | plan | joahan/joahan | tasks added: ART-093 | Why: backlog without PR (Plan-Channel: claims)
 - 1798369139 | ART-094 | follow-up of ART-093 by joahan-3: Una direccion profunda abre al recargar aunque el base del proxy llegue tarde | Why: same Paths, no scope change
+- 1798369146 | deadline lease/ART-088/1798368694 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
+- 1798369146 | deadline abandoned/ART-088.lease/1798368694 | ABANDONED | ART-088 abandoned: lease expired 7 min ago; Claim kept, nothing released.

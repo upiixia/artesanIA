@@ -1,7 +1,7 @@
 # STATE
 
 Phase: execution
-Updated: 1798339131
+Updated: 1798339140
 AVAILABLE: (47; last 12) ... ART-035 ART-036 ART-037 ART-038 ART-039 ART-040 ART-041 ART-042 ART-043 ART-044 ART-045 ART-046 
 CLAIMED: -
 BLOCKED: -
@@ -17,6 +17,7 @@ Current decisions (last 5):
 - 1798336701 | deadline backlog/proposed/1798334266 | ALLOW_P0 | Only P0 with active autonomy; a timeout grants no permissions.
 - 1798337811 | plan | joahan/joahan | tasks added: ART-001 ART-002 ART-003 ART-004 ART-005 ART-006 ART-007 ART-008 ART-009 ART-010 ART-011 ART-012 ART-013 ART-014 | Why: backlog wi
 - 1798338596 | plan | joahan/joahan | tasks added: ART-015 ART-016 ART-017 ART-018 ART-019 ART-020 ART-021 ART-022 ART-023 ART-024 ART-025 ART-026 ART-027 ART-028 ART-029 ART-030 A
+- 1798339140 | plan --amend | joahan/joahan | amended: ART-003 Paths: server/src/db/migraciones/, server/src/db/migrar.ts, server/src/db/sembrar.ts, server/src/db/sembrar.test.ts, 
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.

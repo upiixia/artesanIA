@@ -1,0 +1,164 @@
+# Amended tasks (uak plan --amend)
+
+Append-only; the last section of an ID replaces its section in the backlog. Why: Paths can grow before review.
+
+## ART-003 · Tablas y migraciones numeradas
+
+- **Type:** feature
+- **Priority:** P0
+- **Estimate:** 30 min
+- **Rubric / Spec:** C1 · `IDEA.md` §6.3
+- **Depends on:** ART-001
+- **Paths:** server/src/db/migraciones/, server/src/db/migrar.ts, server/src/db/migrar.int.test.ts, scripts/migrar.ts
+- **Freeze-Allowed:** no
+- **Acceptance:** Las 15 tablas de §6.3 con migraciones numeradas (InnoDB, utf8mb4), claves foráneas e índices únicos (`componentes` por espacio y slug, `trabajos.llave_unica`), Correr las migraciones dos veces no falla; `npm start` las corre al arrancar si hay base de datos
+- **Tests:** migrar_crea_las_15_tablas, migrar_dos_veces_no_falla
+- **Verify:** `npx tsx --test server/src/db/migrar.int.test.ts`
+- **Next step:** `server/src/db/migraciones/001-tablas.sql` desde la tabla de §6.3
+
+## ART-004 · API: avanzar un paso, anular y Mi pieza
+
+- **Type:** feature
+- **Priority:** P0
+- **Estimate:** 60 min
+- **Rubric / Spec:** C1 · `IDEA.md` §5.6, §6.4
+- **Depends on:** ART-001, ART-002, ART-003
+- **Uses contract:** ART-016
+- **Paths:** server/src/rutas/lotes.ts, server/src/rutas/mi-pieza.ts, server/src/rutas/lotes.test.ts, server/src/db/consultas-lotes.ts
+- **Freeze-Allowed:** no
+- **Acceptance:** `GET /api/lotes/:id`, `POST /api/lotes/:id/eventos` (empezar, terminar, anular) y `GET /api/mi-pieza/:clave`, con errores `{ "error": { "codigo", "mensaje" } }`, Un evento confirmado mueve el punto actual (A2); sin eventos no avanza y dice de cuándo es la última noticia (A3); anular regresa al paso anterior y conserva el historial (A4), Con clave de maestro el lote trae las cuentas (A5); sin ella no salen `costo` ni `libre_por_pieza` (A15). `Idempotency-Key`, `ETag` y `304`
+- **Tests:** confirmar_un_paso_cambia_mi_pieza, sin_avisos_la_pieza_no_avanza_y_dice_la_ultima_noticia, anular_regresa_al_paso_anterior_y_conserva_el_historial, el_lote_publico_no_trae_costo_ni_libre_por_pieza, la_misma_llave_de_idempotencia_no_crea_dos_eventos
+- **Verify:** `npx tsx --test server/src/rutas/lotes.test.ts`
+- **Next step:** `server/src/rutas/lotes.test.ts` con un almacén Fake en memoria que cumple la interfaz de `consultas-lotes.ts`
+
+## ART-006 · Reproductor: la función pura `dibujar`
+
+- **Type:** feature
+- **Priority:** P0
+- **Estimate:** 45 min
+- **Rubric / Spec:** C5 · `IDEA.md` §5.5
+- **Depends on:** ART-001, ART-002
+- **Paths:** web/src/lib/motor/dibujar.ts, web/src/lib/motor/dibujar.test.ts, web/src/lib/motor/lienzo.ts
+- **Freeze-Allowed:** no
+- **Acceptance:** `dibujar(ctx, escena, componentes, pieza, tiempoMs)` sobre 176 × 112: mismo tiempo, mismo dibujo, comprobado con cuadros de referencia en tiempos fijos, Movimientos `fijo`, `cuadros`, `sube-baja` y `lado-a-lado`; luz `interior`, `dia`, `noche` y `fuego`; un faltante se dibuja con su sustituto
+- **Tests:** el_mismo_tiempo_da_el_mismo_dibujo, un_componente_de_cuadros_cambia_segun_sus_fps, sube_baja_mueve_la_capa_dentro_de_su_amplitud, un_faltante_se_dibuja_con_su_sustituto
+- **Verify:** `npx tsx --test web/src/lib/motor/dibujar.test.ts`
+- **Next step:** `web/src/lib/motor/lienzo.ts` (matriz Fake de 176 × 112) y `dibujar.test.ts`
+
+## ART-007 · Biblioteca base: fondos y personas
+
+- **Type:** feature
+- **Priority:** P0
+- **Estimate:** 45 min
+- **Rubric / Spec:** C5 · `IDEA.md` §5.3
+- **Depends on:** ART-001, ART-002
+- **Paths:** biblioteca/fondos/, biblioteca/personas/
+- **Freeze-Allowed:** no
+- **Acceptance:** `taller-interior` y `patio` (176 × 112) y `persona-sentada` y `persona-de-pie` (genéricas, sin rostro, con 2 cuadros o más), un JSON por componente, válidos contra `Componente`, Si existe la muestra del equipo (`proceso.js`), se convierte en lugar de dibujar de cero
+- **Tests:** los_fondos_validan_y_miden_176_por_112, las_personas_validan_y_tienen_mas_de_un_cuadro
+- **Verify:** `npx tsx --test biblioteca/fondos/*.test.ts biblioteca/personas/*.test.ts`
+- **Next step:** `biblioteca/fondos/fondos.test.ts`; preguntar a Joahan dónde está `proceso.js`
+
+## ART-008 · P3 Mi pieza: la escena del paso actual, en vivo
+
+- **Type:** feature
+- **Priority:** P0
+- **Estimate:** 60 min
+- **Rubric / Spec:** C1 · `IDEA.md` §4 pasos 3 y 4, §5.6
+- **Depends on:** ART-001, ART-004, ART-005, ART-020
+- **Uses contract:** ART-024
+- **Paths:** web/src/features/mi-pieza/
+- **Freeze-Allowed:** no
+- **Acceptance:** Recipe: detail · Hero: la escena del paso actual en movimiento, "Paso 3 de 7 · Secando a la sombra", desde cuándo, quién lo confirmó, la frase de la maestra, la línea completa de pasos y los avisos, Consulta cada 3 segundos solo con la pestaña visible; al confirmar el taller, la escena cambia sin recargar en menos de 5 segundos (A2), Sin avisos dice "Última noticia: hace N días" y no avanza (A3). Estados vacío, cargando, error y "Ejemplo ficticio", En 390x844 y 1280x720 la escena se ve sin desplazarse; con movimiento reducido, cuadro fijo y botones (A18)
+- **Tests:** muestra_paso_3_de_7_secando_a_la_sombra, cambia_de_escena_cuando_el_taller_confirma_un_paso, sin_avisos_dice_de_cuando_es_la_ultima_noticia
+- **Verify:** `npm run build && npx tsx --test web/src/features/mi-pieza/*.test.ts && bash .uak/bin/design-lint`
+- **Next step:** `web/src/features/mi-pieza/ruta.tsx` desde la pantalla bloqueada de P3
+
+## ART-009 · P4 El lote: el horno con 40 lugares que se llenan en vivo
+
+- **Type:** feature
+- **Priority:** P0
+- **Estimate:** 60 min
+- **Rubric / Spec:** C1 · `IDEA.md` §4 paso 2, §5.8
+- **Depends on:** ART-001, ART-004, ART-005, ART-020
+- **Uses contract:** ART-018, ART-021
+- **Paths:** web/src/features/lote/
+- **Freeze-Allowed:** no
+- **Acceptance:** Recipe: map + panel · Hero: el horno con 40 lugares, Distingue apartados, guardados y libres; cada lugar apartado lleva el dibujo de la pieza a 15 pixeles, Un apartado hecho en otro equipo aparece en menos de 5 segundos sin recargar (A1). Se ve completo en 1280x720 para proyectar, Estados vacío, cargando, error y "Ejemplo ficticio"
+- **Tests:** el_horno_muestra_apartados_guardados_y_libres, un_apartado_nuevo_ocupa_el_siguiente_lugar, con_el_lote_lleno_no_quedan_libres
+- **Verify:** `npm run build && npx tsx --test web/src/features/lote/*.test.ts && bash .uak/bin/design-lint`
+- **Next step:** `web/src/features/lote/ruta.tsx` desde la pantalla bloqueada de P4
+
+## ART-010 · P2 La pieza: precio, medida, cómo se hace y Apartar
+
+- **Type:** feature
+- **Priority:** P0
+- **Estimate:** 60 min
+- **Rubric / Spec:** C1 · `IDEA.md` §4 paso 2
+- **Depends on:** ART-001, ART-005, ART-017, ART-018
+- **Uses contract:** ART-027
+- **Paths:** web/src/features/pieza/
+- **Freeze-Allowed:** no
+- **Acceptance:** Recipe: detail · Hero: la jarra en 3D que gira (el visor llega con ART-027; mientras, su lugar reservado), Precio, medida, cómo se hace (los pasos con su frase) y lugares libres, Botón principal: "Apartar" (pide solo un apodo y lleva a Mi pieza) o "Avísame" cuando no hay lugares (A1), La respuesta de red no trae costo ni lo que le queda a la maestra (A15). Estados vacío, cargando, error y "Ejemplo ficticio"
+- **Tests:** apartar_pide_un_apodo_y_lleva_a_mi_pieza, sin_lugares_libres_el_boton_dice_avisame, muestra_los_pasos_con_la_frase_de_la_maestra
+- **Verify:** `npm run build && npx tsx --test web/src/features/pieza/*.test.ts && bash .uak/bin/design-lint`
+- **Next step:** `web/src/features/pieza/ruta.tsx` desde la pantalla bloqueada de P2
+
+## ART-011 · IA por interfaz: usos, Fakes con respuesta grabada y modelos
+
+- **Type:** contract
+- **Priority:** P0
+- **Estimate:** 45 min
+- **Rubric / Spec:** C4 · `IDEA.md` §5.1, §7
+- **Depends on:** ART-001, ART-002
+- **Uses contract:** ART-015
+- **Paths:** server/src/ia/interfaces.ts, server/src/ia/fakes.ts, server/src/ia/fakes.test.ts, server/src/ia/modelos.ts, server/src/ia/proveedor.ts, demo/respuestas/
+- **Freeze-Allowed:** no
+- **Acceptance:** Una interfaz por uso de §7: transcribir, extraer pasos, dirigir escenas, dibujar componente, revisar dibujo y reconocer paso, Cada una con su Fake que devuelve la respuesta grabada de `demo/respuestas/`; las pruebas no llaman a la red, `proveedor.ts` elige el real o el Fake: con `DEMO_MODE=1` o sin `IA_API_KEY` usa el Fake y marca la respuesta como grabada, para que la pantalla diga "Respuesta grabada", Los nombres de modelo viven solo en `modelos.ts`; cada llamada se registra en `llamadas_ia` (uso, modelo, ms, tokens, válido). Tiempo máximo de 30 segundos
+- **Tests:** sin_llave_el_proveedor_usa_el_fake_y_marca_respuesta_grabada, cada_uso_tiene_su_fake_con_respuesta_grabada, una_salida_que_no_valida_contra_el_esquema_se_rechaza
+- **Verify:** `npx tsx --test server/src/ia/fakes.test.ts`
+- **Next step:** `server/src/ia/interfaces.ts` con los seis usos de §7
+
+## ART-012 · Dibujar un componente nuevo: validar, reintentar y reutilizar
+
+- **Type:** feature
+- **Priority:** P0
+- **Estimate:** 60 min
+- **Rubric / Spec:** C5 · `IDEA.md` §5.3, §5.4
+- **Depends on:** ART-001, ART-002, ART-011
+- **Uses contract:** ART-028
+- **Paths:** server/src/ia/ilustrar.ts, server/src/ia/ilustrar.test.ts
+- **Freeze-Allowed:** no
+- **Acceptance:** Valida medidas, colores y caracteres; reintenta una vez con el error exacto; tras dos fallas queda el sustituto y el trabajo pasa a `fallido` (A11), Antes de generar busca el mismo slug o las mismas etiquetas: si existe se reutiliza y no se llama a la IA que dibuja (A10), Límites: 2 faltantes por paso, 6 por proceso, 2 a la vez, 30 segundos y `TOPE_GENERACIONES_DIA`. La IA no dibuja la pieza, símbolos ni rostros, Lo que pasa queda en `borrador`, nunca aprobado solo
+- **Tests:** un_componente_mal_medido_se_rechaza_y_queda_el_sustituto, se_reintenta_una_vez_con_el_error_exacto, un_segundo_relato_reutiliza_el_componente_y_no_llama_a_la_ia, no_se_pasan_los_limites_de_faltantes
+- **Verify:** `npx tsx --test server/src/ia/ilustrar.test.ts`
+- **Next step:** `server/src/ia/ilustrar.test.ts` con `demo/tina-de-esmalte.json` como respuesta grabada
+
+## ART-013 · Cliente del MCP de Tavily, por interfaz y con Fake
+
+- **Type:** feature
+- **Priority:** P0
+- **Estimate:** 45 min
+- **Rubric / Spec:** C4 · `IDEA.md` §5.7
+- **Depends on:** ART-001
+- **Paths:** server/src/mcp/
+- **Freeze-Allowed:** no
+- **Acceptance:** Cliente `@modelcontextprotocol/sdk` desde el servidor, herramienta `tavily_search` (`search_depth: "basic"`, `max_results: 5`, `country: "Mexico"`); la llave va en el encabezado, nunca en la dirección, Interfaz `Fuentes` con su Fake (una fuente que describe dos quemas); sin `TAVILY_API_KEY` se usa el Fake y la respuesta se marca como grabada, La consulta lleva oficio, técnica y localidad; nunca nombres, relatos completos ni datos de clientes, Tiempo máximo de 10 segundos; si falla devuelve cero fuentes y no lanza (A13). Respuestas guardadas 7 días por consulta
+- **Tests:** la_consulta_no_lleva_el_relato_ni_datos_de_clientes, si_el_mcp_falla_o_tarda_devuelve_cero_fuentes, sin_llave_usa_el_fake_y_marca_respuesta_grabada, la_misma_consulta_no_se_repite_en_7_dias
+- **Verify:** `npx tsx --test server/src/mcp/*.test.ts`
+- **Next step:** `server/src/mcp/fuentes.ts` (interfaz) y `fuentes.fake.ts`
+
+## ART-014 · P1 Inicio: la portada que abre el jurado
+
+- **Type:** feature
+- **Priority:** P0
+- **Estimate:** 60 min
+- **Rubric / Spec:** C2 · `IDEA.md` §1, §10, §12
+- **Depends on:** ART-001, ART-005
+- **Uses contract:** ART-020, ART-024
+- **Paths:** web/src/features/inicio/
+- **Freeze-Allowed:** yes
+- **Test-First:** no (landing: se arma con la skill `landing-story` y la variante que eligió Joahan)
+- **Acceptance:** Recipe: detail · Hero: una pieza haciéndose (jarra azul, Taller Barro Vivo, paso 3 de 7, secando a la sombra), Dos entradas: "Ver la jarra" y "Soy la maestra (demostración)"; abre en ventana privada, sin sesión (A16), Cifras solo de §10, cada una con su fuente. Se entiende en 5 segundos en 390x844 y 1280x720
+- **Verify:** `npm run build && bash .uak/bin/design-lint`
+- **Next step:** `web/src/features/inicio/ruta.tsx` con la landing elegida en el design lock

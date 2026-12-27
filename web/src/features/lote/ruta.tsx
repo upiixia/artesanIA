@@ -9,7 +9,7 @@ import {
   CLAVE_ESPACIO_PIEZA,
   CLAVE_ULTIMO_LOTE,
   elegirLote,
-  colorDeJarra,
+  colorDeApartada,
   debeConsultar,
   esIdValido,
   esLoteVista,
@@ -236,7 +236,7 @@ export default function ElLote() {
   const { lote } = estado;
   const c = lote.lugares;
   const lugares = lugaresDelHorno(c);
-  const colorPieza = colorDeJarra(lote.pieza.color);
+  const colorPieza = colorDeApartada(lote.pieza.color);
   const { lista, restantes } = ultimosApodos(lote.ocupados.map((o) => o.apodo));
   const marcado = recienVigente(recien, lugares);
   const textoPaso = lote.punto ? textoDelPaso(lote.punto) : null;
@@ -262,7 +262,7 @@ export default function ElLote() {
         <Superficie className="flex flex-col gap-4">
           <Leyenda
             items={[
-              { muestra: "bg-accent border-accent", texto: `Apartados (${c.apartados})` },
+              { muestra: lote.pieza.color === "azul" ? "bg-[var(--color-esmalte-azul,var(--color-accent))] border-[var(--color-esmalte-azul,var(--color-accent))]" : "bg-accent border-accent", texto: `Apartados (${c.apartados})` },
               { muestra: "bg-clay border-clay", texto: `Guardados (${c.guardados})` },
               { muestra: "bg-dark border-wood", texto: `Libres (${c.disponibles})` },
             ]}

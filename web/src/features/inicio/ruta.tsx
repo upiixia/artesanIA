@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Boton } from "../../lib/ui/Button";
 import { EstadoError } from "../../lib/ui/Estados";
-import { EncabezadoVista } from "../../lib/ui/Shell";
 import { EncabezadoSeccion, Estadistica, InsigniaDato, Superficie } from "../../lib/ui/Piezas";
 import { Taller } from "../../lib/ui/taller/Taller";
 import {
@@ -227,13 +226,14 @@ export default function Inicio() {
 
   return (
     <div className="flex flex-col gap-16">
-      <section className="grid items-center gap-8 md:grid-cols-[minmax(0,6fr)_minmax(0,7fr)] md:gap-12">
-        <div className="flex flex-col gap-6">
-          <EncabezadoVista
-            titulo={"Mira cómo nace tu\u00A0pieza."}
-            apoyo="Aparta una jarra antes de que exista y mira en qué punto va."
-          />
-          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+      {/* Primera vista: titular y los dos botones en una franja, y debajo la escena entera (2x, sin recortar objetos). */}
+      <section className="flex flex-col gap-4 md:-mt-4 md:gap-4">
+        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-8">
+          <div className="flex flex-col gap-2">
+            <h1 className="font-display text-titular leading-tight text-text">{"Mira cómo nace tu\u00A0pieza."}</h1>
+            <p className="text-lg text-text-2">Aparta una jarra antes de que exista y mira en qué punto va.</p>
+          </div>
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap md:shrink-0">
             <Boton onClick={() => ejecutar("jarra")} disabled={ocupado} className="whitespace-nowrap">
               {estado.tipo === "preparando" && estado.para === "jarra" ? "Preparando…" : "Ver la jarra"}
             </Boton>
@@ -241,19 +241,20 @@ export default function Inicio() {
               variante="linea"
               onClick={() => ejecutar("maestra")}
               disabled={ocupado}
-              className="whitespace-nowrap disabled:shadow-[inset_0_0_0_2px_var(--color-line)]"
+              className="text-center disabled:shadow-[inset_0_0_0_2px_var(--color-line)]"
             >
               {estado.tipo === "preparando" && estado.para === "maestra" ? "Preparando la demostración…" : "Soy la maestra (demostración)"}
             </Boton>
           </div>
         </div>
 
-        <figure className="flex flex-col gap-3">
+        <figure className="flex flex-col gap-3 md:mx-auto md:w-full md:max-w-[960px]">
           <div className="overflow-hidden rounded-[var(--radius-lg)] border border-line">
             <Taller
-              fx={310}
-              fy={140}
-              ventana={288}
+              fx={240}
+              fy={143}
+              ventana={460}
+              ratio={0.5292}
               etiqueta="Una jarra azul secando a la sombra en el taller de demostración Barro Vivo, paso 3 de 7"
             />
           </div>

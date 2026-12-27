@@ -1,115 +1,143 @@
-import { Boton, Enlace } from "../Button";
+import { Boton } from "../Button";
 import { Chip, Estadistica, EncabezadoSeccion, InsigniaDato, Leyenda, Superficie } from "../Piezas";
 import { DisenoVista, EncabezadoVista } from "../Shell";
 import { Taller } from "../taller/Taller";
 import { PASO_ACTUAL, PASOS } from "./pasos";
 
-// Las tres pantallas que copian las demás: P3 Mi pieza (la escena primero), P4 El lote y P2 La pieza.
-// Textos en segunda persona, sin tono técnico. Los números del lote son de ejemplo y se marcan así.
+// Las tres pantallas que copian las demás. Datos de demo/semilla.json (lote: 40 lugares, 5 para el puesto,
+// 3 por rotura, 2 apartados, 30 libres; pieza: 350 pesos, 24 cm). Marcados como "Ejemplo ficticio".
 
 const paso = PASOS[PASO_ACTUAL];
+const LUGARES = 40, PUESTO = 5, ROTURA = 3, APARTADOS = 2;
+const LIBRES = LUGARES - PUESTO - ROTURA - APARTADOS;
 
-/** P3 · Mi pieza: la escena del paso actual, lo primero que se ve, en 390 y en 1280. */
+/** P3 · Mi pieza: escena a la izquierda (lo primero que se ve); título, paso y cita a la derecha. */
 export function MiPieza() {
   return (
-    <div className="flex flex-col gap-8">
-      <Taller foco={306} etiqueta={`Tu jarra azul, todavía en barro, ${paso.titulo.toLowerCase()}`} className="rounded-[var(--radius-lg)] md:h-auto" />
-      <DisenoVista receta="panel">
-        <Superficie className="flex flex-col gap-6">
-          <EncabezadoVista
-            titulo="Tu jarra azul, todavía en barro"
-            apoyo={`Paso ${PASO_ACTUAL + 1} de 7: ${paso.titulo.toLowerCase()}.`}
-          />
-          <p className="text-lg text-text">“{paso.cita}”</p>
-          <p className="text-base text-text-2">Desde el 12 de diciembre · lo confirmó el taller</p>
-          <ol className="grid grid-cols-7 gap-1" aria-label="Pasos de tu pieza">
-            {PASOS.map((p, i) => (
-              <li key={p.titulo} className="flex flex-col gap-1">
-                <span className={`h-2 rounded-full ${i < PASO_ACTUAL ? "bg-ok" : i === PASO_ACTUAL ? "bg-amber" : "bg-line"}`} />
-                <span className="sr-only">{`${i + 1}. ${p.titulo}${i < PASO_ACTUAL ? ", listo" : i === PASO_ACTUAL ? ", ahora" : ""}`}</span>
-              </li>
-            ))}
-          </ol>
-          <div className="flex flex-wrap gap-2">
-            <Chip tono="ok">Listos: 2</Chip>
-            <Chip tono="ambar">Ahora: 3</Chip>
-            <Chip>Faltan: 4</Chip>
-          </div>
-        </Superficie>
-        <Superficie className="flex flex-col gap-4">
-          <EncabezadoSeccion titulo="Avisos">
-            <p className="text-base text-text-2">Te avisamos cuando entre al horno.</p>
-          </EncabezadoSeccion>
-          <p className="text-base text-text">La primera quema va después de secar. Te avisamos cuando la maestra la meta al horno.</p>
-          <Boton variante="linea" tamano="sm">Avísame cuando entre al horno</Boton>
-        </Superficie>
-      </DisenoVista>
-    </div>
+    <DisenoVista receta="panel">
+      <div className="flex flex-col gap-3">
+        <div className="overflow-hidden rounded-[var(--radius-lg)]">
+          <Taller fx={300} fy={150} ventana={360} ratio={0.62} etiqueta={`Tu jarra, todavía en barro, ${paso.titulo.toLowerCase()}`} />
+        </div>
+        <p className="text-base text-text-2">La tuya: la de barro crudo, secando a la sombra.</p>
+      </div>
+      <Superficie className="flex flex-col gap-5">
+        <div className="flex flex-col gap-3">
+          <InsigniaDato>Ejemplo ficticio</InsigniaDato>
+          <EncabezadoVista titulo="Tu jarra azul" apoyo={`Paso ${PASO_ACTUAL + 1} de 7: ${paso.titulo.toLowerCase()}.`} />
+        </div>
+        <p className="text-lg text-text">“{paso.cita}”</p>
+        <p className="text-base text-text-2">Desde el 12 de diciembre. Lo confirmó la maestra.</p>
+        <ol className="grid grid-cols-7 gap-1" aria-label="Pasos de tu pieza">
+          {PASOS.map((p, i) => (
+            <li key={p.titulo} className="flex flex-col gap-1">
+              <span className={`h-2 rounded-full ${i < PASO_ACTUAL ? "bg-ok" : i === PASO_ACTUAL ? "bg-amber" : "bg-line"}`} />
+              <span className="sr-only">{`${i + 1}. ${p.titulo}${i < PASO_ACTUAL ? ", listo" : i === PASO_ACTUAL ? ", ahora" : ""}`}</span>
+            </li>
+          ))}
+        </ol>
+        <div className="flex flex-wrap gap-2">
+          <Chip tono="ok">Listos: 2</Chip>
+          <Chip tono="ambar">Ahora: 1</Chip>
+          <Chip>Faltan: 4</Chip>
+        </div>
+        <Boton variante="linea" tamano="sm">Avísame cuando entre al horno</Boton>
+      </Superficie>
+    </DisenoVista>
   );
 }
 
-/** P4 · El lote: un horno de 40 lugares que se llenan en vivo; apartados, guardados y libres. */
-export function ElLote() {
-  const apartados = 21, guardados = 5, reserva = 3, libres = 40 - apartados - guardados - reserva;
-  const celdas = Array.from({ length: 40 }, (_, i) =>
-    i < apartados ? "apartado" : i < apartados + guardados ? "guardado" : i < apartados + guardados + reserva ? "reserva" : "libre",
-  );
-  const estilo: Record<string, string> = {
-    apartado: "bg-accent border-accent",
-    guardado: "bg-amber border-amber",
-    reserva: "bg-clay border-clay",
-    libre: "bg-surface border-line",
+/** Horno en pixeles: 40 lugares dentro del cuerpo de ladrillo, coloreados por estado. */
+function Horno() {
+  const estados: ("apartado" | "puesto" | "rotura" | "libre")[] = [];
+  for (let i = 0; i < LUGARES; i++) {
+    estados.push(i < APARTADOS ? "apartado" : i < APARTADOS + PUESTO ? "puesto" : i < APARTADOS + PUESTO + ROTURA ? "rotura" : "libre");
+  }
+  const color: Record<string, string> = {
+    apartado: "var(--color-accent)",
+    puesto: "var(--color-amber)",
+    rotura: "var(--color-clay)",
+    libre: "var(--color-surface)",
   };
   return (
+    <svg viewBox="0 0 240 176" role="img" aria-label="Horno con cuarenta lugares" className="mx-auto block h-auto w-full max-w-[520px] [image-rendering:pixelated]" shapeRendering="crispEdges">
+      <rect x="0" y="0" width="240" height="176" style={{ fill: "#a6523a" }} />
+      {Array.from({ length: 12 }, (_, r) => (
+        <rect key={r} x="0" y={r * 15} width="240" height="1" style={{ fill: "#8a3f2b" }} />
+      ))}
+      {Array.from({ length: 8 }, (_, c) => (
+        <rect key={c} x={c * 30 + (c % 2) * 15} y="0" width="1" height="176" style={{ fill: "#8a3f2b" }} />
+      ))}
+      <rect x="10" y="14" width="220" height="150" style={{ fill: "#1e1714" }} />
+      {estados.map((e, i) => {
+        const c = i % 8, r = Math.floor(i / 8);
+        const x = 18 + c * 26, y = 22 + r * 25;
+        return (
+          <g key={i}>
+            <rect x={x} y={y} width="20" height="20" style={{ fill: color[e], stroke: "#1e1714", strokeWidth: 1 }} />
+            {e !== "libre" && <rect x={x + 6} y={y + 3} width="8" height="3" style={{ fill: "#fffaf1", opacity: 0.7 }} />}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+/** P4 · El lote: el horno de 40 lugares que se llena; la leyenda coincide con los colores. */
+export function ElLote() {
+  return (
     <div className="flex flex-col gap-8">
-      <EncabezadoVista titulo="El lote de esta quema" apoyo="Cuarenta lugares en el horno. Se llenan en vivo conforme la gente aparta su pieza." acciones={<InsigniaDato>Ejemplo ficticio</InsigniaDato>} />
+      <EncabezadoVista
+        titulo="El lote de esta quema"
+        apoyo="Cuarenta lugares en el horno. Se llenan en vivo conforme la gente aparta su pieza."
+        acciones={<InsigniaDato>Ejemplo ficticio</InsigniaDato>}
+      />
       <DisenoVista receta="flujo">
-        <Superficie className="flex flex-col gap-6">
-          <ol className="grid grid-cols-8 gap-2 sm:gap-3" aria-label="Cuarenta lugares del horno">
-            {celdas.map((c, i) => (
-              <li key={i} className={`aspect-square rounded-[var(--radius-sm)] border-2 ${estilo[c]}`}>
-                <span className="sr-only">{`Lugar ${i + 1}: ${c}`}</span>
-              </li>
-            ))}
-          </ol>
-          <Leyenda
-            items={[
-              { tono: "ambar", texto: `Guardados para el puesto (${guardados})` },
-              { tono: "ok", texto: `Apartados (${apartados})` },
-              { tono: "neutro", texto: `Libres (${libres})` },
-            ]}
-          />
+        <Superficie>
+          <Horno />
         </Superficie>
         <Superficie className="flex flex-col gap-6">
-          <Estadistica valor={apartados} etiqueta="piezas apartadas" />
-          <Estadistica valor={libres} etiqueta="lugares libres" />
-          <p className="text-base text-text-2">{reserva} lugares quedan de reserva por si algo se rompe.</p>
-          <Enlace variante="principal" tamano="md">Apartar mi lugar</Enlace>
+          <Leyenda
+            items={[
+              { muestra: "bg-accent border-accent", texto: `Apartados (${APARTADOS})` },
+              { muestra: "bg-amber border-amber", texto: `Guardados para el puesto (${PUESTO})` },
+              { muestra: "bg-clay border-clay", texto: `Guardados por rotura (${ROTURA})` },
+              { muestra: "bg-surface border-line", texto: `Libres (${LIBRES})` },
+            ]}
+          />
+          <Estadistica valor={APARTADOS} etiqueta="piezas apartadas" />
+          <Estadistica valor={LIBRES} etiqueta="lugares libres" />
+          <Boton tamano="md">Apartar mi lugar</Boton>
         </Superficie>
       </DisenoVista>
     </div>
   );
 }
 
-/** P2 · La pieza: la jarra, su proceso y el botón de apartar. El precio y la medida se confirman con el maestro. */
+/** P2 · La pieza: encuadre cercano de la jarra en su repisa, con precio, medida y el botón de apartar. */
 export function LaPieza() {
   return (
-    <div className="flex flex-col gap-8">
-      <DisenoVista receta="flujo">
-        <div className="flex flex-col gap-4">
-          <Taller foco={306} etiqueta="Jarra azul de pincel, en su repisa" className="rounded-[var(--radius-lg)]" />
+    <DisenoVista receta="flujo">
+      <div className="overflow-hidden rounded-[var(--radius-lg)]">
+        <Taller fx={280} fy={135} ventana={300} ratio={0.8} etiqueta="Jarra de barro en su repisa, secando a la sombra" />
+      </div>
+      <Superficie className="flex flex-col gap-6">
+        <div className="flex flex-col gap-3">
+          <InsigniaDato>Ejemplo ficticio</InsigniaDato>
+          <EncabezadoVista titulo="Jarra azul" apoyo="Hecha a mano en el taller." />
         </div>
-        <Superficie className="flex flex-col gap-6">
-          <EncabezadoVista titulo="Jarra azul" apoyo="Hecha a mano en el Taller Barro Vivo." acciones={<InsigniaDato>Ejemplo ficticio</InsigniaDato>} />
-          <p className="text-base text-text-2">Precio y medida: los confirma la maestra antes de apartarla.</p>
-          <div className="flex flex-wrap gap-3">
-            <Boton tamano="md">Apartar</Boton>
-            <Boton variante="linea" tamano="md">Avísame</Boton>
-          </div>
-          <Chip tono="ambar">Paso 3 de 7: secando a la sombra</Chip>
-        </Superficie>
-      </DisenoVista>
-      <Superficie className="flex flex-col gap-4">
+        <dl className="grid grid-cols-2 gap-4 text-base">
+          <div><dt className="text-text-2">Precio</dt><dd className="font-display text-[32px] leading-tight tabular-nums">350 pesos</dd></div>
+          <div><dt className="text-text-2">Alto</dt><dd className="font-display text-[32px] leading-tight tabular-nums">24 cm</dd></div>
+          <div className="col-span-2"><dt className="text-text-2">Lugares libres en el lote</dt><dd className="font-display text-[32px] leading-tight tabular-nums">{LIBRES}</dd></div>
+        </dl>
+        <div className="flex flex-wrap gap-3">
+          <Boton tamano="md">Apartar</Boton>
+          <Boton variante="linea" tamano="md">Avísame</Boton>
+        </div>
+        <Chip tono="ambar">Paso 3 de 7</Chip>
+      </Superficie>
+      <Superficie className="flex flex-col gap-4 md:col-span-2">
         <EncabezadoSeccion titulo="Cómo se hace" />
         <ol className="grid gap-3 md:grid-cols-2">
           {PASOS.map((p, i) => (
@@ -120,7 +148,7 @@ export function LaPieza() {
           ))}
         </ol>
       </Superficie>
-    </div>
+    </DisenoVista>
   );
 }
 

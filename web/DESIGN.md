@@ -60,6 +60,16 @@ Disabled: fondo `--line` con texto `--text-2`, nunca el acento con opacidad.
 
 Los locked (P3, P4, P2) están en `web/public/design-lock/screens/` a 1280x720 y 390x844. Cada feature futura copia la receta de su fila, no la escena.
 
+### Estados (kit: `web/src/lib/ui/Estados.tsx`)
+| Estado | Componente | Qué dice | Acción |
+|---|---|---|---|
+| Vacío | `EstadoVacio` | "Todavía no hay nada aquí" + para qué sirve la página | botón de línea con el siguiente paso |
+| Cargando | `EstadoCargando` | "Cargando tu pieza…" (sin spinner decorativo) | ninguna |
+| Error | `EstadoError` | "No pudimos traer esto", sin códigos; "Tu lugar no se pierde" | "Reintentar" |
+
+### Foco
+Anillo de foco en cobalto (`--color-accent`, 3px, offset 3px): contraste mayor de 3:1 sobre `--bg` y `--surface`. La pestaña activa se marca con subrayado ámbar y fondo de superficie; el botón principal sigue siendo cobalto sólido.
+
 ## AI tells we refuse
 - Una franja de color a un lado de filas o tarjetas · una tarjeta dentro de otra · una cuadrícula de cajas iguales
 - Degradados morados o azules, cristal en todas las superficies, emojis como iconos, etiquetas en mayúsculas espaciadas sobre cada título

@@ -30,12 +30,12 @@ export function Estadistica({ valor, etiqueta }: { valor: ReactNode; etiqueta: R
 }
 
 /** Clave de color: cada tono con su nombre escrito al lado. */
-export function Leyenda({ items }: { items: { tono: Tono; texto: string }[] }) {
+export function Leyenda({ items }: { items: { muestra: string; texto: string }[] }) {
   return (
     <ul className="flex flex-wrap gap-x-6 gap-y-2 text-base text-text-2">
       {items.map((i) => (
         <li key={i.texto} className="flex items-center gap-2">
-          <span aria-hidden className={`inline-block size-4 rounded-sm border ${tonos[i.tono].split(" ")[0]} ${tonos[i.tono].split(" ")[2]}`} />
+          <span aria-hidden className={`inline-block size-4 rounded-sm border-2 ${i.muestra}`} />
           {i.texto}
         </li>
       ))}

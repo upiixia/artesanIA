@@ -26,7 +26,7 @@ export function BarraVistas({ entradas }: { entradas: Entrada[] }) {
               aria-current={e.activa ? "page" : undefined}
               onClick={e.onElegir}
               className={`min-h-[48px] rounded-[var(--radius-md)] px-4 text-base font-semibold ${
-                e.activa ? "bg-accent text-accent-ink" : "text-text-2 hover:text-text"
+                e.activa ? "bg-surface text-text shadow-[inset_0_-4px_0_var(--color-amber)]" : "text-text-2 hover:text-text"
               }`}
             >
               {e.texto}

@@ -157,14 +157,15 @@ export function pintarFondo(L: Lienzo) {
   }
 
   // horno de leña apagado, al fondo a la derecha: ladrillo con juntas y boca oscura
-  L.rect(352, 120, 120, 112, P.horno);
-  for (let y = 120; y < 232; y += 6) L.linea(352, y, 471, y, P.horno2);
-  for (let x = 352; x < 472; x += 12) L.linea(x, 120, x, 232, P.horno2);
-  L.rect(372, 84, 22, 36, P.horno2); // chimenea
-  L.rect(368, 80, 30, 6, P.horno2);
-  L.rect(386, 196, 52, 36, P.boca); // boca fría
-  L.rect(384, 194, 56, 3, P.horno2);
-  L.rect(386, 226, 52, 4, P.horno2); // parrilla
+  // (empieza debajo de la repisa: nada tapa las jarras)
+  L.rect(352, 164, 120, 68, P.horno);
+  for (let y = 164; y < 232; y += 6) L.linea(352, y, 471, y, P.horno2);
+  for (let x = 352; x < 472; x += 12) L.linea(x, 164, x, 232, P.horno2);
+  L.rect(352, 164, 120, 2, P.horno2);
+  L.rect(386, 186, 52, 40, P.boca); // boca fría
+  L.rect(384, 184, 56, 3, P.horno2);
+  L.rect(386, 224, 52, 4, P.horno2); // parrilla
+  L.rect(394, 214, 36, 3, P.metal); // leños sin prender
 
   // piso de tablas
   L.rect(0, 232, ANCHO, 38, P.piso);
@@ -175,16 +176,35 @@ export function pintarFondo(L: Lienzo) {
   // jarras en la repisa: dos bizcochadas atrás, la de barro crudo al frente y la azul ya pintada
   jarra(L, 246, 150, 56, ESTADOS.bizcochado);
   jarra(L, 372, 150, 48, ESTADOS.bizcochado);
-  jarra(L, 418, 150, 64, ESTADOS.azul);
-  jarra(L, 306, 150, 84, ESTADOS.crudo, true); // la pieza de este paso: secando a la sombra
+  jarra(L, 418, 150, 50, ESTADOS.azul); // la azul terminada queda al fondo y chica
+  jarra(L, 306, 150, 84, ESTADOS.crudo, true); // la tuya: barro crudo secando a la sombra, al centro
+  // sombra de contacto bajo cada jarra, sobre la repisa
+  for (const [x, r] of [[246, 14], [372, 12], [418, 12], [306, 22]] as const) L.rect(x - r, 151, r * 2, 1, P.madera3);
+  // esponja y herramienta de metal junto a la jarra cruda
+  L.rect(262, 144, 8, 6, "#e0b848");
+  L.rect(262, 144, 8, 1, "#b8912f");
+  L.linea(336, 150, 342, 142, P.metal2);
+  L.p(342, 141, P.metal);
   // taza pequeña de barro crudo
   L.elipse(224, 146, 7, 4, (nx) => (nx < -0.3 ? P.crudo : P.crudo2));
   L.rect(217, 146, 14, 5, P.crudo2);
 
   // torno: disco de madera oscura y pieza de barro húmedo encima
-  L.elipse(150, 246, 46, 10, (nx, ny) => (ny < -0.4 ? P.madera2 : nx < -0.4 ? P.madera3 : P.sombra));
-  L.elipse(150, 238, 12, 7, (nx) => (nx < -0.2 ? P.crudo : P.crudo2));
-  L.rect(146, 252, 8, 14, P.metal);
+  // mesa del torno: cabeza de madera, cuerpo con sombra y pie
+  L.elipse(150, 240, 34, 7, (nx, ny) => (ny < -0.3 ? P.madera2 : nx < -0.4 ? P.madera : P.madera3));
+  L.rect(136, 247, 28, 20, P.madera3);
+  L.rect(136, 247, 4, 20, P.madera);
+  L.rect(136, 265, 28, 3, P.sombra);
+  L.elipse(150, 268, 22, 3, () => P.sombra);
+  // pieza húmeda en el centro, con las marcas de dedos
+  L.elipse(150, 234, 11, 6, (nx) => (nx < -0.2 ? P.crudo : P.crudo2));
+  L.linea(143, 234, 157, 234, P.crudo3);
+  L.linea(146, 231, 154, 231, P.crudo3);
+  // barro salpicado alrededor del torno
+  for (const [x, y] of [[128, 244], [170, 238], [166, 250], [131, 256]] as const) L.rect(x, y, 2, 2, P.crudo2);
+  L.linea(168, 236, 176, 226, P.metal2); // raspador clavado en el banco
+  L.rect(172, 242, 6, 8, P.tela); // trapo usado sobre la mesa
+  L.rect(172, 249, 6, 2, P.tela2);
 
   // bote de pinceles: cilindro con pinceles (cobalto en la punta)
   L.rect(26, 200, 26, 34, P.metal2);
@@ -207,10 +227,16 @@ export function pintarFondo(L: Lienzo) {
   L.rect(286, 208, 20, 5, P.madera3);
 
   // delantal azul colgado de un clavo en la pared
-  L.rect(372, 60, 4, 6, P.pelo);
-  L.poligono([[366, 66], [392, 66], [390, 120], [368, 120]], (x, y) => (x < 379 ? P.azul : P.azul2));
-  L.rect(370, 92, 18, 1, P.esmalte);
-  L.rect(374, 96, 10, 10, P.azul2); // bolsillo
+  // delantal colgado en el muro libre: tirantes al clavo, peto, bolsa y barro seco
+  L.rect(448, 42, 3, 2, P.pelo);
+  L.linea(446, 44, 448, 58, P.pelo);
+  L.linea(452, 44, 450, 58, P.pelo);
+  L.poligono([[444, 56], [456, 56], [466, 56], [468, 100], [442, 100]], (x, y) => (x > 462 || y > 96 ? P.azul2 : P.azul));
+  L.rect(444, 60, 22, 1, P.azul2); // cintura
+  L.rect(448, 78, 12, 10, P.azul2); // bolsa
+  L.rect(449, 78, 10, 1, P.azulL);
+  L.rect(452, 66, 2, 2, P.crudo3); // barro seco
+  L.rect(458, 90, 2, 1, P.crudo3);
 
   // maceta de barro con la planta (las hojas se mueven aparte)
   L.poligono([[52, 228], [76, 228], [72, 252], [56, 252]], (x) => (x < 60 ? P.terracota : P.terracota2));

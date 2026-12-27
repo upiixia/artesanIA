@@ -787,3 +787,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - La pieza publica no delata el paso reservado, reiniciar dos veces no deja copias sueltas y sus consultas se prueban en MySQL
 - **Verify:** `npx tsx --test server/src/rutas/espacios.test.ts`
+
+## ART-064 · El lote y Mi pieza no dicen cual es el paso reservado (follow-up of ART-051)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** ART-051
+- **Follow-up of:** ART-051
+- **Paths:** server/src/rutas/lotes.ts, server/src/rutas/mi-pieza.ts, server/src/rutas/lotes.test.ts, server/src/db/consultas-lotes.ts
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - El lote y Mi pieza no dicen cual es el paso reservado
+- **Verify:** `npx tsx --test server/src/rutas/lotes.test.ts`

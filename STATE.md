@@ -1,7 +1,7 @@
 # STATE
 
 Phase: execution
-Updated: 1798348552
+Updated: 1798348623
 AVAILABLE: (20; last 12) ... ART-033 ART-034 ART-035 ART-036 ART-037 ART-039 ART-042 ART-043 ART-044 ART-045 ART-046 ART-047 
 CLAIMED: ART-005 ART-060 
 BLOCKED: -
@@ -16,11 +16,11 @@ ART-060 | CLAIMED | mauro-2 | until 1798351252
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1798346207 | ART-062 | follow-up of ART-012 by cristopher-11: Las etiquetas del encargo se normalizan antes de comparar y guardar | Why: same Paths, no scope change
 - 1798346210 | ART-063 | follow-up of ART-017 by cristopher-12: La pieza publica no delata el paso reservado, reiniciar dos veces no deja copias sueltas y sus consultas se prueban 
 - 1798347996 | deadline lease/ART-005/1798347709 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 - 1798347996 | deadline abandoned/ART-005.lease/1798347709 | ABANDONED | ART-005 abandoned: lease expired 4 min ago; Claim kept, nothing released.
 - 1798348298 | allow | cristopher | test change: ART-063 | Why: El identificador real delata el paso reservado; ahora se espera reservado-5
+- 1798348623 | ART-064 | follow-up of ART-051 by cristopher-13: El lote y Mi pieza no dicen cual es el paso reservado | Why: same Paths, no scope change
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.

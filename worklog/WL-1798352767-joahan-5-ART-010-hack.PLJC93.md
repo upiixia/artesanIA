@@ -1,12 +1,13 @@
 # worklog/WL-1798352767-joahan-5-ART-010-hack.PLJC93.md · ART-010
 
 ## Live summary
-- Done: Claim created; implementation pending
+- Done: Verify exit 0 (build, 4 pruebas de pieza, design-lint PASS); navegador real 390x844 y 1280x720 contra MySQL: apartar con apodo lleva a /mi-pieza/<clave>, dos toques apartan un lugar, recargar conserva el espacio (Quedan 29), Apartar visible en primera vista; design-critic SHIP en 2a08697; smoke --affected pass · red at 3becac3:   name: 'AssertionError' · red at 3becac3:   name: 'AssertionError' · red at 3becac3:   name: 'AssertionError' · red at 3becac3:   name: 'AssertionError'
 - Decision: Own branch and worktree
 - Why: Parallel work without touching the main checkout
 - Failing: No validation run yet
 - Commands: `npm run build && npx tsx --test web/src/features/pieza/*.test.ts && bash .uak/bin/design-lint`
-- Next: `web/src/features/pieza/ruta.tsx` desde la pantalla bloqueada de P2
+- Next: Another agent reviews https://github.com/upiixia/artesanIA/pull/48; run .uak/bin/smoke
 
 ## History
 - 1798352767 | CLAIMED | joahan-5 | claim; next: `web/src/features/pieza/ruta.tsx` desde la pantalla bloqueada de P2 | Harness: claude-code | Model: unknown
+- 1798354127 | REVIEW | joahan-5 | done; PR https://github.com/upiixia/artesanIA/pull/48; evidence: Verify exit 0 (build, 4 pruebas de pieza, design-lint PASS); navegador real 390x844 y 1280x720 contra MySQL: apartar con apodo lleva a /mi-pieza/<clave>, dos toques apartan un lugar, recargar conserva el espacio (Quedan 29), Apartar visible en primera vista; design-critic SHIP en 2a08697; smoke --affected pass · red at 3becac3:   name: 'AssertionError' · red at 3becac3:   name: 'AssertionError' · red at 3becac3:   name: 'AssertionError' · red at 3becac3:   name: 'AssertionError'; reviewer: - | Harness: claude-code | Model: unknown

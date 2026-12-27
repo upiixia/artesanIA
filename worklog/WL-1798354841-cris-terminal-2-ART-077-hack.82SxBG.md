@@ -6,7 +6,7 @@
 - Why: orden del coordinador
 - Failing: ninguno
 - Commands: verify del task; smoke --affected
-- Next: Wait for review of SHA 030f465
+- Next: Humano: Lock perdido; candidato cancelado
 
 ## History
 - 1798354841 | CLAIMED | cris-terminal-2 | claim; next: prueba de la vista en `web/src/features/permisos/` | Harness: unknown | Model: unknown
@@ -15,3 +15,4 @@
 - 1798355649 | REVIEW | cris-terminal-2 | done; PR https://github.com/upiixia/artesanIA/pull/63; evidence: npm run build && npx tsx --test web/src/features/permisos/*.test.ts* && bash .uak/bin/design-lint exit 0; smoke exit 0; preguntas por separado sin marcar y retiro con confirmación; design-critic SHIP en 8790053, pantalla y kit sin cambios al unir main · red at b087985:     Expected values to be strictly equal:; reviewer: - | Harness: claude-code | Model: claude-sonnet-5-6
 - 1798355676 | REVIEW | cris-terminal-2 | checkpoint; next: Wait for review of SHA 030f465 | Harness: claude-code | Model: claude-sonnet-5-6
 - 1798355840 | REVIEW | cristopher-1 | review; approve; SHA 030f465c069b3e0cb8baa8a6cf4846867ac1c959; reviewer cristopher-1 (checks green) | Harness: claude-code | Model: claude-sonnet-5-6
+- 1798356218 | REVIEW | cristopher-7 | merge rechazado; Lock perdido; candidato cancelado | Harness: claude-code | Model: claude-sonnet-5-6

@@ -1,0 +1,54 @@
+/* Página de prueba del bloque 0. La dirección visual llega con el design lock (web/DESIGN.md). */
+:root {
+  color: #16181d;
+  background: #fff;
+  font: 16px/1.5 system-ui, sans-serif;
+}
+body {
+  margin: 0;
+}
+main {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+}
+h2 {
+  margin: 2rem 0 0.75rem;
+  font-size: 1.125rem;
+}
+button {
+  min-height: 48px;
+  padding: 0 1.25rem;
+  border: 0;
+  border-radius: 8px;
+  background: #2446c8;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+button:focus-visible {
+  outline: 3px solid #16181d;
+  outline-offset: 2px;
+}
+ol {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #e3e5ea;
+  overflow-wrap: anywhere;
+}
+.aviso {
+  color: #a3271b;
+}

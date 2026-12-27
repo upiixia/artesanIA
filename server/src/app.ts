@@ -87,6 +87,13 @@ export function crearApp({ almacen, dirWeb, rutas = [], basePublica = process.en
   });
 
   if (dirWeb) {
+    // El <base> del proxy puede llegar después de los archivos del index: en /mi-pieza/abc el
+    // navegador pide entonces /mi-pieza/assets/x.js. Los archivos compilados salen a cualquier altura.
+    app.use((req, _res, next) => {
+      const archivo = /^\/.+(\/assets\/[^/?]+)(\?.*)?$/.exec(req.url);
+      if (archivo) req.url = archivo[1] + (archivo[2] ?? "");
+      next();
+    });
     app.use(express.static(dirWeb, { index: false }));
     // Rutas del lado del cliente: lo que no es /api ni un archivo recibe index.html.
     // Sus archivos son relativos: en la raíz los ancla <base href="/">; bajo un prefijo, el <base> del proxy.

@@ -45,6 +45,12 @@ export function colorDeJarra(color: string): string {
   return color === "azul" ? "var(--color-accent)" : "var(--color-clay)";
 }
 
+/** El azul del esmalte es color de la pieza: no cambia aunque cambie el de los botones. */
+export const ESMALTE_AZUL = "var(--color-esmalte-azul, var(--color-accent))";
+
+/** El color con el que se pinta una pieza apartada en el horno. */
+export const colorDeApartada = (color: string): string => (color === "azul" ? ESMALTE_AZUL : colorDeJarra(color));
+
 /** Clave de sessionStorage con el último lote abierto (sobrevive a ir a otra vista y volver). */
 export const CLAVE_ULTIMO_LOTE = "artesania-lote-ultimo";
 

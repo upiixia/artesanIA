@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { accionDeRespuesta, cabecerasDeSondeo, colorDeJarra, debeConsultar, esIdValido, esLoteVista, etiquetaTrasLeer, INTERVALO_MS, lugarRecien, leerIdLote, lugaresDelHorno, nombresQueApartaron, plural, recienVigente, recordadoTras404, resolverIdLote, sigueConsultando, textoDeLugares, ultimosApodos, type Cifras } from "./logica.js";
+import { accionDeRespuesta, cabecerasDeSondeo, colorDeApartada, colorDeJarra, debeConsultar, esIdValido, esLoteVista, etiquetaTrasLeer, INTERVALO_MS, lugarRecien, leerIdLote, lugaresDelHorno, nombresQueApartaron, plural, recienVigente, recordadoTras404, resolverIdLote, sigueConsultando, textoDeLugares, ultimosApodos, type Cifras } from "./logica.js";
 
 // Cifras de la demo: 40 lugares, 8 guardados (5 para el puesto y 3 por rotura), 32 para apartar, 2 apartados, 30 libres.
 const demo: Cifras = { total: 40, guardados: 8, paraApartar: 32, apartados: 2, disponibles: 30 };
@@ -52,6 +52,11 @@ test("el_numero_de_lote_sale_de_la_direccion", () => {
 test("la_jarra_azul_sale_en_cobalto_y_lo_demas_en_barro", () => {
   assert.equal(colorDeJarra("azul"), "var(--color-accent)");
   assert.equal(colorDeJarra("crudo"), "var(--color-clay)");
+});
+
+test("la_pieza_azul_usa_su_esmalte_y_no_el_color_de_los_botones", () => {
+  assert.match(colorDeApartada("azul"), /^var\(--color-esmalte-azul/);
+  assert.equal(colorDeApartada("crudo"), colorDeJarra("crudo"));
 });
 
 test("sin_id_en_la_direccion_usa_el_ultimo_lote", () => {

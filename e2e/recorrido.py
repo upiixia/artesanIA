@@ -3,7 +3,8 @@
 Contra la app publicada:   E2E_URL=https://... python3 e2e/recorrido.py
 En esta máquina:           DATABASE_URL=mysql://... python3 e2e/recorrido.py   (compila y levanta el servidor)
 
-Necesita `pip install playwright` y `playwright install chromium`. Cada corrida crea su propia copia de la demo:
+Necesita `pip install playwright` y `playwright install chromium`. Si ese Chromium se atora, E2E_NAVEGADOR=msedge (o chrome) usa el
+navegador instalado. Cada corrida crea su propia copia de la demo:
 no toca la de nadie. Las capturas quedan en .uak-shots/ART-037/ (o en E2E_CAPTURAS).
 """
 import os
@@ -61,7 +62,7 @@ class Recorrido(unittest.TestCase):
         if not cls.url:
             cls.url, cls.servidor = levantar()
         cls.pw = sync_playwright().start()
-        cls.navegador = cls.pw.chromium.launch()
+        cls.navegador = cls.pw.chromium.launch(channel=os.environ.get("E2E_NAVEGADOR") or None)
         CAPTURAS.mkdir(parents=True, exist_ok=True)
 
     @classmethod

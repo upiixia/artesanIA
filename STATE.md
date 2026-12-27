@@ -1,7 +1,7 @@
 # STATE
 
 Phase: feature freeze; authorized fixes, rehearsal and submission only
-Updated: 1798376075
+Updated: 1798376217
 AVAILABLE: ART-087 ART-098 
 CLAIMED: -
 BLOCKED: -
@@ -10,7 +10,7 @@ INTEGRATED: (91; last 12) ... ART-088 ART-089 ART-090 ART-091 ART-092 ART-093 AR
 CANCELLED: -
 
 Claims (first 24; status --task ID shows detail):
-ART-097 | REVIEW | cris-terminal-6 | until 1798389951
+ART-097 | REVIEW | cris-terminal-6 | until 1798390617
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):

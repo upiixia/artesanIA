@@ -52,3 +52,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1798352852 | extend ART-035 | mauro-2 | +server/src/db/consultas-apartados.ts | Why: quien sube de la fila porque otra persona cancela recibe su aviso
 - 1798352975 | extend ART-046 | cristopher-22 | +server/src/db/consultas-espacios.ts | Why: la pieza publica solo ensena procesos con permiso y la demo nace con el suyo
 - 1798352978 | extend ART-046 | cristopher-22 | +server/src/db/sembrar.ts | Why: la pieza publica solo ensena procesos con permiso y la demo nace con el suyo
+- 1798353232 | ART-078 | follow-up of ART-065 by cristopher-23: Con DEMO_MODE el relato del tapete contesta con sus propias grabaciones | Why: same Paths, no scope change

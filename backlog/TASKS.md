@@ -967,3 +967,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Tests:** los_dos_permisos_se_preguntan_por_separado, retirar_el_relato_pide_confirmacion
 - **Verify:** `npm run build && npx tsx --test web/src/features/permisos/*.test.ts* && bash .uak/bin/design-lint`
 - **Next step:** prueba de la vista en `web/src/features/permisos/`
+
+## ART-078 · Con DEMO_MODE el relato del tapete contesta con sus propias grabaciones (follow-up of ART-065)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** ART-065
+- **Follow-up of:** ART-065
+- **Paths:** server/src/ia/interfaces.ts, server/src/ia/fakes.ts, server/src/ia/fakes.test.ts, server/src/ia/modelos.ts, server/src/ia/proveedor.ts, demo/respuestas/
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - Con DEMO_MODE el relato del tapete contesta con sus propias grabaciones
+- **Verify:** `npx tsx --test server/src/ia/fakes.test.ts`

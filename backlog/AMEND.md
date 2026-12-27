@@ -431,3 +431,18 @@ Append-only; the last section of an ID replaces its section in the backlog. Why:
 - **Verify:** `npx tsx --test demo/tapete/*.test.ts`
 - **Next step:** `demo/relato-tapete.txt`
 
+
+## ART-035 · Avisos, servidor: "Tu jarra está lista" y "Avísame"
+
+- **Type:** feature
+- **Priority:** P1
+- **Estimate:** 45 min
+- **Rubric / Spec:** C1 · `IDEA.md` §4 paso 5, §5.8
+- **Depends on:** ART-001, ART-003, ART-004, ART-060
+- **Paths:** server/src/avisos/, server/src/rutas/avisos.ts, server/src/rutas/avisos.test.ts, server/src/rutas/avisos.int.test.ts, server/src/rutas/apartados.ts, server/src/db/consultas-avisos.ts, server/src/db/consultas-fila.ts, server/src/db/consultas-lotes.ts, server/src/db/consultas-apartados.ts
+- **Freeze-Allowed:** no
+- **Acceptance:** Al terminar la última quema, cada persona con apartado recibe su aviso; `POST /api/avisos-pedidos` guarda el pedido de quien no alcanzó lugar, Lo que sale bien y no tiene dueño dispara los avisos pedidos, Quien se queda sin pieza, cede su lugar o sube de la fila recibe un aviso. La pantalla va en ART-068
+- **Tests:** al_terminar_la_ultima_quema_se_crea_el_aviso, pedir_aviso_dos_veces_no_lo_duplica, una_pieza_sin_dueno_dispara_los_avisos_pedidos
+- **Verify:** `npm run build && npx tsx --test server/src/rutas/avisos.test.ts && npx tsx --test server/src/rutas/avisos.int.test.ts`
+- **Next step:** `server/src/rutas/avisos.test.ts` con almacén Fake
+

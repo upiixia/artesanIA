@@ -1,7 +1,7 @@
 # STATE
 
 Phase: execution
-Updated: 1798352841
+Updated: 1798352852
 AVAILABLE: (19; last 12) ... ART-045 ART-046 ART-047 ART-067 ART-068 ART-069 ART-070 ART-071 ART-072 ART-073 ART-076 ART-077 
 CLAIMED: ART-005 ART-008 ART-010 ART-025 ART-035 ART-043 
 BLOCKED: -
@@ -22,11 +22,11 @@ ART-043 | CLAIMED | cristopher-16 | until 1798354587
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1798352354 | ART-075 | follow-up of ART-066 by cristopher-21: La revision de datos privados cubre confirmar, cancelar, abrir y reiniciar la copia | Why: same Paths, no scope chan
 - 1798352653 | plan | cristopher/cristopher | tasks added: ART-076 ART-077 | Why: backlog without PR (Plan-Channel: claims)
 - 1798352667 | plan --amend | joahan/joahan | amended: ART-008 ART-009 ART-010 ART-025 | Why: scope or criteria fixed before review
 - 1798352677 | plan --amend | cristopher/cristopher | amended: ART-046 Paths: server/src/rutas/permisos.ts, server/src/rutas/permisos.test.ts, web/src/features/permisos/ → server
 - 1798352682 | plan --amend | cristopher/cristopher | amended: ART-036 | Why: scope or criteria fixed before review
+- 1798352852 | extend ART-035 | mauro-2 | +server/src/db/consultas-apartados.ts | Why: quien sube de la fila porque otra persona cancela recibe su aviso
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.

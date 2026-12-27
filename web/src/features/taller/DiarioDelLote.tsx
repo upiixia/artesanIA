@@ -112,6 +112,7 @@ export function DiarioDelLote({ lote, clave, alCambiarElLote }: Props) {
             <SubirFoto
               loteId={lote.id}
               eventoId={aviso.eventoId}
+              reservado={aviso.reservado}
               clave={clave}
               actual={foto}
               paso={paso}

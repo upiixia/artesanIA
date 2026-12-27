@@ -940,3 +940,30 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - La revision de datos privados cubre confirmar, cancelar, abrir y reiniciar la copia
 - **Verify:** `npx tsx --test server/src/integracion/demo.int.ts`
+## ART-076 · Prueba el motor con otro oficio, pantalla
+
+- **Type:** feature
+- **Priority:** P1
+- **Estimate:** 30 min
+- **Rubric / Spec:** C5 · `IDEA.md` §3, §8 indicador 2
+- **Depends on:** ART-005, ART-020, ART-036
+- **Paths:** web/src/features/otro-oficio/
+- **Freeze-Allowed:** no
+- **Acceptance:** Recipe: detail · Hero: el tapete recorriendo sus propios pasos, Se presenta como "Prueba el motor con otro oficio", aparte del taller, con "Ejemplo ficticio" y "Respuesta grabada" a la vista, Enseña cuántos dibujos reutiliza de la jarra con la cuenta de `demo/tapete/contar.ts`, nunca un número escrito a mano
+- **Tests:** el_tapete_se_presenta_aparte_del_taller, el_porcentaje_sale_de_la_cuenta
+- **Verify:** `npm run build && npx tsx --test web/src/features/otro-oficio/*.test.ts* && bash .uak/bin/design-lint`
+- **Next step:** prueba de la vista en `web/src/features/otro-oficio/`
+
+## ART-077 · Permisos de la maestra, pantalla
+
+- **Type:** feature
+- **Priority:** P1
+- **Estimate:** 30 min
+- **Rubric / Spec:** C4 · `IDEA.md` §9 ética y datos
+- **Depends on:** ART-005, ART-046
+- **Paths:** web/src/features/permisos/
+- **Freeze-Allowed:** no
+- **Acceptance:** Recipe: flow · Hero: las dos preguntas de permiso, por separado, Ninguna viene marcada de antemano, Retirar el relato pide confirmación y dice qué pasa con los lotes en curso
+- **Tests:** los_dos_permisos_se_preguntan_por_separado, retirar_el_relato_pide_confirmacion
+- **Verify:** `npm run build && npx tsx --test web/src/features/permisos/*.test.ts* && bash .uak/bin/design-lint`
+- **Next step:** prueba de la vista en `web/src/features/permisos/`

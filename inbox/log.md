@@ -249,3 +249,4 @@ Append-only; use bash .uak/bin/uak msg / inbox. Format: - N | epoch | from | to 
 - 245 | 1798352620 | cristopher-20 | task:ART-035 | request | ART-035 | Merge of ART-035: ART-035 left out of this candidate: its last review is a reject by cristopher-5 on a8a773b. It stays in REVIEW; nothing was queued for a human.
 - 246 | 1798352620 | cristopher-20 | task:ART-039 | request | ART-039 | Merge of ART-039: ART-039 left out of this candidate: The owner mauro-5 has 4 min left to merge its approved task; after that any agent can. It stays in REVIEW; nothing was queued for a human.
 - 247 | 1798352620 | cristopher-20 | task:ART-075 | request | ART-075 | Merge of ART-075: ART-075 left out of this candidate: Missing verifiable approval on claims. It stays in REVIEW; nothing was queued for a human.
+- 248 | 1798352653 | cristopher | all | info | - | Backlog: new tasks ART-076 ART-077 published by cristopher. uak next shows them.

@@ -72,7 +72,7 @@ function Demostracion({ demo }: { demo: Demo }) {
         <div className="flex flex-wrap items-center gap-3">
           <code className="rounded-[var(--radius-sm)] bg-bg px-3 py-2 font-body text-lg font-semibold text-text break-all">{demo.claveTaller}</code>
           <Boton variante="linea" tamano="sm" onClick={copiar}>Copiar clave</Boton>
-          <span role="status" className="text-base text-text-2">{copiada ? "Copiada" : ""}</span>
+          <span role="status" className="whitespace-nowrap text-base text-text-2">{copiada ? "Copiada" : ""}</span>
         </div>
       </div>
 
@@ -103,7 +103,7 @@ const PASOS_COMO_FUNCIONA = [
 const CIFRAS = [
   {
     valor: "18.9 %",
-    etiqueta: "del PIB que aportan las artesanías en 2025",
+    etiqueta: "del PIB: artesanías en 2025, según el INEGI",
     fuente: "INEGI, Cuenta Satélite de la Cultura 2025",
     url: "https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2026/cultura/CSCM2025_RR.pdf",
   },
@@ -115,7 +115,7 @@ const CIFRAS = [
   },
   {
     valor: "54.6 %",
-    etiqueta: "en pobreza moderada o extrema, con datos de 2018",
+    etiqueta: "de las personas artesanas en pobreza moderada o extrema (datos de 2018)",
     fuente: "Auditoría Superior de la Federación",
     url: "https://www.asf.gob.mx/Trans/Informes/IR2021c/Documentos/Auditorias/2021_0127_a.pdf",
   },
@@ -124,6 +124,17 @@ const CIFRAS = [
 export default function Inicio() {
   const [estado, setEstado] = useState<Estado>({ tipo: "inicio" });
   const enCurso = useRef(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const pedidoPorClic = useRef(false);
+
+  // Tras un clic, el panel (o el error) se lleva a la vista. Al recargar no se mueve nada.
+  useEffect(() => {
+    if (!pedidoPorClic.current) return;
+    if (estado.tipo !== "lista" && estado.tipo !== "error") return;
+    pedidoPorClic.current = false;
+    const reducido = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    panelRef.current?.scrollIntoView({ block: "start", behavior: reducido ? "auto" : "smooth" });
+  }, [estado]);
 
   // Al abrir, si la demo guardada sigue viva en el servidor se muestra sin crear otra copia.
   useEffect(() => {
@@ -142,6 +153,7 @@ export default function Inicio() {
   const demostrar = async () => {
     if (enCurso.current) return;
     enCurso.current = true;
+    pedidoPorClic.current = true;
     setEstado({ tipo: "preparando" });
     try {
       const guardada = leerDemo(localStorage.getItem(CLAVE_DEMO));
@@ -159,12 +171,17 @@ export default function Inicio() {
       <section className="grid items-center gap-8 md:grid-cols-[minmax(0,6fr)_minmax(0,7fr)] md:gap-12">
         <div className="flex flex-col gap-6">
           <EncabezadoVista
-            titulo="Mira cómo nace tu pieza."
-            apoyo="Aparta una jarra antes de que exista y entra cualquier día a ver en qué punto va."
+            titulo={"Mira cómo nace tu\u00A0pieza."}
+            apoyo="Aparta una jarra antes de que exista y mira en qué punto va."
           />
           <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <Enlace href="/pieza" className="whitespace-nowrap">Ver la jarra</Enlace>
-            <Boton variante="linea" onClick={demostrar} disabled={estado.tipo === "preparando"} className="whitespace-nowrap">
+            <Boton
+              variante="linea"
+              onClick={demostrar}
+              disabled={estado.tipo === "preparando"}
+              className="whitespace-nowrap disabled:shadow-[inset_0_0_0_2px_var(--color-line)]"
+            >
               {estado.tipo === "preparando" ? "Preparando la demostración…" : "Soy la maestra (demostración)"}
             </Boton>
           </div>
@@ -173,21 +190,25 @@ export default function Inicio() {
         <figure className="flex flex-col gap-3">
           <div className="overflow-hidden rounded-[var(--radius-lg)] border border-line">
             <Taller
-              fx={330}
+              fx={310}
               fy={140}
-              ventana={300}
-              etiqueta="Una jarra de barro secando a la sombra en el taller de demostración Barro Vivo, paso 3 de 7"
+              ventana={288}
+              etiqueta="Una jarra azul secando a la sombra en el taller de demostración Barro Vivo, paso 3 de 7"
             />
           </div>
-          <figcaption className="text-base text-text-2">Taller Barro Vivo, de demostración · paso 3 de 7: secando a la sombra.</figcaption>
+          <figcaption className="text-base text-text-2">Datos ficticios · Jarra azul, Taller Barro Vivo, paso 3 de 7: secando a la sombra.</figcaption>
         </figure>
       </section>
 
-      {estado.tipo === "error" && <EstadoError onReintentar={demostrar} />}
-      {estado.tipo === "lista" && (
-        <section aria-label="Tu demostración" className="md:max-w-[640px]">
-          <Demostracion demo={estado.demo} />
-        </section>
+      {(estado.tipo === "error" || estado.tipo === "lista") && (
+        <div ref={panelRef} className="scroll-mt-6 md:max-w-[640px]">
+          {estado.tipo === "error" && <EstadoError onReintentar={demostrar} />}
+          {estado.tipo === "lista" && (
+            <section aria-label="Tu demostración">
+              <Demostracion demo={estado.demo} />
+            </section>
+          )}
+        </div>
       )}
 
       <section className="flex flex-col gap-8">

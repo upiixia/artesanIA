@@ -5,9 +5,13 @@ import { z } from "zod";
 import { limitar } from "../seguridad/limitar.js";
 import { crearIa, elegirMotor, registrarEnMysql } from "../ia/proveedor.js";
 import { almacenProcesosMysql, bibliotecaMysql } from "../proceso/almacen-mysql.js";
+import { crearDibujante, leerTope } from "../proceso/dibujos.js";
+import { almacenDibujosMysql } from "../proceso/dibujos-mysql.js";
+import { servicioDePreguntas } from "../preguntas/conectar.js";
+import { colaMysql } from "../trabajos/cola.js";
 import type { PasoDeProceso, Proceso } from "../proceso/almacen.js";
 import { ErrorProceso } from "../proceso/errores.js";
-import { aprobarProceso, agregarPaso, crearProceso, editarPaso, generarProceso, leerProceso, type Dependencias } from "../proceso/servicio.js";
+import { aprobarProceso, agregarPaso, crearProceso, dibujarFaltantes, editarPaso, generarYCompletar, leerProceso, type Dependencias } from "../proceso/servicio.js";
 
 const error = (res: Response, estado: number, codigo: string, mensaje: string) =>
   res.status(estado).json({ error: { codigo, mensaje } });
@@ -57,7 +61,9 @@ const procesoNoExiste = () => new ErrorProceso("no-encontrado", 404, "No existe 
 /** Lo que ve el maestro: el proceso con sus pasos, sus preguntas, lo que falta dibujar y si la IA fue grabada. */
 async function vista(d: Dependencias, proceso: Proceso) {
   const preguntas = await d.almacen.preguntas(proceso.id);
-  const faltantes = proceso.pasos.reduce((n, p) => n + p.escena.faltantes.length, 0);
+  const faltantes = d.dibujante
+    ? await d.dibujante.sinDibujar(proceso)
+    : proceso.pasos.reduce((n, p) => n + p.escena.faltantes.length, 0);
   return {
     id: proceso.id,
     piezaId: proceso.piezaId,
@@ -110,7 +116,7 @@ export function rutaProcesos(d: Dependencias | null): Router {
       new ErrorProceso("pieza-no-existe", 404, "No existe esa pieza. Revisa el enlace."));
     const creado = await crearProceso(deps, cuerpo.data);
     // Después de contestar: la IA no hace esperar a la maestra. Un fallo se registra; el proceso vence a borrador.
-    void generarProceso(deps, creado.id).catch((e: unknown) =>
+    void generarYCompletar(deps, creado.id).catch((e: unknown) =>
       console.error(`No se generó el proceso ${creado.id}:`, e instanceof Error ? e.message : e),
     );
     res.status(202).json({ id: creado.id, estado: creado.estado });
@@ -122,7 +128,12 @@ export function rutaProcesos(d: Dependencias | null): Router {
     await autorizarProceso(deps, req, id);
     const proceso = await leerProceso(deps, id);
     if (!proceso) throw procesoNoExiste();
-    res.json(await vista(deps, proceso));
+    const actual = await vista(deps, proceso);
+    // Si el servidor se reinició a la mitad, la consulta de la pantalla retoma lo pendiente, sin hacerla esperar.
+    if (proceso.estado !== "generando" && actual.avance.faltantesSinDibujar > 0)
+      void dibujarFaltantes(deps, proceso).catch((e: unknown) =>
+        console.error(`No se retomaron los dibujos del proceso ${id}:`, e instanceof Error ? e.message : e));
+    res.json(actual);
   }));
 
   ruta.post("/procesos/:id/pasos", conDeps(async (deps, req, res) => {
@@ -159,10 +170,17 @@ export function rutaProcesos(d: Dependencias | null): Router {
 export default ({ pool }: { pool: Pool | null }): Router => {
   if (!pool) return rutaProcesos(null);
   const motor = elegirMotor(process.env);
+  const ia = crearIa({ motor, registrar: registrarEnMysql(pool) });
+  const biblioteca = bibliotecaMysql(pool);
   return rutaProcesos({
     almacen: almacenProcesosMysql(pool),
-    biblioteca: bibliotecaMysql(pool),
-    ia: crearIa({ motor, registrar: registrarEnMysql(pool) }),
+    biblioteca,
+    ia,
     grabada: motor.grabado,
+    dibujante: crearDibujante({
+      almacen: almacenDibujosMysql(pool), biblioteca, cola: colaMysql(pool), ia, grabada: motor.grabado,
+      topeDiario: leerTope(process.env.TOPE_GENERACIONES_DIA),
+    }),
+    preguntar: (id) => servicioDePreguntas(pool).generarParaProceso(id),
   });
 };

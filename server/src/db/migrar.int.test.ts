@@ -1,7 +1,9 @@
 // Integración contra MySQL real. Necesita DATABASE_URL (un usuario que pueda crear bases de datos).
 // Cada corrida usa una base nueva y la borra al terminar: no toca los datos de nadie.
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
+import { fileURLToPath } from "node:url";
 import { after, before, test } from "node:test";
 import mysql, { type Pool, type RowDataPacket } from "mysql2/promise";
 import { migrar } from "./migrar.js";
@@ -90,4 +92,32 @@ test("la_misma_llave_unica_no_encola_dos_trabajos", async () => {
   const alta = () => pool.query("INSERT INTO trabajos (tipo, entrada, llave_unica) VALUES ('ilustrar', '{}', 'ilustrar:tina-de-esmalte')");
   await alta();
   await assert.rejects(alta(), /Duplicate entry/);
+});
+
+test("npm_start_migra_y_carga_la_biblioteca_al_arrancar", async () => {
+  const otra = `${base}_arranque`;
+  await raiz.query(`CREATE DATABASE \`${otra}\` CHARACTER SET utf8mb4`);
+  const destino = new URL(url);
+  destino.pathname = `/${otra}`;
+  const puerto = 20000 + Math.floor(Math.random() * 20000);
+  const servidor = spawn(process.execPath, ["--import", "tsx", fileURLToPath(new URL("../index.ts", import.meta.url))], {
+    env: { ...process.env, DATABASE_URL: destino.toString(), PORT: String(puerto) },
+    stdio: "ignore",
+  });
+  try {
+    let salud: Response | null = null;
+    for (let i = 0; i < 100 && !salud; i++) {
+      await new Promise((r) => setTimeout(r, 200));
+      salud = await fetch(`http://127.0.0.1:${puerto}/api/salud`).catch(() => null);
+    }
+    assert.equal(salud?.status, 200);
+    const [t] = await raiz.query<RowDataPacket[]>(
+      "SELECT COUNT(*) AS n FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_NAME <> 'migraciones'", [otra]);
+    assert.equal(t[0].n, 15);
+    const [c] = await raiz.query<RowDataPacket[]>(`SELECT COUNT(*) AS n FROM \`${otra}\`.componentes WHERE espacio_id IS NULL AND estado = 'aprobado'`);
+    assert.equal(c[0].n, 16); // la biblioteca base, común a todos los espacios
+  } finally {
+    servidor.kill();
+    await raiz.query(`DROP DATABASE IF EXISTS \`${otra}\``);
+  }
 });

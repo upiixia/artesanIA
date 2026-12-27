@@ -85,17 +85,26 @@ class Recorrido(unittest.TestCase):
     def foto(self, pagina, nombre):
         pagina.screenshot(path=CAPTURAS / f"{nombre}.png", full_page=True)
 
-    def apartar(self, tamano, movimiento="no-preference"):
-        """Carmen abre La pieza y aparta. Devuelve su página y la copia de la demo que se creó para ella."""
+    def abrir_la_pieza(self, tamano, movimiento="no-preference"):
+        """Carmen abre La pieza. Devuelve su página y la copia de la demo que se creó para ella."""
         carmen = self.ventana(tamano, movimiento)
         with carmen.expect_response(lambda r: r.url.endswith("/api/espacios") and r.request.method == "POST") as creada:
             carmen.goto(f"{self.url}/pieza")
         demo = creada.value.json()
         carmen.get_by_label("Tu apodo").fill("Carmen")
-        self.foto(carmen, f"la-pieza-{tamano}")
+        return carmen, demo
+
+    def tocar_apartar(self, carmen):
+        """Aparta y espera Mi pieza. Devuelve el momento del toque."""
+        momento = time.monotonic()
         carmen.get_by_role("button", name="Apartar", exact=True).click()
         carmen.wait_for_url(re.compile(r"/mi-pieza/[^/?]+"))
         expect(carmen.get_by_text(PASO).first).to_be_visible()
+        return momento
+
+    def apartar(self, tamano, movimiento="no-preference"):
+        carmen, demo = self.abrir_la_pieza(tamano, movimiento)
+        self.tocar_apartar(carmen)
         return carmen, demo
 
     def paso(self, pagina):
@@ -117,12 +126,20 @@ class Recorrido(unittest.TestCase):
     def test_carmen_aparta_y_su_pieza_aparece_en_el_lote(self):
         for tamano in TAMANOS:
             with self.subTest(tamano):
-                carmen, demo = self.apartar(tamano)
-                self.assertEqual(carmen.context.cookies(), [])
-                self.foto(carmen, f"mi-pieza-{tamano}")
+                carmen, demo = self.abrir_la_pieza(tamano)
+                self.foto(carmen, f"la-pieza-{tamano}")
                 lote = self.ventana(tamano)
                 lote.goto(f"{self.url}/lote/{demo['lotes'][0]['id']}")
-                expect(lote.get_by_text("Carmen").first).to_be_visible()
+                expect(lote.get_by_text("Lupita").first).to_be_visible()
+                expect(lote.get_by_text("Carmen")).to_have_count(0)
+
+                toque = self.tocar_apartar(carmen)
+                expect(lote.get_by_text("Carmen").first).to_be_visible(timeout=LIMITE_S * 1000)
+                tardo = time.monotonic() - toque
+                self.assertLess(tardo, LIMITE_S)
+                print(f"\n{tamano}: la pieza apareció en el lote {tardo:.1f} s después de apartar")
+                self.assertEqual(carmen.context.cookies(), [])
+                self.foto(carmen, f"mi-pieza-{tamano}")
                 self.foto(lote, f"el-lote-{tamano}")
 
     def test_la_maestra_avanza_y_mi_pieza_cambia_en_menos_de_5_segundos(self):

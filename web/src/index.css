@@ -22,7 +22,7 @@
   --color-wood: #d9b98a;        /* madera clara de la repisa */
   --color-dark: #14120f;        /* marco oscuro del encuadre de la escena */
 
-  --font-display: "DM Serif Display", Georgia, serif;
+  --font-display: "Fredoka", "Albert Sans", system-ui, sans-serif;
   --font-body: "Albert Sans", system-ui, sans-serif;
   --text-titular: 40px;         /* paso 40 de la escala: titular de la portada en cualquier ancho */
 

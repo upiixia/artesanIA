@@ -1,9 +1,9 @@
 # STATE
 
 Phase: execution
-Updated: 1798339386
-AVAILABLE: (45; last 12) ... ART-035 ART-036 ART-037 ART-038 ART-039 ART-040 ART-041 ART-042 ART-043 ART-044 ART-045 ART-046 
-CLAIMED: -
+Updated: 1798339398
+AVAILABLE: (44; last 12) ... ART-034 ART-035 ART-036 ART-037 ART-039 ART-040 ART-041 ART-042 ART-043 ART-044 ART-045 ART-046 
+CLAIMED: ART-038 
 BLOCKED: -
 REVIEW: ART-002 
 INTEGRATED: ART-001 
@@ -11,6 +11,7 @@ CANCELLED: -
 
 Claims (first 24; status --task ID shows detail):
 ART-002 | REVIEW | joahan-1 | until 1798353734
+ART-038 | CLAIMED | cristopher-1 | until 1798342098
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):

@@ -21,6 +21,7 @@ const leerGrabada = async (uso: string) =>
 /**
  * La grabación nombra los pasos a su manera y cada proceso a la suya. Si el proceso trae la misma cantidad
  * de pasos que la grabación, cada id grabado se cambia por el del paso que ocupa su mismo lugar.
+ * Si los ids ya son los grabados, en cualquier orden, no se cambia nada: cada paso conserva su escena.
  * Con otra cantidad no se adivina: la respuesta sale tal cual y el proveedor la rechaza.
  */
 async function conLosIdsDados(uso: string, entrada: unknown, salida: unknown): Promise<unknown> {
@@ -30,7 +31,7 @@ async function conLosIdsDados(uso: string, entrada: unknown, salida: unknown): P
     ? (salida as { escenas: { pasoId: string }[] }).escenas
     : (await leerGrabada("dirigir-escenas")).escenas;
   const grabados = escenas.map((e) => e.pasoId);
-  if (grabados.length !== dados.length) return salida;
+  if (grabados.length !== dados.length || grabados.every((id) => dados.includes(id))) return salida;
   const propio = (id: string | null) => (id === null ? null : dados[grabados.indexOf(id)] ?? id);
   if (uso === "reconocer-paso") return { ...(salida as object), pasoId: propio((salida as { pasoId: string | null }).pasoId) };
   return { ...(salida as object), escenas: escenas.map((e) => ({ ...e, pasoId: propio(e.pasoId) })) };

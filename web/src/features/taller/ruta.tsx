@@ -377,20 +377,6 @@ export default function MiTaller() {
 
                 <DiarioDelLote lote={lote} clave={clave} alCambiarElLote={() => releer(lote.id)} />
 
-                {vozDelPaso && (
-                  <section aria-label="Tu voz en este paso" className="flex flex-col gap-3 border-t border-line pt-6">
-                    <EncabezadoSeccion titulo="Tu voz en este paso" />
-                    <PublicarVoz
-                      key={vozDelPaso.id}
-                      loteId={lote.id}
-                      paso={vozDelPaso}
-                      clave={clave}
-                      publicado={vozPublicada}
-                      alCambiar={(audio) => setVoces((v) => ({ ...v, [lote.id]: conAudioDePaso(v[lote.id] ?? [], vozDelPaso.id, audio) }))}
-                    />
-                  </section>
-                )}
-
                 <DialogoConfirmar
                   abierto={turno.fase === "confirmando" || turno.fase === "enviando" || turno.fase === "error"}
                   titulo={titulo}
@@ -427,6 +413,24 @@ export default function MiTaller() {
                     );
                   })}
                 </ol>
+
+                {vozDelPaso && (
+                  <details className="border-t border-line pt-2">
+                    <summary className="flex min-h-12 scroll-mb-24 cursor-pointer items-center text-lg font-semibold text-accent">
+                      {vozPublicada ? "Tu voz ya se oye en este paso" : "Pon tu voz en este paso"}
+                    </summary>
+                    <section aria-label="Tu voz en este paso" className="pt-3">
+                      <PublicarVoz
+                        key={vozDelPaso.id}
+                        loteId={lote.id}
+                        paso={vozDelPaso}
+                        clave={clave}
+                        publicado={vozPublicada}
+                        alCambiar={(audio) => setVoces((v) => ({ ...v, [lote.id]: conAudioDePaso(v[lote.id] ?? [], vozDelPaso.id, audio) }))}
+                      />
+                    </section>
+                  </details>
+                )}
 
                 <div className="flex flex-wrap gap-8">
                   <Estadistica valor={lote.lugares.apartados} etiqueta={`personas esperan su pieza (de ${lote.lugares.paraApartar})`} />

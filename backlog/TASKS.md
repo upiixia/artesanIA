@@ -1231,3 +1231,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - La pieza crea dos copias de la demo en la primera visita (dos POST /api/espacios) y aparta en la que responde al final: crear una sola (compartir la promesa en curso); e2e/recorrido.py falla por esto en la URL publica
 - **Verify:** `npm run build && npx tsx --test web/src/features/pieza/*.test.ts && bash .uak/bin/design-lint`
+
+## ART-100 · La jarra azul sigue azul en El lote aunque cambie el color de los botones (follow-up of ART-009)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** ART-009
+- **Follow-up of:** ART-009
+- **Paths:** web/src/features/lote/
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - La jarra azul sigue azul en El lote aunque cambie el color de los botones
+- **Verify:** `npm run build && npx tsx --test web/src/features/lote/*.test.ts && bash .uak/bin/design-lint`

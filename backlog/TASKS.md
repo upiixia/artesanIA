@@ -979,3 +979,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - Con DEMO_MODE el relato del tapete contesta con sus propias grabaciones
 - **Verify:** `npx tsx --test server/src/ia/fakes.test.ts`
+
+## ART-079 · La maestra puede quitar la foto de un aviso (follow-up of ART-039)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** ART-039
+- **Follow-up of:** ART-039
+- **Paths:** server/src/rutas/fotos.ts, server/src/rutas/fotos.test.ts, server/src/db/migraciones/indice.ts
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - La maestra puede quitar la foto de un aviso
+- **Verify:** `npm run build && npx tsx --test server/src/rutas/fotos.test.ts`

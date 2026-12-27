@@ -64,3 +64,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1798355676 | ART-077 | sin unir: lo une una persona | Why: orden del coordinador
 - 1798356072 | allow | cristopher | freeze moved: --until 2026-12-27 07:30 America/Mexico_City (epoch 1798378200): every task until then | Why: Solo correcciones y cierre durante la noche
 - 1798356188 | ART-073 | no tocar piezas.ts sin amend | Why: extend y followup rechazados por el kit
+- 1798356350 | ART-078 | leer demo/tapete sin copiar; aviso y preguntas del tapete contestan vacio | Why: no hay grabaciones suyas y no se inventan

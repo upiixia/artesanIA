@@ -13,15 +13,16 @@ const NO_SE_CUAL = "No supe de qué paso hablas. Elígelo con los botones.";
  * Del aviso del taller a un paso del lote. Solo propone lo que el taller sí podría confirmar:
  * terminar el paso en curso o empezar el que sigue. En cualquier otro caso, pregunta.
  * Si la IA no contesta, lanza `ErrorDeIa`.
+ * `motorGrabado`: una respuesta que se descarta no dice de dónde vino; con esto se marca igual que las demás.
  */
-export async function proponerPaso(ia: ReconocedorDePaso, aviso: string, lote: LoteAInterpretar): Promise<Interpretacion> {
+export async function proponerPaso(ia: ReconocedorDePaso, aviso: string, lote: LoteAInterpretar, motorGrabado = false): Promise<Interpretacion> {
   const pasos = lote.pasos.map(({ id, titulo }) => ({ id, titulo }));
   let respuesta;
   try {
     respuesta = await ia.reconocerPaso({ aviso, pasos });
   } catch (e) {
     // Contestó, pero con algo que no sirve (como un paso que no es de la lista): se descarta y se pregunta.
-    if (e instanceof ErrorDeIa && e.codigo === "no-valida") return sinPropuesta(NO_SE_CUAL, false);
+    if (e instanceof ErrorDeIa && e.codigo === "no-valida") return sinPropuesta(NO_SE_CUAL, motorGrabado);
     throw e;
   }
   const { datos, grabada } = respuesta;

@@ -94,6 +94,7 @@ Additive-Paths: -
 # Git-ignored files the merge gate's checkout needs, comma-separated (local.properties, web/.env). `-`: none.
 Gate-Files: -
 Test-First: yes
+Merge-Engine-Checks: gates
 ```
 Start-Epoch: 1798297200
 Deadline-Epoch: 1798383600

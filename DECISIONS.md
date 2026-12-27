@@ -74,3 +74,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1798357373 | ART-073 | La pieza queda en ART-083 | Why: follow-up registrado
 - 1798357434 | ART-085 | follow-up of ART-005 by mauro-2: La barra de vistas cabe completa en el celular | Why: same Paths, no scope change
 - 1798358609 | extend ART-045 | omar-5 | +server/src/db/migraciones/indice.ts | Why: la tabla de los audios necesita su migracion
+- 1798358643 | extend ART-045 | omar-5 | +web/src/lib/voz/Grabadora.tsx | Why: exportar el microfono del navegador para reutilizarlo sin copiarlo

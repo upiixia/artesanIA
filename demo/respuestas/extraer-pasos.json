@@ -1,0 +1,43 @@
+{
+  "uso": "extraer-pasos",
+  "nota": "Escrita por el equipo a partir del ejemplo de la jarra. Falta grabarla de un modelo real.",
+  "salida": {
+    "pasos": [
+      {
+        "titulo": "Amasar el barro",
+        "cita": "Primero amaso el barro para sacarle el aire",
+        "duracionDicha": null
+      },
+      {
+        "titulo": "Levantar en el torno",
+        "cita": "Luego levanto la jarra en el torno",
+        "duracionDicha": null
+      },
+      {
+        "titulo": "Secando a la sombra",
+        "cita": "La dejo secar a la sombra como dos semanas",
+        "duracionDicha": "como dos semanas"
+      },
+      {
+        "titulo": "Primera quema",
+        "cita": "Después va la primera quema",
+        "duracionDicha": null
+      },
+      {
+        "titulo": "Baño de esmalte",
+        "cita": "ya quemada la meto al esmalte blanco",
+        "duracionDicha": null
+      },
+      {
+        "titulo": "Pintar de azul",
+        "cita": "la pinto de azul con pincel",
+        "duracionDicha": null
+      },
+      {
+        "titulo": "Segunda quema",
+        "cita": "al final va la segunda quema",
+        "duracionDicha": null
+      }
+    ]
+  }
+}

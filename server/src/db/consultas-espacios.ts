@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import type { Pool, ResultSetHeader, RowDataPacket } from "mysql2/promise";
+import { NO_SE_APARTAN } from "./consultas-fila.js";
 
 export type Espacio = { id: number; clave: string; creadoEn: Date };
 /** Lo que abre la copia de una visita. Son claves privadas: solo se le dan a quien la creó. */
@@ -100,7 +101,7 @@ export function almacenEspaciosMysql(pool: Pool, sembrar: Sembrar): AlmacenEspac
         ? await buscar("SELECT slug, titulo, cita, duracion_dicha, reservado, escena FROM pasos WHERE proceso_id = ? ORDER BY orden, id", [proceso.id])
         : [];
       const [l] = await buscar(
-        `SELECT l.id, l.lugares, l.guardados_puesto + l.guardados_rotura AS guardados, l.costo, l.paso_limite,
+        `SELECT l.id, l.lugares, ${NO_SE_APARTAN} AS guardados, l.costo, l.paso_limite,
                 (SELECT COUNT(*) FROM apartados a WHERE a.lote_id = l.id AND a.estado IN ('apartado','confirmado','entregado')) AS ocupados
            FROM lotes l WHERE l.pieza_id = ? AND l.estado = 'abierto' ORDER BY l.id DESC LIMIT 1`, [id]);
       return {

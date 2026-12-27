@@ -2,4 +2,4 @@ Agent: cristopher-4
 Session: stable
 Started: 1798344907
 Harness: claude-code
-Model: claude-opus-5-6
+Model: claude-sonnet-5-6

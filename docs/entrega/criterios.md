@@ -5,7 +5,7 @@ Los criterios completos están en `IDEA.md` §11.
 **En la URL pública:** los 18 están **no medidos**. La app todavía no tiene dirección pública. Después de publicar, una persona repite esta tabla y anota el commit.
 
 **En una computadora del equipo**, el 27 de diciembre, con respuestas grabadas (`DEMO_MODE=1`):
-- Recorrido en Chromium con dos ventanas (`e2e/recorrido.py`, de ART-037), servidor compilado y MySQL 8.4 real: **3 pasan, 0 fallan**. Commit `7642198`.
+- Recorrido en Edge con dos ventanas (`e2e/recorrido.py`), servidor compilado y MySQL 8.4 real: **3 pasan, 0 fallan**. Commit `56377cc`, de la rama `feat/art-037`. Esa prueba **todavía no está en `main`**: entra con ART-037.
 - Pruebas con MySQL real (`*.int.test.ts` y `apartados.int.ts`): **41 pasan, 0 fallan**. Commit `c8ed3ea`.
 - Pruebas sin base de datos: **339 pasan, 0 fallan**. Commit `b284367`.
 
@@ -13,8 +13,8 @@ Los criterios completos están en `IDEA.md` §11.
 
 | # | Criterio | URL pública | En el equipo | Con qué |
 |---|---|---|---|---|
-| A1 | Lo apartado aparece en el lote en menos de 5 s, sin recargar | no medido | pasa: 3.1 s en 390 y 3.2 s en 1280 | Navegador, dos ventanas (`e2e/recorrido.py`) |
-| A2 | La maestra confirma y Mi pieza cambia en menos de 5 s | no medido | pasa: 1.6 s en 390 y 2.5 s en 1280 | Navegador, dos ventanas (`e2e/recorrido.py`) |
+| A1 | Lo apartado aparece en el lote en menos de 5 s, sin recargar | no medido | pasa: 3.3 s en 390 y 3.1 s en 1280 | Navegador, dos ventanas (`e2e/recorrido.py`) |
+| A2 | La maestra confirma y Mi pieza cambia en menos de 5 s | no medido | pasa: 2.1 s en 390 y 2.5 s en 1280 | Navegador, dos ventanas (`e2e/recorrido.py`) |
 | A3 | Sin avisos la pieza no avanza y dice de cuándo es la última noticia | no medido | pasa | `sin_avisos_la_pieza_no_avanza_y_dice_la_ultima_noticia` (prueba de código) |
 | A4 | Anular regresa un paso y conserva el historial | no medido | pasa | `anular_regresa_al_paso_anterior_y_conserva_el_historial` (prueba de código) |
 | A5 | Con 6 apartadas el lote se paga; con 5, no; con 14 quedan 1,600 libres | no medido | pasa | MySQL: `con_6_se_paga_con_5_no_y_con_14_quedan_1600` |
@@ -40,6 +40,14 @@ Los criterios completos están en `IDEA.md` §11.
 - MySQL de Think4ever: con la contraseña por defecto de MySQL 8 (`caching_sha2_password`) y sin TLS, la conexión puede fallar con un error que menciona "RSA public key". Nos pasó en una base nueva; se resolvió al iniciar sesión una vez por una conexión cifrada.
 
 ## Cómo repetirlo
+
+`e2e/recorrido.py` está en la rama `feat/art-037`. Mientras no entre a `main`, tráela primero:
+
+```bash
+git fetch origin && git checkout --detach origin/feat/art-037
+```
+
+En una de nuestras computadoras con Windows, el Chromium de Playwright se quedó varias veces sin abrir la página y la prueba falló por tiempo. Con Edge pasó completa: agrega `E2E_NAVEGADOR=msedge`.
 
 En la dirección pública:
 

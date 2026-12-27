@@ -48,7 +48,7 @@ Run the unit tests (no network, no database):
 npx tsx --test $(git ls-files '*.test.ts' | grep -v '\.int\.test\.ts$')
 ```
 
-The two-person browser walkthrough (`e2e/recorrido.py`) lands with ART-037. It is not in this branch yet.
+The two-person browser walkthrough (`e2e/recorrido.py`) is on branch `feat/art-037` and is not in `main` yet.
 
 ## How it works
 

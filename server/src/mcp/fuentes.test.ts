@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { crearAlmacenCacheEnMemoria, conCache } from "./cache.js";
+import { crearAlmacenCacheEnMemoria, conCache, type AlmacenCache } from "./cache.js";
 import { crearFuentes, type EntradaFuentes, type Fuentes } from "./fuentes.js";
 import { configuracionTransporte, crearFuentesTavily, type ClienteMcp } from "./tavily.js";
 
@@ -125,4 +125,98 @@ test("la_misma_consulta_no_se_repite_en_7_dias", async () => {
   ahora += 2 * DIA;
   await conCaché.buscar(entrada);
   assert.equal(llamadasReales, 2);
+});
+
+const TEXTO_PLANO_TAVILY = `Detailed Results:
+
+Title: Quema tradicional en Oaxaca
+URL: https://example.com/quema-oaxaca
+Content: Describe dos quemas por pieza: una para cocer y otra para fijar el color.
+
+Title: Alfarería de Coyotepec
+URL: https://example.com/coyotepec
+Content: Las piezas se queman a leña en hornos abiertos.`;
+
+test("la_respuesta_en_texto_plano_de_tavily_da_fuentes", async () => {
+  const cliente: ClienteMcp = {
+    async llamarHerramienta() {
+      return { content: [{ type: "text", text: TEXTO_PLANO_TAVILY }] };
+    },
+    async cerrar() {},
+  };
+  const fuentes = crearFuentesTavily({ apiKey: "tvly-prueba", crearCliente: async () => cliente });
+  const r = await fuentes.buscar(entrada);
+  assert.equal(r.fuentes.length, 2);
+  assert.equal(r.fuentes[0].titulo, "Quema tradicional en Oaxaca");
+  assert.equal(r.fuentes[0].url, "https://example.com/quema-oaxaca");
+  assert.ok(r.fuentes[0].extracto.includes("dos quemas"));
+  assert.equal(r.fuentes[1].url, "https://example.com/coyotepec");
+});
+
+test("una_fuente_con_esquema_no_http_se_descarta_y_las_demas_siguen", async () => {
+  const { cliente } = clienteGrabado({
+    results: [
+      { title: "Malicioso", url: "javascript:alert(1)", content: "x" },
+      { title: "Datos", url: "data:text/html,hola", content: "x" },
+      { title: "Archivo", url: "file:///etc/passwd", content: "x" },
+      { title: "Bueno", url: "https://example.com/bueno", content: "Texto" },
+    ],
+  });
+  const fuentes = crearFuentesTavily({ apiKey: "tvly-prueba", crearCliente: async () => cliente });
+  const r = await fuentes.buscar(entrada);
+  assert.deepEqual(
+    r.fuentes.map((f) => f.url),
+    ["https://example.com/bueno"],
+  );
+});
+
+test("si_la_caché_falla_al_leer_o_guardar_el_flujo_sigue", async () => {
+  const { cliente } = clienteGrabado({
+    results: [{ title: "Bueno", url: "https://example.com/bueno", content: "Texto" }],
+  });
+  const almacenQueNoLee: AlmacenCache = {
+    async leer() {
+      throw new Error("base caída");
+    },
+    async guardar() {},
+  };
+  const r1 = await crearFuentes(
+    { TAVILY_API_KEY: "tvly-prueba" },
+    { almacen: almacenQueNoLee, crearCliente: async () => cliente },
+  ).buscar(entrada);
+  assert.equal(r1.fuentes.length, 1, "si leer falla debe consultarse igual");
+
+  const almacenQueNoGuarda: AlmacenCache = {
+    async leer() {
+      return null;
+    },
+    async guardar() {
+      throw new Error("disco lleno");
+    },
+  };
+  const r2 = await crearFuentes(
+    { TAVILY_API_KEY: "tvly-prueba" },
+    { almacen: almacenQueNoGuarda, crearCliente: async () => cliente },
+  ).buscar(entrada);
+  assert.equal(r2.fuentes.length, 1, "si guardar falla debe devolverse el resultado igual");
+});
+
+test("una_entrada_de_caché_incompleta_se_ignora_y_se_consulta_de_nuevo", async () => {
+  let llamadasReales = 0;
+  const interno: Fuentes = {
+    async buscar() {
+      llamadasReales++;
+      return { fuentes: [{ titulo: "t", url: "https://example.com/t", extracto: "e" }], grabada: false };
+    },
+  };
+  const almacenIncompleto: AlmacenCache = {
+    async leer() {
+      // Le falta el campo "grabada" dentro de valor.
+      return { valor: { fuentes: [{ titulo: "t", url: "https://example.com/t", extracto: "e" }] } as never, guardadoEn: 1_000 };
+    },
+    async guardar() {},
+  };
+  const r = await conCache(interno, almacenIncompleto, () => 1_000).buscar(entrada);
+  assert.equal(llamadasReales, 1);
+  assert.equal(r.fuentes.length, 1);
 });

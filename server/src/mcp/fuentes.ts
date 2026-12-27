@@ -12,17 +12,23 @@ export const EntradaSchema = z.object({
 
 export const FuenteSchema = z.object({
   titulo: z.string().min(1).max(300),
-  url: z.url().max(2000),
+  // Solo http y https: un enlace javascript:, data: o file: no llega a la pantalla.
+  url: z
+    .url()
+    .max(2000)
+    .refine((u) => /^https?:\/\//i.test(u), "solo http o https"),
   extracto: z.string().max(1000),
+});
+
+export const RespuestaFuentesSchema = z.object({
+  fuentes: z.array(FuenteSchema),
+  grabada: z.boolean(),
 });
 
 export type EntradaFuentes = z.infer<typeof EntradaSchema>;
 export type Fuente = z.infer<typeof FuenteSchema>;
-export type RespuestaFuentes = {
-  fuentes: Fuente[];
-  /** true: la respuesta viene de una grabación de demostración, no de una búsqueda real. */
-  grabada: boolean;
-};
+/** true en grabada: la respuesta viene de una grabación de demostración, no de una búsqueda real. */
+export type RespuestaFuentes = z.infer<typeof RespuestaFuentesSchema>;
 
 export interface Fuentes {
   buscar(entrada: EntradaFuentes): Promise<RespuestaFuentes>;

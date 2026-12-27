@@ -54,10 +54,36 @@ const ResultadosTavilySchema = z.object({
     .default([]),
 });
 
-// Valida cada resultado por separado: uno malo no tira a los demás.
-function fuentesValidas(textoJson: string): Fuente[] {
-  const json: unknown = JSON.parse(textoJson);
-  const resultados = ResultadosTavilySchema.parse(json).results;
+type ResultadoCrudo = { title: string; url: string; content?: string };
+
+// Formato de tavily-mcp 0.2.22 (texto plano): "Detailed Results:" y por resultado
+// "Title: ...", "URL: ...", "Content: ..." (el contenido puede ocupar varias líneas).
+// Guiado por la descripción del revisor: el paquete no está instalado en este worktree.
+function resultadosDeTextoPlano(texto: string): ResultadoCrudo[] {
+  const bloques = texto.split(/\n\s*\n(?=Title:)/);
+  const resultados: ResultadoCrudo[] = [];
+  for (const bloque of bloques) {
+    const titulo = /^Title:\s*(.*)$/m.exec(bloque)?.[1];
+    const url = /^URL:\s*(.*)$/m.exec(bloque)?.[1];
+    if (titulo === undefined || url === undefined) continue;
+    const contenido = /^Content:\s*([\s\S]*)$/m.exec(bloque)?.[1]?.trim();
+    resultados.push({ title: titulo.trim(), url: url.trim(), content: contenido });
+  }
+  return resultados;
+}
+
+function resultadosDeJson(texto: string): ResultadoCrudo[] {
+  return ResultadosTavilySchema.parse(JSON.parse(texto)).results;
+}
+
+// Acepta JSON o texto plano. Valida cada resultado por separado: uno malo no tira a los demás.
+function fuentesValidas(texto: string): Fuente[] {
+  let resultados: ResultadoCrudo[];
+  try {
+    resultados = resultadosDeJson(texto);
+  } catch {
+    resultados = resultadosDeTextoPlano(texto);
+  }
   const fuentes: Fuente[] = [];
   for (const r of resultados) {
     const valida = FuenteSchema.safeParse({

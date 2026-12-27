@@ -1,4 +1,10 @@
-import type { Fuentes, RespuestaFuentes, EntradaFuentes } from "./fuentes.js";
+import { z } from "zod";
+import { RespuestaFuentesSchema, type EntradaFuentes, type Fuentes, type RespuestaFuentes } from "./fuentes.js";
+
+const EntradaCacheSchema = z.object({
+  valor: RespuestaFuentesSchema,
+  guardadoEn: z.number(),
+});
 
 export const VIGENCIA_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -27,17 +33,30 @@ const claveDe = (e: EntradaFuentes) => [e.oficio, e.tecnica, e.localidad].map(no
 /**
  * Guarda 7 días cada respuesta por consulta. No guarda respuestas vacías:
  * un fallo de red no debe quedarse una semana en caché.
+ * Nunca lanza: si leer falla o lo leído no valida, se consulta como si no hubiera caché;
+ * si guardar falla, se devuelve el resultado igual.
  */
 export function conCache(inner: Fuentes, almacen: AlmacenCache, reloj: () => number): Fuentes {
   return {
     async buscar(entrada) {
       const clave = claveDe(entrada);
-      const previa = await almacen.leer(clave);
+      const previa = await leerSeguro(almacen, clave);
       if (previa && reloj() - previa.guardadoEn < VIGENCIA_MS) return previa.valor;
 
       const respuesta = await inner.buscar(entrada);
-      if (respuesta.fuentes.length > 0) await almacen.guardar(clave, respuesta, reloj());
+      if (respuesta.fuentes.length > 0) {
+        await almacen.guardar(clave, respuesta, reloj()).catch(() => {});
+      }
       return respuesta;
     },
   };
+}
+
+async function leerSeguro(almacen: AlmacenCache, clave: string) {
+  try {
+    const leido = EntradaCacheSchema.safeParse(await almacen.leer(clave));
+    return leido.success ? leido.data : null;
+  } catch {
+    return null;
+  }
 }

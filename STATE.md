@@ -1,8 +1,8 @@
 # STATE
 
 Phase: execution
-Updated: 1798356494
-AVAILABLE: ART-034 ART-037 ART-044 ART-045 ART-047 
+Updated: 1798356499
+AVAILABLE: ART-034 ART-037 ART-044 ART-045 ART-047 ART-081 
 CLAIMED: ART-030 ART-069 ART-070 
 BLOCKED: -
 REVIEW: ART-009 ART-010 ART-014 ART-068 ART-073 ART-076 ART-078 
@@ -23,11 +23,11 @@ ART-078 | REVIEW | cris-terminal-4 | until 1798370767
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1798355676 | ART-077 | sin unir: lo une una persona | Why: orden del coordinador
 - 1798356072 | allow | cristopher | freeze moved: --until 2026-12-27 07:30 America/Mexico_City (epoch 1798378200): every task until then | Why: Solo correcciones y cierre durante l
 - 1798356188 | ART-073 | no tocar piezas.ts sin amend | Why: extend y followup rechazados por el kit
 - 1798356350 | ART-078 | leer demo/tapete sin copiar; aviso y preguntas del tapete contestan vacio | Why: no hay grabaciones suyas y no se inventan
 - 1798356494 | ART-081 | follow-up of ART-005 by joahan-4: La barra de vistas deja alcanzar las cinco pantallas en 390 px | Why: same Paths, no scope change
+- 1798356499 | ART-082 | follow-up of ART-025 by joahan-3: Mi taller abre el lote de la demostracion cuando la direccion no trae lotes | Why: same Paths, no scope change
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.

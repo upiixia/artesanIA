@@ -1015,3 +1015,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - La barra de vistas deja alcanzar las cinco pantallas en 390 px
 - **Verify:** `test -s web/DESIGN.md && ls web/public/design-lock/screens/*-1280.png && bash .uak/bin/uak lint`
+
+## ART-082 · Mi taller abre el lote de la demostracion cuando la direccion no trae lotes (follow-up of ART-025)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** ART-025
+- **Follow-up of:** ART-025
+- **Paths:** web/src/features/taller/
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - Mi taller abre el lote de la demostracion cuando la direccion no trae lotes
+- **Verify:** `npm run build && npx tsx --test web/src/features/taller/*.test.ts && bash .uak/bin/design-lint`

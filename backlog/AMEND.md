@@ -162,3 +162,17 @@ Append-only; the last section of an ID replaces its section in the backlog. Why:
 - **Acceptance:** Recipe: detail · Hero: una pieza haciéndose (jarra azul, Taller Barro Vivo, paso 3 de 7, secando a la sombra), Dos entradas: "Ver la jarra" y "Soy la maestra (demostración)"; abre en ventana privada, sin sesión (A16), Cifras solo de §10, cada una con su fuente. Se entiende en 5 segundos en 390x844 y 1280x720
 - **Verify:** `npm run build && bash .uak/bin/design-lint`
 - **Next step:** `web/src/features/inicio/ruta.tsx` con la landing elegida en el design lock
+## ART-003 · Tablas y migraciones numeradas
+
+- **Type:** feature
+- **Priority:** P0
+- **Estimate:** 30 min
+- **Rubric / Spec:** C1 · `IDEA.md` §6.3
+- **Depends on:** ART-001
+- **Paths:** server/src/db/migraciones/, server/src/db/migrar.ts, server/src/db/migrar.int.test.ts, scripts/migrar.ts, server/src/index.ts
+- **Freeze-Allowed:** no
+- **Acceptance:** Las 15 tablas de §6.3 con migraciones numeradas (InnoDB, utf8mb4), claves foráneas e índices únicos (`componentes` por espacio y slug, `trabajos.llave_unica`), Correr las migraciones dos veces no falla; `npm start` las corre al arrancar si hay base de datos
+- **Tests:** migrar_crea_las_15_tablas, migrar_dos_veces_no_falla
+- **Verify:** `npx tsx --test server/src/db/migrar.int.test.ts`
+- **Next step:** `server/src/db/migraciones/001-tablas.sql` desde la tabla de §6.3
+

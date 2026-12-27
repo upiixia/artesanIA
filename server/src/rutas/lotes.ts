@@ -3,7 +3,7 @@ import { Router, type NextFunction, type Request, type Response } from "express"
 import type { Pool } from "mysql2/promise";
 import { cuentas, puntoActual } from "../../../shared/reglas/reglas.js";
 import { paraApartar as lugaresParaApartar } from "../fila/reglas.js";
-import { almacenLotesMysql, type AlmacenLotes, type DatosLote, type EventoNuevo } from "../db/consultas-lotes.js";
+import { almacenLotesMysql, dibujosDeEscena, type AlmacenLotes, type DatosLote, type Dibujo, type EventoNuevo } from "../db/consultas-lotes.js";
 
 /** Una regla del taller que no deja hacer lo pedido. El mensaje dice qué hacer. */
 export class ErrorDeRegla extends Error {
@@ -48,6 +48,21 @@ function vigentes(lote: DatosLote) {
 }
 
 /**
+ * Los dibujos que puede ver quien ve esas escenas, campo por campo y en orden fijo (para el ETag). El nombre de un
+ * dibujo también dice de qué trata un paso: pasa solo las escenas de los pasos que se pueden ver.
+ */
+export function dibujosPublicos(dibujos: readonly Dibujo[], escenasALaVista: readonly unknown[]) {
+  const aLaVista = new Set(escenasALaVista.flatMap(dibujosDeEscena));
+  return dibujos
+    .filter((d) => aLaVista.has(d.slug))
+    .sort((a, b) => (a.slug < b.slug ? -1 : 1))
+    .map((d) => ({
+      slug: d.slug, tipo: d.tipo, descripcion: d.descripcion, etiquetas: d.etiquetas,
+      ancho: d.ancho, alto: d.alto, paleta: d.paleta, cuadros: d.cuadros,
+    }));
+}
+
+/**
  * Lo que puede ver cualquiera. Se arma campo por campo con lo permitido (nunca quitando lo privado):
  * el costo del lote, lo que le queda a la maestra y su clave no tienen por dónde salir.
  * No incluye nada que dependa de la hora: la misma noticia da la misma respuesta y el mismo ETag.
@@ -65,6 +80,7 @@ export function vistaPublica(lote: DatosLote, verReservados = false) {
   // El identificador de un paso dice de qué trata ("esmaltar"): uno reservado sale solo con su lugar, como en la pieza.
   const visible = new Map(lote.pasos.map((p, i) => [p.id, oculto(p.reservado) ? `reservado-${i + 1}` : p.id]));
   const idVisible = (id: string | null) => (id === null ? null : visible.get(id) ?? null);
+  const dibujos = dibujosPublicos(lote.dibujos ?? [], lote.pasos.filter((p) => !oculto(p.reservado)).map((p) => p.escena));
   return {
     id: lote.id,
     estado: lote.estado,
@@ -77,6 +93,8 @@ export function vistaPublica(lote: DatosLote, verReservados = false) {
     pasos: lote.pasos.map((p) => oculto(p.reservado)
       ? { id: idVisible(p.id), titulo: null, cita: null, duracionDicha: null, reservado: true, escena: null }
       : { id: p.id, titulo: p.titulo, cita: p.cita, duracionDicha: p.duracionDicha, reservado: p.reservado, escena: p.escena }),
+    // Los dibujos aprobados que no trae la biblioteca base: la pantalla los suma a la suya, por slug.
+    dibujos,
     // El punto sale solo de lo que confirmó el taller. El reloj nunca avanza un paso.
     punto: {
       estado: punto.estado,

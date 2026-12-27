@@ -1,4 +1,5 @@
 import express, { type Express, type NextFunction, type Request, type Response, type Router } from "express";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 
 export type Registro = { id: number; texto: string; creadoEn: string };
@@ -13,6 +14,11 @@ export type Opciones = {
   almacen: Almacen | null;
   /** Carpeta con la interfaz compilada (web/dist). null: solo API. */
   dirWeb: string | null;
+  /**
+   * Prefijo de la URL pública cuando un proxy sirve la app bajo una ruta (BASE_PATH en Think4ever).
+   * Sin él, el servidor pone <base href="/"> para que los archivos relativos carguen en cualquier ruta.
+   */
+  basePublica?: string | null;
   /** Rutas de server/src/rutas/, ya cargadas por index.ts. */
   rutas?: Router[];
 };
@@ -35,9 +41,19 @@ function paraElRegistro(e: unknown): unknown {
   return [`Error de MySQL ${code ?? "sin código"} (${errno ?? "sin número"})`, ...donde].join("\n");
 }
 
-export function crearApp({ almacen, dirWeb, rutas = [] }: Opciones): Express {
+export function crearApp({ almacen, dirWeb, rutas = [], basePublica = process.env.BASE_PATH ?? null }: Opciones): Express {
   const app = express();
   app.disable("x-powered-by");
+  const prefijo = (basePublica ?? "").trim().replace(/^\/+|\/+$/g, "");
+  if (prefijo) {
+    // El proxy puede entregar la ruta con el prefijo o ya sin él: se aceptan las dos.
+    app.use((req, _res, next) => {
+      if (req.url === `/${prefijo}` || req.url.startsWith(`/${prefijo}/`) || req.url.startsWith(`/${prefijo}?`))
+        req.url = req.url.slice(prefijo.length + 1) || "/";
+      if (!req.url.startsWith("/")) req.url = `/${req.url}`;
+      next();
+    });
+  }
   app.use(express.json({ limit: "100kb" }));
 
   app.get("/api/salud", (_req, res) => {
@@ -71,11 +87,14 @@ export function crearApp({ almacen, dirWeb, rutas = [] }: Opciones): Express {
   });
 
   if (dirWeb) {
-    app.use(express.static(dirWeb));
+    app.use(express.static(dirWeb, { index: false }));
     // Rutas del lado del cliente: lo que no es /api ni un archivo recibe index.html.
+    // Sus archivos son relativos: en la raíz los ancla <base href="/">; bajo un prefijo, el <base> del proxy.
+    let pagina: string | null = null;
     app.use((req, res, next) => {
       if (req.method !== "GET") return next();
-      res.sendFile(path.join(dirWeb, "index.html"));
+      pagina ??= readFileSync(path.join(dirWeb, "index.html"), "utf8");
+      res.type("html").send(prefijo ? pagina : pagina.replace(/<head>/i, '<head><base href="/" />'));
     });
   }
 

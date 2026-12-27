@@ -1,3 +1,4 @@
+import "./lib/base/instalar";
 import { StrictMode, type ComponentType } from "react";
 import { createRoot } from "react-dom/client";
 import { Minima } from "./minima/Minima";

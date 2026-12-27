@@ -8,7 +8,7 @@ import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import mysql, { type Pool } from "mysql2/promise";
 import { apagar, sigueVivo } from "./apagar.js";
-import { dondeSale } from "./privados.js";
+import { camposDe, dondeSale } from "./privados.js";
 
 const url = process.env.DATABASE_URL;
 assert.ok(url, "Falta DATABASE_URL: esta prueba corre contra MySQL real.");
@@ -179,6 +179,44 @@ test("ninguna_respuesta_publica_trae_un_dato_privado_con_otro_nombre", async () 
   const loQueLleva = [2, 3].map((n) => n * libre - costo);
   const privados = [costo, libre, ...loQueLleva, demo.comoMaestra["x-clave-maestro"]];
   for (const [vista, r] of Object.entries(vistas)) assert.deepEqual(dondeSale(r.json, privados), [], vista);
+});
+
+test("confirmar_y_cancelar_no_traen_datos_privados", async () => {
+  const demo = await abrirDemo();
+  const [costo, libre] = [987654, 43219];
+  await raiz.query(`UPDATE \`${base}\`.lotes SET costo = ? WHERE id = ?`, [costo, demo.loteId]);
+  await raiz.query(`UPDATE \`${base}\`.piezas SET libre_por_pieza = ? WHERE id = ?`, [libre, demo.piezaId]);
+  const ana = (await demo.apartar("Ana")).json;
+  const beto = (await demo.apartar("Beto")).json;
+  const comoAna = { "x-clave-cliente": ana.clave as string };
+  const vistas = {
+    confirmar: await pedir("POST", `/apartados/${ana.apartado.id}/confirmar`, comoAna),
+    cancelar: await pedir("DELETE", `/apartados/${ana.apartado.id}`, comoAna),
+    // Con la clave de otra persona se contesta como si no existiera, sin decir nada suyo.
+    ajeno: await pedir("DELETE", `/apartados/${beto.apartado.id}`, comoAna),
+  };
+  assert.deepEqual(Object.values(vistas).map((r) => r.estado), [200, 200, 404]);
+  // Lo que se lleva con 1 a 4 apartadas, el total y lo que falta para pagar el lote.
+  const calculados = [1, 2, 3, 4].flatMap((n) => [n * libre, n * libre - costo]);
+  const privados = [costo, libre, ...calculados, demo.comoMaestra["x-clave-maestro"], beto.clave];
+  for (const [vista, r] of Object.entries(vistas)) assert.deepEqual(dondeSale(r.json, privados), [], vista);
+});
+
+test("abrir_y_reiniciar_la_copia_solo_entregan_los_campos_permitidos", async () => {
+  // Aquí la clave del taller sí sale: es la copia de quien la abre. Con los números de la semilla no se puede
+  // buscar por valor (un id puede valer 200), así que se compara la lista completa de campos.
+  const permitidos = [
+    "clientes[].apodo", "clientes[].clave", "espacio.clave", "espacio.venceEn", "lotes[].id", "lotes[].piezaId",
+    "piezas[].id", "piezas[].nombre", "taller.claveMaestro", "taller.id", "taller.nombre",
+  ];
+  const abierta = await pedir("POST", "/espacios");
+  const reiniciada = await pedir("POST", "/espacios/reiniciar", { "x-clave-espacio": abierta.json.espacio.clave });
+  assert.deepEqual([abierta.estado, reiniciada.estado], [201, 201]);
+  assert.deepEqual(camposDe(abierta.json), permitidos);
+  assert.deepEqual(camposDe(reiniciada.json), permitidos);
+  // La copia nueva trae claves nuevas: las de antes no abren nada.
+  const claves = [abierta.json.espacio.clave, abierta.json.taller.claveMaestro, ...abierta.json.clientes.map((c: { clave: string }) => c.clave)];
+  assert.deepEqual(dondeSale(reiniciada.json, claves), []);
 });
 
 // Va al final: revisa todo lo que contestó el servidor en las pruebas anteriores.

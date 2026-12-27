@@ -44,7 +44,7 @@ export type OpcionesFuentes = {
 export function crearFuentes(env: Record<string, string | undefined>, opciones: OpcionesFuentes = {}): Fuentes {
   const apiKey = env.TAVILY_API_KEY?.trim();
   const base =
-    !apiKey || env.DEMO_MODE === "1"
+    !apiKey || env.DEMO_MODE?.trim() === "1"
       ? crearFuentesFake()
       : crearFuentesTavily({ apiKey, crearCliente: opciones.crearCliente });
   return conCache(base, opciones.almacen ?? crearAlmacenCacheEnMemoria(), opciones.reloj ?? Date.now);

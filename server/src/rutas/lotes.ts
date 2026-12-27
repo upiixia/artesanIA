@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { Router, type NextFunction, type Request, type Response } from "express";
 import type { Pool } from "mysql2/promise";
 import { cuentas, puntoActual } from "../../../shared/reglas/reglas.js";
+import { paraApartar as lugaresParaApartar } from "../fila/reglas.js";
 import { almacenLotesMysql, type AlmacenLotes, type DatosLote, type EventoNuevo } from "../db/consultas-lotes.js";
 
 /** Una regla del taller que no deja hacer lo pedido. El mensaje dice qué hacer. */
@@ -57,9 +58,13 @@ export function vistaPublica(lote: DatosLote, verReservados = false) {
   const paso = punto.indice >= 0 ? lote.pasos[punto.indice] : null;
   const { anulados, lista } = vigentes(lote);
   const ocupados = lote.apartados.filter((a) => ACTIVOS.has(a.estado)).sort((a, b) => a.turno - b.turno);
-  const guardados = lote.guardadosPuesto + lote.guardadosRotura;
-  const paraApartar = lote.lugares - guardados;
+  // Con más rotas que guardadas por si algo se rompe, hay menos lugares que dar.
+  const paraApartar = lugaresParaApartar({ ...lote, rotas: lote.rotas ?? 0, apartados: [] });
+  const guardados = lote.lugares - paraApartar;
   const oculto = (reservado: boolean) => reservado && !verReservados;
+  // El identificador de un paso dice de qué trata ("esmaltar"): uno reservado sale solo con su lugar, como en la pieza.
+  const visible = new Map(lote.pasos.map((p, i) => [p.id, oculto(p.reservado) ? `reservado-${i + 1}` : p.id]));
+  const idVisible = (id: string | null) => (id === null ? null : visible.get(id) ?? null);
   return {
     id: lote.id,
     estado: lote.estado,
@@ -67,24 +72,24 @@ export function vistaPublica(lote: DatosLote, verReservados = false) {
     pieza: { id: lote.pieza.id, nombre: lote.pieza.nombre, color: lote.pieza.color, precio: lote.pieza.precio, alturaCm: lote.pieza.alturaCm },
     lugares: { total: lote.lugares, guardados, paraApartar, apartados: ocupados.length, disponibles: Math.max(0, paraApartar - ocupados.length) },
     ocupados: ocupados.map((a) => ({ turno: a.turno, apodo: a.apodo })),
-    pasoLimite: lote.pasoLimite,
+    pasoLimite: idVisible(lote.pasoLimite),
     // Un paso reservado solo dice que existe: "Hay un paso que el taller prefiere guardar".
     pasos: lote.pasos.map((p) => oculto(p.reservado)
-      ? { id: p.id, titulo: null, cita: null, duracionDicha: null, reservado: true, escena: null }
+      ? { id: idVisible(p.id), titulo: null, cita: null, duracionDicha: null, reservado: true, escena: null }
       : { id: p.id, titulo: p.titulo, cita: p.cita, duracionDicha: p.duracionDicha, reservado: p.reservado, escena: p.escena }),
     // El punto sale solo de lo que confirmó el taller. El reloj nunca avanza un paso.
     punto: {
       estado: punto.estado,
       numero: punto.indice + 1,
       total: lote.pasos.length,
-      pasoId: paso?.id ?? null,
+      pasoId: idVisible(paso?.id ?? null),
       titulo: paso && !oculto(paso.reservado) ? paso.titulo : null,
       desde: punto.desde ? punto.desde.toISOString() : null,
       confirmo: "el taller",
     },
     ultimaNoticia: lista.length ? lista[lista.length - 1].ocurrioEn.toISOString() : null,
     historial: lote.eventos.map((e) => ({
-      id: e.id, pasoId: e.pasoId, tipo: e.tipo, anulaId: e.anulaId ?? null,
+      id: e.id, pasoId: idVisible(e.pasoId), tipo: e.tipo, anulaId: e.anulaId ?? null,
       ocurrioEn: e.ocurrioEn.toISOString(), anulado: anulados.has(e.id),
     })),
   };

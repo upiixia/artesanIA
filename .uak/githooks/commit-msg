@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Refuses a commit message with a line that names an AI tool as a co-author or as the commit's source (UAK-247), naming
+# the line and its number; the list and the rule live in .uak/bin/lib/trailers.sh. Why (harvest of 2026-12-03): 10 of the
+# 19 repositories that use the kit carry such lines, whatever harness wrote them. Git runs it from the folder of
+# core.hooksPath, as pre-commit, so a task worktree made by `wt new` is covered too. merge, revert, cherry-pick and rebase
+# keep working: a line is refused only where the new message holds it. --no-verify skips it: pre-push reads it again.
+set -u
+# UAK-339: first the team's own commit-msg in .git/hooks (lib/own-hooks.sh); when it fails, its exit code ends this.
+# A runner that is missing or damaged is the kit's failure: it is said, and nobody is stopped for it.
+uak_own=${0%/*}/../bin/lib/own-hooks.sh; [ -f "$uak_own" ] || uak_own=${0%/*}/../.uak/bin/lib/own-hooks.sh
+[ -f "$uak_own" ] || uak_own=.uak/bin/lib/own-hooks.sh   # run through a link or a copy in .git/hooks
+uak_rc=0; bash "$uak_own" run commit-msg "$0" "$@" || uak_rc=$?
+if [ "$uak_rc" != 0 ]; then
+  ! bash -n "$uak_own" 2>/dev/null || exit "$uak_rc"
+  printf '%s\n' "commit-msg: the kit's own-hooks.sh is missing or damaged, so a commit-msg of your own in .git/hooks, if there is one, was not run from here: restore .uak/bin/lib/own-hooks.sh" >&2
+fi
+[ -f "${1:-}" ] || exit 0
+root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+lib=$root/.uak/bin/lib/trailers.sh
+[ -f "$lib" ] || lib=$(dirname "$0")/../.uak/bin/lib/trailers.sh   # the kit's own repository: kit/.githooks
+[ -f "$lib" ] || exit 0
+exec bash "$lib" msg "$1"

@@ -76,3 +76,7 @@ Why: a reversible option after 15 min keeps work moving.
 - 1798358609 | extend ART-045 | omar-5 | +server/src/db/migraciones/indice.ts | Why: la tabla de los audios necesita su migracion
 - 1798358643 | extend ART-045 | omar-5 | +web/src/lib/voz/Grabadora.tsx | Why: exportar el microfono del navegador para reutilizarlo sin copiarlo
 - 1798358822 | ART-086 | follow-up of ART-025 by mauro-2: Mi taller deja avisar con voz o texto y subir la foto del dia | Why: same Paths, no scope change
+- 1798359923 | deadline lease/ART-037/1798359855 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
+- 1798359923 | deadline lease/ART-083/1798359859 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
+- 1798359923 | deadline abandoned/ART-037.lease/1798359855 | ABANDONED | ART-037 abandoned: lease expired 1 min ago; Claim kept, nothing released.
+- 1798359923 | deadline abandoned/ART-083.lease/1798359859 | ABANDONED | ART-083 abandoned: lease expired 1 min ago; Claim kept, nothing released.

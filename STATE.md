@@ -1,9 +1,9 @@
 # STATE
 
 Phase: feature freeze; authorized fixes, rehearsal and submission only
-Updated: 1798375423
-AVAILABLE: ART-087 ART-098 ART-101 
-CLAIMED: ART-090 ART-097 
+Updated: 1798375436
+AVAILABLE: ART-087 ART-098 
+CLAIMED: ART-090 ART-097 ART-101 
 BLOCKED: -
 REVIEW: ART-089 ART-092 ART-099 
 INTEGRATED: (86; last 12) ... ART-082 ART-083 ART-084 ART-085 ART-086 ART-088 ART-091 ART-093 ART-094 ART-095 ART-096 ART-100 
@@ -15,6 +15,7 @@ ART-090 | CLAIMED | cristopher-42 | until 1798377923
 ART-092 | REVIEW | cristopher-44 | until 1798389601
 ART-097 | CLAIMED | cris-terminal-6 | until 1798377708
 ART-099 | REVIEW | cris-terminal-8 | until 1798389274
+ART-101 | CLAIMED | cristopher-46 | until 1798378136
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):

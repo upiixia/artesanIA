@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { Boton } from "../../lib/ui/Button";
-import { TIPOS } from "./logica";
+import { TIPOS, textoDeQuienLaVe } from "./logica";
 
 export type VistaSubirFotoProps = {
   /** La foto guardada de este aviso, ya lista para un <img>. */
@@ -8,6 +8,8 @@ export type VistaSubirFotoProps = {
   /** La que se acaba de elegir y todavía no se guarda. */
   previaSrc: string | null;
   paso?: string;
+  /** Un paso reservado: su foto todavía no la ve el público. */
+  reservado?: boolean;
   enviando: boolean;
   error: string | null;
   guardada: boolean;
@@ -16,7 +18,7 @@ export type VistaSubirFotoProps = {
 };
 
 /** Un solo botón principal: primero elegir, después guardar. */
-export function VistaSubirFoto({ actualSrc, previaSrc, paso, enviando, error, guardada, onElegir, onGuardar }: VistaSubirFotoProps) {
+export function VistaSubirFoto({ actualSrc, previaSrc, paso, reservado = false, enviando, error, guardada, onElegir, onGuardar }: VistaSubirFotoProps) {
   const campo = useRef<HTMLInputElement>(null);
   const src = previaSrc ?? actualSrc;
   const elegir = () => campo.current?.click();
@@ -30,7 +32,7 @@ export function VistaSubirFoto({ actualSrc, previaSrc, paso, enviando, error, gu
             alt={previaSrc ? `La foto que elegiste${del}` : `La foto guardada${del}`}
             className="max-h-[360px] w-full rounded-[var(--radius-md)] bg-bg object-contain"
           />
-          <figcaption className="text-base text-text-2">{previaSrc ? "Vista previa: todavía no se guarda." : "La foto que ve quien apartó."}</figcaption>
+          <figcaption className="text-base text-text-2">{previaSrc ? "Vista previa: todavía no se guarda." : textoDeQuienLaVe(reservado)}</figcaption>
         </figure>
       )}
       <input

@@ -12,6 +12,9 @@ export const fechaDeFoto = (iso: string) => fechaLarga.format(new Date(iso));
 /** Cambiar la foto no cambia su dirección: la hora de subida obliga a pedir la nueva. */
 export const direccionDeFoto = (foto: FotoDeAviso) => `${foto.url}?v=${encodeURIComponent(foto.subidaEn)}`;
 
+/** Quién ve la foto del paso que la maestra tiene a la vista. Un paso reservado todavía no lo ve el público. */
+export const textoDeQuienLaVe = (reservado: boolean): string => (reservado ? "Todavía no la ve el público: se verá cuando el paso se abra." : "La foto que ve quien apartó.");
+
 /** La foto más reciente de un paso, o null. */
 export function ultimaDelPaso(fotos: readonly FotoDeAviso[], pasoId: string | null): FotoDeAviso | null {
   return fotos

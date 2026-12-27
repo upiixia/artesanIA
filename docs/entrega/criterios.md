@@ -36,7 +36,7 @@ Los criterios completos están en `IDEA.md` §11.
 
 - Nada con un modelo de IA real ni con Tavily real: todo lo anterior usó respuestas grabadas.
 - Tiempos con la red de otra persona. Los de A1 y A2 son en una misma máquina.
-- Think4ever: si compila la app, si deja llamadas salientes y si mantiene el proceso encendido.
+- Think4ever: si deja llamadas salientes y cuánto tiempo mantiene el proceso encendido. Que compila la app y la arranca sí se vio el 27 de diciembre (commit `7081409`).
 - MySQL de Think4ever: con la contraseña por defecto de MySQL 8 (`caching_sha2_password`) y sin TLS, la conexión puede fallar con un error que menciona "RSA public key". Nos pasó en una base nueva; se resolvió al iniciar sesión una vez por una conexión cifrada.
 
 ## Cómo repetirlo

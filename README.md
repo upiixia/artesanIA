@@ -6,7 +6,7 @@ An artisan tells how a piece is made. ArtesanIA turns that story into a pixel-ar
 
 Built by team UPIIXIA in 24 hours for Hack4thon México (Raíces Digitales challenge), December 26 and 27, 2026.
 
-- **Live app:** pending, it is published by a person from Think4ever
+- **Live app:** https://cell-ssm-use1-0005.us.portal.think4ever.com/project-08ba66a2c5/8473b20fea/
 - **Submission sheet (Spanish):** [docs/entrega/ficha.md](docs/entrega/ficha.md)
 - **Acceptance criteria and evidence (Spanish):** [docs/entrega/criterios.md](docs/entrega/criterios.md)
 

@@ -1,6 +1,7 @@
 import type { Pool, PoolConnection, RowDataPacket } from "mysql2/promise";
 import type { EventoPaso } from "../../../shared/reglas/reglas.js";
 import type { Cambio, Lote, Lugar } from "../fila/reglas.js";
+import { avisarCambios } from "./consultas-avisos.js";
 
 /**
  * Cuántos lugares del lote `l` no se apartan. Es `lugares - paraApartar()` de fila/reglas.ts, en SQL: apartar y la
@@ -66,6 +67,7 @@ export function almacenFilaMysql(pool: Pool): AlmacenFila {
         if (rotas !== lote.rotas) await c.query("UPDATE lotes SET rotas = ? WHERE id = ?", [rotas, id]);
         for (const m of cambios)
           await c.query("UPDATE apartados SET estado = ?, resultado = ? WHERE id = ? AND lote_id = ?", [m.estado, m.resultado, m.id, id]);
+        await avisarCambios(c, id, cambios);
         await c.commit();
         const nuevos = new Map(cambios.map((m) => [m.id, m.estado]));
         return { lote: { ...lote, rotas, apartados: lote.apartados.map((a) => ({ ...a, estado: nuevos.get(a.id) ?? a.estado })) }, cambios };

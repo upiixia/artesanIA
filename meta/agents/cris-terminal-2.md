@@ -1,13 +1,13 @@
 # cris-terminal-2
 Agent: cris-terminal-2
 Started: 1798354841
-Events: 3
-Events-Since-Checkpoint: 0
+Events: 4
+Events-Since-Checkpoint: 1
 Checkpoints: 2
 Sessions: 1
 Last-Checkpoint: 1798355475
 Human: cristopher
 Last-Session: cris-terminal-2-1798354838
-Updated: 1798355475
+Updated: 1798355649
 Machine: 51856
-Machine-Seen: 1798355475
+Machine-Seen: 1798355649

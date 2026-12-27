@@ -864,3 +864,31 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Tests:** sin_foto_solo_se_ve_el_dibujo_del_paso, la_foto_se_distingue_del_dibujo_y_dice_su_fecha
 - **Verify:** `npm run build && npx tsx --test web/src/features/foto-del-dia/*.test.ts* && bash .uak/bin/design-lint`
 - **Next step:** prueba de la vista en `web/src/features/foto-del-dia/`
+## ART-070 · Avisar con voz o texto, pantalla
+
+- **Type:** feature
+- **Priority:** P0
+- **Estimate:** 30 min
+- **Rubric / Spec:** C4 · `IDEA.md` §4 paso 4, §5.6
+- **Depends on:** ART-005, ART-026
+- **Uses contract:** ART-031
+- **Paths:** web/src/features/aviso/
+- **Freeze-Allowed:** no
+- **Acceptance:** Recipe: flow · Hero: la pregunta "¿Empezó la primera quema?" con Confirmar, Solo el botón Confirmar registra el evento. Con la IA apagada quedan los botones (A13). Con Fake la pantalla dice "Respuesta grabada"
+- **Tests:** solo_confirmar_registra_el_evento, con_respuesta_grabada_la_pantalla_lo_dice
+- **Verify:** `npm run build && npx tsx --test web/src/features/aviso/*.test.ts* && bash .uak/bin/design-lint`
+- **Next step:** prueba de la vista en `web/src/features/aviso/`
+
+## ART-071 · Aprobar o descartar un dibujo nuevo y "Cómo se dibujó", pantalla
+
+- **Type:** feature
+- **Priority:** P0
+- **Estimate:** 30 min
+- **Rubric / Spec:** C4 · `IDEA.md` §5.3, §5.4
+- **Depends on:** ART-005, ART-032
+- **Paths:** web/src/features/dibujos/
+- **Freeze-Allowed:** no
+- **Acceptance:** Recipe: list · Hero: el dibujo nuevo junto a su sustituto, con Aprobar y Descartar, Al aprobar, el dibujo reemplaza al sustituto sin recargar (A9), "Cómo se dibujó" enseña los números contados que da la API (A10)
+- **Tests:** aprobar_cambia_el_dibujo_sin_recargar, como_se_dibujo_dice_los_numeros_contados
+- **Verify:** `npm run build && npx tsx --test web/src/features/dibujos/*.test.ts* && bash .uak/bin/design-lint`
+- **Next step:** prueba de la vista en `web/src/features/dibujos/`

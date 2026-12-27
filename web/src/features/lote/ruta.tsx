@@ -1,30 +1,32 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { EstadoCargando, EstadoError, EstadoVacio } from "../../lib/ui/Estados";
-import { Estadistica, EncabezadoSeccion, InsigniaDato, Leyenda, Superficie } from "../../lib/ui/Piezas";
+import { Chip, Estadistica, EncabezadoSeccion, InsigniaDato, Leyenda, Superficie } from "../../lib/ui/Piezas";
 import { DisenoVista, EncabezadoVista } from "../../lib/ui/Shell";
 import {
+  accionDeRespuesta,
+  cabecerasDeSondeo,
   CLAVE_ULTIMO_LOTE,
   colorDeJarra,
   debeConsultar,
+  esIdValido,
+  esLoteVista,
+  etiquetaTrasLeer,
   INTERVALO_MS,
   lugarRecien,
   lugaresDelHorno,
-  nombresQueApartaron,
+  recienVigente,
+  recordadoTras404,
   resolverIdLote,
   textoDeLugares,
+  ultimosApodos,
   type Cifras,
   type Lugar,
+  type LoteVista,
 } from "./logica.js";
 
-/** Lo que devuelve GET /api/lotes/:id (solo los campos que usa esta pantalla). */
-type Lote = {
-  taller: { ficticio: boolean };
-  pieza: { nombre: string; color: string };
-  lugares: Cifras;
-  ocupados: { turno: number; apodo: string }[];
-};
+type Lote = LoteVista;
 
-type Estado = { tipo: "cargando" } | { tipo: "listo"; lote: Lote } | { tipo: "error" } | { tipo: "no-existe" };
+type Estado = { tipo: "cargando" } | { tipo: "listo"; lote: Lote; sinConexion?: boolean } | { tipo: "error" } | { tipo: "no-existe" };
 
 // Jarra en 11 x 15 pixeles: "#" contorno (madera clara, se lee sobre el fondo oscuro), "o" cuerpo con el color
 // de la pieza, "h" brillo, "." vacío. Se dibuja a escala 2 dentro del horno: cada pixel de la jarra son 2 unidades.
@@ -125,26 +127,42 @@ function useLote(id: number | null): Estado {
   useEffect(() => {
     if (id === null) return;
     let vivo = true;
+    let detenido = false;
+    let reloj = 0;
     const consultar = async () => {
-      if (!debeConsultar(document.visibilityState === "visible")) return;
+      if (detenido || !debeConsultar(document.visibilityState === "visible")) return;
       try {
-        const r = await fetch(`/api/lotes/${id}`, { headers: etiqueta.current ? { "If-None-Match": etiqueta.current } : {} });
-        if (!vivo || r.status === 304) return;
-        if (r.status === 404) {
-          guardar(null);
-          if (vivo) setEstado({ tipo: "no-existe" });
+        const r = await fetch(`/api/lotes/${id}`, { headers: cabecerasDeSondeo(etiqueta.current) });
+        const accion = accionDeRespuesta(r.status);
+        if (!vivo) return;
+        if (accion === "ignorar") {
+          // 304: la API responde, así que ya no hay aviso de sin conexión.
+          setEstado((previo) => (previo.tipo === "listo" && previo.sinConexion ? { ...previo, sinConexion: false } : previo));
           return;
         }
-        if (!r.ok) throw new Error("respuesta");
-        etiqueta.current = r.headers.get("ETag");
-        const lote = (await r.json()) as Lote;
-        if (vivo) setEstado({ tipo: "listo", lote });
+        if (accion === "no-existe") {
+          // Solo se olvida el lote recordado si el que falló era ese.
+          guardar(recordadoTras404(id, leerGuardado()));
+          etiqueta.current = null;
+          detenido = true;
+          window.clearInterval(reloj);
+          setEstado({ tipo: "no-existe" });
+          return;
+        }
+        if (accion === "fallar") throw new Error("respuesta");
+        const cuerpo: unknown = await r.json();
+        const valido = esLoteVista(cuerpo);
+        // La etiqueta se guarda solo con un cuerpo completo: si no, la siguiente consulta trae 200.
+        etiqueta.current = etiquetaTrasLeer(r.headers.get("ETag"), valido);
+        if (!valido) throw new Error("cuerpo");
+        if (vivo) setEstado({ tipo: "listo", lote: cuerpo as Lote });
       } catch {
-        if (vivo) setEstado((previo) => (previo.tipo === "listo" ? previo : { tipo: "error" }));
+        etiqueta.current = null;
+        if (vivo) setEstado((previo) => (previo.tipo === "listo" ? { ...previo, sinConexion: true } : { tipo: "error" }));
       }
     };
     void consultar();
-    const reloj = window.setInterval(consultar, INTERVALO_MS);
+    reloj = window.setInterval(consultar, INTERVALO_MS);
     const alVolver = () => void consultar();
     document.addEventListener("visibilitychange", alVolver);
     return () => {
@@ -166,21 +184,27 @@ export default function ElLote() {
   const previos = useRef<number | undefined>(undefined);
 
   useEffect(() => {
-    if (id === null) return;
+    if (id === null || !esIdValido(id)) return;
     guardar(String(id));
     if (window.location.pathname !== `/lote/${id}`) window.history.replaceState(null, "", `/lote/${id}${window.location.search}`);
   }, [id]);
 
   // La jarra recién apartada se marca un momento con el estante ámbar (estático: no hay animación que respetar).
+  // Si se cancela un apartado, el resaltado se quita; el temporizador siempre lo quita al vencer.
   useEffect(() => {
     if (apartadosAhora === undefined) return;
-    const idx = lugarRecien(previos.current, apartadosAhora);
+    const antes = previos.current;
     previos.current = apartadosAhora;
-    if (idx === null) return;
-    setRecien(idx);
+    const idx = lugarRecien(antes, apartadosAhora);
+    if (idx !== null) setRecien(idx);
+    else if (antes !== undefined && apartadosAhora < antes) setRecien(null);
+  }, [apartadosAhora]);
+
+  useEffect(() => {
+    if (recien === null) return;
     const fin = window.setTimeout(() => setRecien(null), 4000);
     return () => window.clearTimeout(fin);
-  }, [apartadosAhora]);
+  }, [recien]);
 
   if (id === null) return <EstadoVacio />;
   if (estado.tipo === "cargando") return <EstadoCargando />;
@@ -197,7 +221,8 @@ export default function ElLote() {
   const c = lote.lugares;
   const lugares = lugaresDelHorno(c);
   const colorPieza = colorDeJarra(lote.pieza.color);
-  const nombres = nombresQueApartaron(lote.ocupados.map((o) => o.apodo));
+  const { lista, restantes } = ultimosApodos(lote.ocupados.map((o) => o.apodo));
+  const marcado = recienVigente(recien, lugares);
 
   return (
     <div className="flex flex-col gap-6">
@@ -208,7 +233,7 @@ export default function ElLote() {
       />
       <DisenoVista receta="flujo">
         <Superficie>
-          <Horno lugares={lugares} colorPieza={colorPieza} recien={recien} />
+          <Horno lugares={lugares} colorPieza={colorPieza} recien={marcado} />
         </Superficie>
         <Superficie className="flex flex-col gap-4">
           <Leyenda
@@ -222,7 +247,19 @@ export default function ElLote() {
             <Estadistica valor={c.apartados} etiqueta={c.apartados === 1 ? "pieza apartada" : "piezas apartadas"} />
             <Estadistica valor={c.disponibles} etiqueta={c.disponibles === 1 ? "lugar libre" : "lugares libres"} />
           </div>
-          {nombres && <p className="text-base text-text-2">Apartaron: {nombres}</p>}
+          {lista.length > 0 && (
+            <p className="break-words text-base text-text-2">
+              Apartaron:{" "}
+              {lista.map((n, i) => (
+                <span key={i}>
+                  <bdi>{n}</bdi>
+                  {i < lista.length - 1 ? ", " : ""}
+                </span>
+              ))}
+              {restantes > 0 && ` y ${restantes} más`}
+            </p>
+          )}
+          {estado.sinConexion && <Chip tono="warn">Sin conexión: mostramos lo último que llegó</Chip>}
         </Superficie>
       </DisenoVista>
       <p className="sr-only" aria-live="polite">{textoDeLugares(c)}</p>

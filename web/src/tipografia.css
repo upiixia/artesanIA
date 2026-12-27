@@ -1,0 +1,6 @@
+@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap");
+
+/* Títulos y nombre de la app: Fredoka, redonda y cercana (ronda R2 v1). El texto de lectura sigue en Albert Sans. */
+:root {
+  --font-display: "Fredoka", "Albert Sans", system-ui, sans-serif;
+}

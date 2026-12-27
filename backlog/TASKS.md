@@ -690,3 +690,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - Conectar Claude como proveedor de IA (motor real, prompts con version y modelos)
 - **Verify:** `npx tsx --test server/src/ia/fakes.test.ts`
+
+## ART-049 · Agregar el SDK oficial de Claude (@anthropic-ai/sdk) a las dependencias (follow-up of ART-001)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** ART-001
+- **Follow-up of:** ART-001
+- **Paths:** package.json, package-lock.json, .env.example, server/tsconfig.json, server/src/index.ts, server/src/app.ts, server/src/app.test.ts, server/src/db/conexion.ts, web/index.html, web/vite.config.ts, web/tsconfig.json, web/src/main.tsx, web/src/minima/
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - Agregar el SDK oficial de Claude (@anthropic-ai/sdk) a las dependencias
+- **Verify:** `npm run build && npx tsx --test server/src/app.test.ts`

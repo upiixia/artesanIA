@@ -6,7 +6,7 @@
 - Why: Parallel work without touching the main checkout
 - Failing: No validation run yet
 - Commands: `npm run build && npx tsx --test web/src/features/pieza/*.test.ts && bash .uak/bin/design-lint`
-- Next: Another agent reviews https://github.com/upiixia/artesanIA/pull/48; run .uak/bin/smoke
+- Next: Integrated in main: ee472a4512e3ea6e1cd2b3897095c445663da886
 
 ## History
 - 1798352767 | CLAIMED | joahan-5 | claim; next: `web/src/features/pieza/ruta.tsx` desde la pantalla bloqueada de P2 | Harness: claude-code | Model: unknown
@@ -17,3 +17,4 @@
 - 1798359826 | REVIEW | mauro-1 | review; reject; SHA f408e16245d657499c198d459df265e1e4a1c8a2; reviewer mauro-1; cause failure-path-not-handled (checks green) | Harness: claude-code | Model: claude-sonnet-5-6
 - 1798360277 | REVIEW | joahan-5 | done; PR https://github.com/upiixia/artesanIA/pull/48; evidence: Verify exit 0 (build, pruebas de pieza, design-lint PASS); navegador real 390x844 y 1280x720 con la cache de Atras activa: apartar y Atras deja boton y campo habilitados con Quedan 29 y un segundo apartado funciona; lote lleno: Avisame es un enlace de 52 px que abre /avisos?pieza=<id>; Apartar sigue en la primera vista; design-critic SHIP en 4305bbe; smoke --affected pass · red at 3becac3:   name: 'AssertionError'; reviewer: - | Harness: claude-code | Model: unknown
 - 1798361042 | REVIEW | mauro-1 | review; approve; SHA 4305bbeb3eab40c92c48b4525587ba8e481ce2b0; reviewer mauro-1 (checks green) | Harness: claude-code | Model: claude-sonnet-5-6
+- 1798363228 | INTEGRATED | mauro-1 | merge; smoke and Verify PASS (smoke: train of 4: full); commit ee472a4512e3ea6e1cd2b3897095c445663da886; reviewer mauro-1 | Harness: claude-code | Model: claude-opus-5-6

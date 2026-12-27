@@ -11,3 +11,4 @@
 ## History
 - 1798352780 | CLAIMED | joahan-3 | claim; next: `web/src/features/taller/ruta.tsx` contra `POST /api/lotes/:id/eventos` | Harness: claude-code | Model: unknown
 - 1798353940 | REVIEW | joahan-3 | done; PR https://github.com/upiixia/artesanIA/pull/50; evidence: Verify exit 0 (build, 7 pruebas del taller, design-lint PASS); navegador real 390x844 y 1280x720 contra MySQL: clave equivocada, avanzar, anular, cuentas iguales a la API, dialogos dentro de la ventana; design-critic SHIP en d80dc38; smoke --affected pass · red at 9893951:     Expected values to be strictly deep-equal:; reviewer: - | Harness: claude-code | Model: unknown
+- 1798354293 | REVIEW | cristopher-5 | review; reject; SHA d80dc38a785797a2a3453c694ccf4dde25ccae50; reviewer cristopher-5; cause failure-path-not-handled (checks green) | Harness: claude-code | Model: claude-sonnet-5-6

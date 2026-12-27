@@ -1,15 +1,21 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Boton, Enlace } from "../../lib/ui/Button";
 import { Chip, EncabezadoSeccion, InsigniaDato, Superficie } from "../../lib/ui/Piezas";
 import { EstadoCargando, EstadoError, EstadoVacio } from "../../lib/ui/Estados";
 import { DisenoVista, EncabezadoVista } from "../../lib/ui/Shell";
 import { Escena } from "../../lib/motor/Escena";
+import { AvisameAqui } from "../../lib/notificaciones/AvisameAqui";
+import { FotoDelPaso } from "../foto-del-dia/FotoDelPaso";
+import type { FotoDeAviso } from "../foto-del-dia/logica";
 import { COMPONENTES, PIEZA_JARRA } from "./recursos";
 import { interpretarRespuesta } from "./consulta";
+import { fotoDelPasoVisto, pedirFotos } from "./fotos";
 import { CLAVE_GUARDADA, CLAVE_PATRON, resolverDireccion } from "./direccion";
 import { vistaDeMiPieza, type PiezaVista, type VistaMiPieza } from "./vista";
 
 const INTERVALO_MS = 3000;
+/** La foto llega después del aviso y no cambia la pieza: se pregunta aparte, con más calma. */
+const INTERVALO_FOTOS_MS = 10_000;
 
 type Estado =
   | { tipo: "sin-clave" }
@@ -107,7 +113,37 @@ function useMiPieza(clave: string | null, version: number): Estado {
   return estado;
 }
 
-function PiezaMiPieza({ pieza, apodo }: { pieza: PiezaVista; apodo: string }) {
+function SinDibujo({ texto }: { texto: string }) {
+  return (
+    <div className="flex aspect-[176/112] items-center justify-center rounded-[var(--radius-lg)] bg-surface p-6 text-center text-lg text-text-2">
+      {texto}
+    </div>
+  );
+}
+
+/** Las fotos del lote, solo con la pestaña visible. Si falla, se queda lo último que se vio. */
+function useFotos(loteId: number): FotoDeAviso[] {
+  const [fotos, setFotos] = useState<FotoDeAviso[]>([]);
+  useEffect(() => {
+    let vivo = true;
+    const consultar = async () => {
+      if (document.hidden) return;
+      const nuevas = await pedirFotos(loteId);
+      if (vivo && nuevas) setFotos(nuevas);
+    };
+    const temporizador = window.setInterval(consultar, INTERVALO_FOTOS_MS);
+    document.addEventListener("visibilitychange", consultar);
+    void consultar();
+    return () => {
+      vivo = false;
+      window.clearInterval(temporizador);
+      document.removeEventListener("visibilitychange", consultar);
+    };
+  }, [loteId]);
+  return fotos;
+}
+
+function PiezaMiPieza({ pieza, apodo, avisame }: { pieza: PiezaVista; apodo: string; avisame: ReactNode }) {
   const [elegido, setElegido] = useState<number | null>(null);
   useEffect(() => setElegido(null), [pieza.paso.numero]);
   const ancla = useRef<HTMLDivElement>(null);
@@ -118,6 +154,7 @@ function PiezaMiPieza({ pieza, apodo }: { pieza: PiezaVista; apodo: string }) {
   // Mismo objeto mientras la clave del paso visto no cambie: Escena no reinicia la animación en cada consulta.
   const escena = useMemo(() => visto.escena, [visto.clave]);
   const esViendoActual = elegido === null;
+  const foto = fotoDelPasoVisto(useFotos(pieza.loteId), visto);
   const navegables = pieza.pasos.filter((p) => p.navegable);
   const indiceVisto = navegables.findIndex((p) => p.numero === visto.numero);
   const textoVisto = `Viendo el paso ${visto.numero} de ${pieza.pasos.length}: ${visto.texto}`;
@@ -132,16 +169,17 @@ function PiezaMiPieza({ pieza, apodo }: { pieza: PiezaVista; apodo: string }) {
   return (
     <DisenoVista receta="panel">
       <div ref={ancla} className="mx-auto flex w-full max-w-[352px] flex-col gap-3 md:max-w-[704px]">
-        <div className="overflow-hidden rounded-[var(--radius-lg)]">
-          {escena ? (
-            <Escena escena={escena} componentes={COMPONENTES} pieza={PIEZA_JARRA} texto={esViendoActual ? pieza.paso.texto : textoVisto} />
-          ) : (
-            <div className="flex aspect-[176/112] items-center justify-center bg-surface p-6 text-center text-lg text-text-2">
-              {visto.texto}
-            </div>
-          )}
-        </div>
-        {escena && <p className="text-base text-text-2">Dibujo del paso</p>}
+        {escena || foto ? (
+          <FotoDelPaso
+            foto={foto}
+            paso={visto.texto}
+            dibujo={escena
+              ? <Escena escena={escena} componentes={COMPONENTES} pieza={PIEZA_JARRA} texto={esViendoActual ? pieza.paso.texto : textoVisto} />
+              : <SinDibujo texto={visto.texto} />}
+          />
+        ) : (
+          <SinDibujo texto={visto.texto} />
+        )}
       </div>
 
       <Superficie className="flex flex-col gap-5">
@@ -158,6 +196,7 @@ function PiezaMiPieza({ pieza, apodo }: { pieza: PiezaVista; apodo: string }) {
           )}
           {visto.cita && <p className="text-lg text-text [overflow-wrap:anywhere]">“{visto.cita}”</p>}
         </div>
+        {avisame}
         {navegables.length > 1 && (
           <div className="grid grid-cols-2 gap-2">
             <Boton variante="linea" tamano="sm" className="whitespace-nowrap px-2" disabled={indiceVisto <= 0} onClick={() => elegirPaso(navegables[indiceVisto - 1].numero)}>
@@ -247,10 +286,12 @@ export default function MiPieza() {
     );
   const { vista } = estado;
   if (vista.piezas.length === 0) return <EstadoVacio />;
+  // Un solo botón por pantalla, aunque haya varias piezas; con todas listas ya no hay qué avisar.
+  const conAvisos = vista.piezas.find((p) => p.estado !== "lista")?.apartadoId;
   return (
     <div className="flex flex-col gap-12">
       {vista.piezas.map((p) => (
-        <PiezaMiPieza key={p.apartadoId} pieza={p} apodo={vista.apodo} />
+        <PiezaMiPieza key={p.apartadoId} pieza={p} apodo={vista.apodo} avisame={p.apartadoId === conAvisos && <AvisameAqui clave={clave} />} />
       ))}
     </div>
   );

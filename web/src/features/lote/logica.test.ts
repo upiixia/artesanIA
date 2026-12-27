@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { colorDeJarra, debeConsultar, INTERVALO_MS, leerIdLote, lugaresDelHorno, textoDeLugares, type Cifras } from "./logica.js";
+import { colorDeJarra, debeConsultar, INTERVALO_MS, lugarRecien, leerIdLote, lugaresDelHorno, nombresQueApartaron, plural, resolverIdLote, textoDeLugares, type Cifras } from "./logica.js";
 
 // Cifras de la demo: 40 lugares, 8 guardados (5 para el puesto y 3 por rotura), 32 para apartar, 2 apartados, 30 libres.
 const demo: Cifras = { total: 40, guardados: 8, paraApartar: 32, apartados: 2, disponibles: 30 };
@@ -52,4 +52,29 @@ test("el_numero_de_lote_sale_de_la_direccion", () => {
 test("la_jarra_azul_sale_en_cobalto_y_lo_demas_en_barro", () => {
   assert.equal(colorDeJarra("azul"), "var(--color-accent)");
   assert.equal(colorDeJarra("crudo"), "var(--color-clay)");
+});
+
+test("sin_id_en_la_direccion_usa_el_ultimo_lote", () => {
+  assert.equal(resolverIdLote("/lote/7", "3"), 7);
+  assert.equal(resolverIdLote("/lote", "3"), 3);
+  assert.equal(resolverIdLote("/lote", null), null);
+  assert.equal(resolverIdLote("/lote", "abc"), null);
+});
+
+test("el_texto_singular_y_plural_cuadra_con_la_cuenta", () => {
+  assert.equal(plural(1, "pieza apartada", "piezas apartadas"), "1 pieza apartada");
+  assert.equal(plural(0, "pieza apartada", "piezas apartadas"), "0 piezas apartadas");
+  assert.equal(plural(5, "pieza apartada", "piezas apartadas"), "5 piezas apartadas");
+});
+
+test("los_nombres_muestran_los_ultimos_cuatro", () => {
+  assert.equal(nombresQueApartaron([]), "");
+  assert.equal(nombresQueApartaron(["Ana", "Beto"]), "Ana, Beto");
+  assert.equal(nombresQueApartaron(["A", "B", "C", "D", "E", "F"]), "C, D, E, F y 2 más");
+});
+
+test("la_jarra_recien_apartada_es_la_ultima_que_se_lleno", () => {
+  assert.equal(lugarRecien(undefined, 3), null);
+  assert.equal(lugarRecien(3, 3), null);
+  assert.equal(lugarRecien(3, 4), 3);
 });

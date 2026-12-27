@@ -1,8 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { EstadoCargando, EstadoError, EstadoVacio } from "../../lib/ui/Estados";
-import { Estadistica, InsigniaDato, Leyenda, Superficie } from "../../lib/ui/Piezas";
+import { Estadistica, EncabezadoSeccion, InsigniaDato, Leyenda, Superficie } from "../../lib/ui/Piezas";
 import { DisenoVista, EncabezadoVista } from "../../lib/ui/Shell";
-import { colorDeJarra, debeConsultar, INTERVALO_MS, leerIdLote, lugaresDelHorno, textoDeLugares, type Cifras, type Lugar } from "./logica.js";
+import {
+  CLAVE_ULTIMO_LOTE,
+  colorDeJarra,
+  debeConsultar,
+  INTERVALO_MS,
+  lugarRecien,
+  lugaresDelHorno,
+  nombresQueApartaron,
+  resolverIdLote,
+  textoDeLugares,
+  type Cifras,
+  type Lugar,
+} from "./logica.js";
 
 /** Lo que devuelve GET /api/lotes/:id (solo los campos que usa esta pantalla). */
 type Lote = {
@@ -12,35 +24,36 @@ type Lote = {
   ocupados: { turno: number; apodo: string }[];
 };
 
-type Estado = { tipo: "cargando" } | { tipo: "listo"; lote: Lote } | { tipo: "error" };
+type Estado = { tipo: "cargando" } | { tipo: "listo"; lote: Lote } | { tipo: "error" } | { tipo: "no-existe" };
 
-// Forma de la jarra en 9 x 15 pixeles: "#" contorno, "o" cuerpo (color de la pieza), "h" brillo, "." vacío.
+// Jarra en 11 x 15 pixeles: "#" contorno (madera clara, se lee sobre el fondo oscuro), "o" cuerpo con el color
+// de la pieza, "h" brillo, "." vacío. Se dibuja a escala 2 dentro del horno: cada pixel de la jarra son 2 unidades.
 const JARRA = [
-  "..#####..",
-  "...#o#...",
-  "..#ooo#..",
-  ".#ooooo#.",
-  ".#ooooo#.",
-  "#hooooo##",
-  "#hooooo#.",
-  "#ooooooo#",
-  "#ooooooo#",
-  "#ooooooo#",
-  "#ooooooo#",
-  "#ooooooo#",
-  ".#ooooo#.",
-  "..#ooo#..",
-  "...###...",
+  "...#####...",
+  "....#o#....",
+  "....#o#....",
+  "...#ooo#...",
+  "..#ooooo#..",
+  "..#hoooo##.",
+  "..#hoooo#.#",
+  "..#ooooo#.#",
+  "..#ooooo#.#",
+  "..#ooooo##.",
+  "..#ooooo#..",
+  "...#ooo#...",
+  "....#o#....",
+  "...#ooo#...",
+  "...#####...",
 ];
 
-/** Una jarra en pixeles, centrada en (x, y) de la arcada. */
+/** Una jarra en pixeles, con su esquina superior izquierda en (x, y) de la vista del horno. */
 function Jarra({ x, y, colorCuerpo }: { x: number; y: number; colorCuerpo: string }) {
   return (
-    <g transform={`translate(${x} ${y})`}>
+    <g transform={`translate(${x} ${y}) scale(2)`}>
       {JARRA.flatMap((fila, r) =>
         [...fila].map((c, k) => {
           if (c === ".") return null;
-          const relleno = c === "#" ? "var(--color-text)" : c === "h" ? "var(--color-surface)" : colorCuerpo;
+          const relleno = c === "#" ? "var(--color-wood)" : c === "h" ? "var(--color-surface)" : colorCuerpo;
           return <rect key={`${r}-${k}`} x={k} y={r} width="1" height="1" style={{ fill: relleno }} />;
         }),
       )}
@@ -48,20 +61,20 @@ function Jarra({ x, y, colorCuerpo }: { x: number; y: number; colorCuerpo: strin
   );
 }
 
-/** El horno: arco de ladrillo, cuarenta nichos con su repisa y la jarra que está dentro de cada uno. */
-function Horno({ lugares, colorPieza }: { lugares: Lugar[]; colorPieza: string }) {
+/** El horno: arco de ladrillo, cuarenta nichos de 10 x 4 con su repisa y la jarra que está en cada uno. */
+function Horno({ lugares, colorPieza, recien }: { lugares: Lugar[]; colorPieza: string; recien: number | null }) {
   const cuenta = (l: Lugar) => lugares.filter((x) => x === l).length;
   const descripcion = `Horno con ${lugares.length} lugares: ${cuenta("apartado")} apartados, ${cuenta("guardado")} guardados y ${cuenta("libre")} libres.`;
   return (
     <svg
-      viewBox="0 0 320 240"
+      viewBox="16 0 288 168"
       role="img"
       aria-label={descripcion}
-      className="mx-auto block h-auto w-[min(100%,calc(min(46vh,440px)*4/3))]"
+      className="mx-auto block h-auto w-64 xl:w-128"
       shapeRendering="crispEdges"
     >
-      <rect x="0" y="0" width="320" height="240" style={{ fill: "var(--color-ladrillo, var(--color-clay))" }} />
-      {Array.from({ length: 15 }, (_, r) => (
+      <rect x="0" y="0" width="320" height="168" style={{ fill: "var(--color-ladrillo, var(--color-clay))" }} />
+      {Array.from({ length: 11 }, (_, r) => (
         <g key={`junta-${r}`}>
           <rect x="0" y={r * 16} width="320" height="1" style={{ fill: "var(--color-ladrillo-junta, var(--color-text-2))" }} />
           {Array.from({ length: 10 }, (_, k) => (
@@ -69,22 +82,39 @@ function Horno({ lugares, colorPieza }: { lugares: Lugar[]; colorPieza: string }
           ))}
         </g>
       ))}
-      <path d="M28 212 V90 A132 80 0 0 1 292 90 V212 Z" style={{ fill: "var(--color-dark)" }} />
+      <path d="M28 164 V40 A132 40 0 0 1 292 40 V164 Z" style={{ fill: "var(--color-dark)" }} />
       {lugares.map((lugar, i) => {
-        const c = i % 8;
-        const r = Math.floor(i / 8);
-        const cx = 44 + c * 34;
-        const base = 92 + r * 24;
+        const c = i % 10;
+        const r = Math.floor(i / 10);
+        const cx = 43 + c * 26;
+        const y = 28 + r * 33;
         return (
           <g key={i} data-lugar={lugar} aria-hidden="true">
-            <rect x={cx - 14} y={base + 16} width="28" height="2" style={{ fill: "var(--color-wood)" }} />
-            {lugar === "apartado" && <Jarra x={cx - 4} y={base + 1} colorCuerpo={colorPieza} />}
-            {lugar === "guardado" && <Jarra x={cx - 4} y={base + 1} colorCuerpo="var(--color-clay)" />}
+            <rect x={cx - 12} y={y + 30} width="24" height="2" style={{ fill: recien === i ? "var(--color-amber)" : "var(--color-wood)" }} />
+            {lugar === "apartado" && <Jarra x={cx - 11} y={y} colorCuerpo={colorPieza} />}
+            {lugar === "guardado" && <Jarra x={cx - 11} y={y} colorCuerpo="var(--color-clay)" />}
           </g>
         );
       })}
     </svg>
   );
+}
+
+function leerGuardado(): string | null {
+  try {
+    return window.sessionStorage.getItem(CLAVE_ULTIMO_LOTE);
+  } catch {
+    return null;
+  }
+}
+
+function guardar(valor: string | null) {
+  try {
+    if (valor === null) window.sessionStorage.removeItem(CLAVE_ULTIMO_LOTE);
+    else window.sessionStorage.setItem(CLAVE_ULTIMO_LOTE, valor);
+  } catch {
+    // Sin sessionStorage (navegador privado): la pantalla funciona igual, solo no recuerda el lote.
+  }
 }
 
 /** Consulta el lote cada tres segundos, solo con la pestaña visible; con ETag, lo que no cambió no vuelve a bajar. */
@@ -100,6 +130,11 @@ function useLote(id: number | null): Estado {
       try {
         const r = await fetch(`/api/lotes/${id}`, { headers: etiqueta.current ? { "If-None-Match": etiqueta.current } : {} });
         if (!vivo || r.status === 304) return;
+        if (r.status === 404) {
+          guardar(null);
+          if (vivo) setEstado({ tipo: "no-existe" });
+          return;
+        }
         if (!r.ok) throw new Error("respuesta");
         etiqueta.current = r.headers.get("ETag");
         const lote = (await r.json()) as Lote;
@@ -123,44 +158,74 @@ function useLote(id: number | null): Estado {
 }
 
 export default function ElLote() {
-  const id = useMemo(() => leerIdLote(window.location.pathname), []);
+  // La barra navega a /lote sin id: se usa el último lote abierto y la dirección se completa con él.
+  const id = useMemo(() => resolverIdLote(window.location.pathname, leerGuardado()), []);
   const estado = useLote(id);
+  const [recien, setRecien] = useState<number | null>(null);
+  const apartadosAhora = estado.tipo === "listo" ? estado.lote.lugares.apartados : undefined;
+  const previos = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    if (id === null) return;
+    guardar(String(id));
+    if (window.location.pathname !== `/lote/${id}`) window.history.replaceState(null, "", `/lote/${id}${window.location.search}`);
+  }, [id]);
+
+  // La jarra recién apartada se marca un momento con el estante ámbar (estático: no hay animación que respetar).
+  useEffect(() => {
+    if (apartadosAhora === undefined) return;
+    const idx = lugarRecien(previos.current, apartadosAhora);
+    previos.current = apartadosAhora;
+    if (idx === null) return;
+    setRecien(idx);
+    const fin = window.setTimeout(() => setRecien(null), 4000);
+    return () => window.clearTimeout(fin);
+  }, [apartadosAhora]);
 
   if (id === null) return <EstadoVacio />;
   if (estado.tipo === "cargando") return <EstadoCargando />;
   if (estado.tipo === "error") return <EstadoError onReintentar={() => window.location.reload()} />;
+  if (estado.tipo === "no-existe")
+    return (
+      <Superficie className="flex flex-col items-start gap-3">
+        <EncabezadoSeccion titulo="Ese lote no existe" />
+        <p className="text-lg text-text-2">Vuelve a la pieza y elige el lote abierto.</p>
+      </Superficie>
+    );
 
   const { lote } = estado;
   const c = lote.lugares;
   const lugares = lugaresDelHorno(c);
   const colorPieza = colorDeJarra(lote.pieza.color);
-  const nombres = lote.ocupados.map((o) => o.apodo).join(", ");
+  const nombres = nombresQueApartaron(lote.ocupados.map((o) => o.apodo));
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
       <EncabezadoVista
         titulo="El lote de esta quema"
-        apoyo={`${c.total} lugares en el horno. Se llenan en vivo conforme la gente aparta su pieza.`}
+        apoyo={`${c.total} lugares en el horno. Se llenan en vivo.`}
         acciones={lote.taller.ficticio ? <InsigniaDato>Ejemplo ficticio</InsigniaDato> : undefined}
       />
       <DisenoVista receta="flujo">
         <Superficie>
-          <Horno lugares={lugares} colorPieza={colorPieza} />
+          <Horno lugares={lugares} colorPieza={colorPieza} recien={recien} />
         </Superficie>
-        <Superficie className="flex flex-col gap-6">
+        <Superficie className="flex flex-col gap-4">
           <Leyenda
             items={[
               { muestra: "bg-accent border-accent", texto: `Apartados (${c.apartados})` },
               { muestra: "bg-clay border-clay", texto: `Guardados (${c.guardados})` },
-              { muestra: "bg-surface border-line", texto: `Libres (${c.disponibles})` },
+              { muestra: "bg-dark border-wood", texto: `Libres (${c.disponibles})` },
             ]}
           />
-          <Estadistica valor={c.apartados} etiqueta="piezas apartadas" />
-          <Estadistica valor={c.disponibles} etiqueta="lugares libres" />
-          <p className="text-lg text-text">{textoDeLugares(c)}</p>
-          {nombres && <p className="text-base text-text-2">Ya apartaron: {nombres}.</p>}
+          <div className="grid grid-cols-2 gap-4">
+            <Estadistica valor={c.apartados} etiqueta={c.apartados === 1 ? "pieza apartada" : "piezas apartadas"} />
+            <Estadistica valor={c.disponibles} etiqueta={c.disponibles === 1 ? "lugar libre" : "lugares libres"} />
+          </div>
+          {nombres && <p className="text-base text-text-2">Apartaron: {nombres}</p>}
         </Superficie>
       </DisenoVista>
+      <p className="sr-only" aria-live="polite">{textoDeLugares(c)}</p>
     </div>
   );
 }

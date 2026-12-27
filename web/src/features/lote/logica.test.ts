@@ -132,3 +132,50 @@ test("solo_un_cuerpo_con_forma_de_lote_es_valido", () => {
   assert.equal(esLoteVista({ ...bueno, ocupados: "no" }), false);
   assert.equal(esLoteVista(null), false);
 });
+
+import { CLAVE_ESPACIO_PIEZA, elegirLote, leerSinFallar, loteDeLaDemo, textoDelPaso } from "./logica.js";
+
+const demoGuardada = JSON.stringify({ piezaId: 5, loteId: 9 });
+
+test("sin_id_en_la_direccion_abre_el_lote_de_la_demo_del_navegador", () => {
+  assert.deepEqual(elegirLote("/lote", null, demoGuardada), { id: 9, origen: "demo" });
+});
+
+test("el_ultimo_recordado_en_la_pestana_gana_a_la_demo", () => {
+  assert.deepEqual(elegirLote("/lote", "3", demoGuardada), { id: 3, origen: "ultimo" });
+});
+
+test("la_direccion_gana_a_lo_recordado_y_a_la_demo", () => {
+  assert.deepEqual(elegirLote("/lote/12", "3", demoGuardada), { id: 12, origen: "direccion" });
+});
+
+test("sin_ninguna_via_no_hay_lote", () => {
+  assert.equal(elegirLote("/lote", null, null), null);
+});
+
+test("la_demo_corrupta_o_con_ids_no_validos_no_da_lote", () => {
+  const malos = ["{no es json", "null", "[]", '""', '{"piezaId":5}', '{"loteId":"9"}', '{"loteId":0}', '{"loteId":-2}', '{"loteId":1.5}', '{"loteId":99999999999999999999}'];
+  for (const crudo of malos) assert.equal(loteDeLaDemo(crudo), null, crudo);
+  assert.equal(loteDeLaDemo(null), null);
+});
+
+test("la_demo_valida_da_su_lote", () => {
+  assert.equal(loteDeLaDemo(demoGuardada), 9);
+});
+
+test("un_almacen_bloqueado_no_rompe_la_lectura", () => {
+  assert.equal(leerSinFallar(() => { throw new Error("bloqueado"); }), null);
+  assert.equal(leerSinFallar(() => "dato"), "dato");
+});
+
+test("la_llave_de_la_demo_es_la_misma_que_la_de_la_pieza", () => {
+  assert.equal(CLAVE_ESPACIO_PIEZA, "artesania.pieza.espacio");
+});
+
+test("el_texto_del_paso_dice_en_que_va_el_taller", () => {
+  assert.equal(textoDelPaso({ estado: "en-curso", numero: 3, total: 7, titulo: "Secando a la sombra" }), "Paso 3 de 7 · Secando a la sombra");
+  assert.equal(textoDelPaso({ estado: "en-curso", numero: 3, total: 7, titulo: null }), "Paso 3 de 7 · Un paso que el taller prefiere guardar");
+  assert.equal(textoDelPaso({ estado: "en-pausa", numero: 2, total: 7, titulo: "Esmaltar" }), "Terminó el paso 2 de 7 · Esmaltar");
+  assert.equal(textoDelPaso({ estado: "por-empezar", numero: 0, total: 7, titulo: null }), "Todavía no empieza. El taller avisará el primer paso.");
+  assert.equal(textoDelPaso({ estado: "lista", numero: 7, total: 7, titulo: "Barnizar" }), "Todos los pasos están terminados: la pieza está lista.");
+});

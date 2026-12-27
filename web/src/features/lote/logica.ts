@@ -127,6 +127,8 @@ export type LoteVista = {
   pieza: { nombre: string; color: string };
   lugares: Cifras;
   ocupados: { turno: number; apodo: string }[];
+  /** En qué paso va el taller (`punto` de la API). Opcional: sin él no se muestra la línea. */
+  punto?: PuntoLote;
 };
 
 const numeroFinito = (v: unknown) => typeof v === "number" && Number.isFinite(v);
@@ -145,4 +147,66 @@ export function esLoteVista(x: unknown): x is LoteVista {
     Array.isArray(o.ocupados) &&
     o.ocupados.every((q: any) => numeroFinito(q?.turno) && typeof q?.apodo === "string")
   );
+}
+
+/** Llave de La pieza y de la portada: { piezaId, loteId } del espacio de la demo de este navegador. */
+export const CLAVE_ESPACIO_PIEZA = "artesania.pieza.espacio";
+
+/** El lote de la demo guardado por La pieza o la portada. Corrupto, ausente o con un id no válido: null. */
+export function loteDeLaDemo(crudo: string | null): number | null {
+  if (crudo === null) return null;
+  let v: unknown;
+  try {
+    v = JSON.parse(crudo);
+  } catch {
+    return null;
+  }
+  if (typeof v !== "object" || v === null) return null;
+  const id = (v as { loteId?: unknown }).loteId;
+  return typeof id === "number" && esIdValido(id) ? id : null;
+}
+
+/** Lee un almacén que puede fallar (navegador privado, almacenamiento bloqueado): sin dato, null. */
+export function leerSinFallar(leer: () => string | null): string | null {
+  try {
+    return leer();
+  } catch {
+    return null;
+  }
+}
+
+export type OrigenLote = "direccion" | "ultimo" | "demo";
+
+/**
+ * Qué lote abre la pantalla: primero el de la dirección; si no, el último recordado en la pestaña;
+ * si no, el lote de la demo de este navegador. Null si no hay ninguno.
+ */
+export function elegirLote(ruta: string, ultimo: string | null, demo: string | null): { id: number; origen: OrigenLote } | null {
+  const direccion = leerIdLote(ruta);
+  if (direccion !== null) return { id: direccion, origen: "direccion" };
+  const recordado = leerIdLote(`/lote/${ultimo ?? ""}`);
+  if (recordado !== null) return { id: recordado, origen: "ultimo" };
+  const deLaDemo = loteDeLaDemo(demo);
+  return deLaDemo !== null ? { id: deLaDemo, origen: "demo" } : null;
+}
+
+/** El punto del taller tal como lo da la API (`punto` de GET /api/lotes/:id). */
+export type PuntoLote = { estado: "por-empezar" | "en-curso" | "en-pausa" | "lista"; numero: number; total: number; titulo: string | null };
+
+/** Un paso reservado llega sin título: se dice así, sin inventar uno. */
+const PASO_RESERVADO = "Un paso que el taller prefiere guardar";
+
+/** Lo que dice la pantalla sobre en qué paso va el taller. */
+export function textoDelPaso(p: PuntoLote): string {
+  const titulo = p.titulo ?? PASO_RESERVADO;
+  switch (p.estado) {
+    case "por-empezar":
+      return "Todavía no empieza. El taller avisará el primer paso.";
+    case "en-curso":
+      return `Paso ${p.numero} de ${p.total} · ${titulo}`;
+    case "en-pausa":
+      return `Terminó el paso ${p.numero} de ${p.total} · ${titulo}`;
+    case "lista":
+      return "Todos los pasos están terminados: la pieza está lista.";
+  }
 }

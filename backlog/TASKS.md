@@ -1183,3 +1183,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Test-First:** no (solo cambia una variable de CSS; la prueba es la captura en navegador)
 - **Acceptance:** Recipe: flow · Hero: titular de la portada. El nombre de la app y los títulos (`font-display`) se ven en Fredoka, la letra redonda de la ronda R2 v1; el texto de lectura no cambia, Los títulos caben sin desbordar a 390 y 1280
 - **Verify:** `npm run build && bash .uak/bin/design-lint`
+## ART-096 · La portada se ve más cálida: color de acento, escena más grande y pixel art con más detalle
+
+- **Type:** feature
+- **Priority:** P1
+- **Estimate:** 60 min
+- **Rubric / Spec:** Diseño · pedido de Joahan (persona responsable) a las 05:20: "a lo mejor el azul no queda tan bien, los pixel arts podrían ser más bonitos, la landing también podría ser más bonita"
+- **Depends on:** None
+- **Paths:** web/src/index.css, web/DESIGN.md, web/src/features/inicio/, web/src/lib/ui/taller/
+- **Freeze-Allowed:** yes
+- **Test-First:** no (cambio visual: tokens de color, maquetación de la portada y dibujo; la prueba son las capturas y la crítica de diseño; las pruebas existentes de inicio siguen pasando)
+- **Acceptance:** Recipe: flow · Hero: la escena del taller. En la portada la escena ocupa al menos 40 % de la primera vista a 1280x720 y no corta ningún objeto; a 390 y 360 no hay desborde horizontal, El color de acento de botones y enlaces es cálido y pasa contraste AA (4.5:1) sobre el fondo y con su texto; la jarra azul del ejemplo sigue siendo azul, La escena del taller tiene más detalle (luz, sombras, objetos) sin perder nitidez de pixel art ni animarse con movimiento reducido, Las demás pantallas siguen legibles con el acento nuevo; `web/DESIGN.md` nombra el acento y la letra de títulos (Fredoka)
+- **Verify:** `npm run build && npx tsx --test web/src/features/inicio/*.test.ts && bash .uak/bin/design-lint && bash .uak/bin/uak lint`

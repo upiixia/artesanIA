@@ -70,7 +70,7 @@ function Demostracion({ demo }: { demo: Demo }) {
       <div className="flex flex-col gap-2">
         <p className="text-base text-text-2">Clave del taller (escríbela en Mi taller)</p>
         <div className="flex flex-wrap items-center gap-3">
-          <code className="rounded-[var(--radius-sm)] bg-bg px-3 py-2 text-lg font-semibold text-text break-all">{demo.claveTaller}</code>
+          <code className="rounded-[var(--radius-sm)] bg-bg px-3 py-2 font-body text-lg font-semibold text-text break-all">{demo.claveTaller}</code>
           <Boton variante="linea" tamano="sm" onClick={copiar}>Copiar clave</Boton>
           <span role="status" className="text-base text-text-2">{copiada ? "Copiada" : ""}</span>
         </div>

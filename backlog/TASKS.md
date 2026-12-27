@@ -726,3 +726,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - Avisos del taller: fecha con mínimo, clave antes que cuerpo y paso reservado sin identificador visible
 - **Verify:** `npx tsx --test server/src/rutas/lotes.test.ts`
+
+## ART-052 · El motor grabado devuelve cada escena con el id del paso que se le dio, por orden (follow-up of ART-011)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** ART-011
+- **Follow-up of:** ART-011
+- **Paths:** server/src/ia/interfaces.ts, server/src/ia/fakes.ts, server/src/ia/fakes.test.ts, server/src/ia/modelos.ts, server/src/ia/proveedor.ts, demo/respuestas/
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - El motor grabado devuelve cada escena con el id del paso que se le dio, por orden
+- **Verify:** `npx tsx --test server/src/ia/fakes.test.ts`

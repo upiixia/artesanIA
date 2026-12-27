@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { apartar, pasosParaMostrar, rutaMiPieza, textoBoton, validarApodo } from "./logica.js";
+import { apartar, leerEspacioGuardado, pasosParaMostrar, rutaMiPieza, textoBoton, validarApodo } from "./logica.js";
 
 type Llamada = { ruta: string; metodo: string; cuerpo: unknown; cabeceras: Record<string, string> };
 
@@ -45,4 +45,11 @@ test("muestra_los_pasos_con_la_frase_de_la_maestra", () => {
   ]);
   assert.deepEqual(pasos[0], { numero: 1, titulo: "Amasar el barro", cita: "Primero amaso el barro para sacarle el aire" });
   assert.deepEqual(pasos[1], { numero: 2, titulo: "Un paso que el taller prefiere guardar", cita: null });
+});
+
+test("recupera_el_espacio_guardado_o_pide_uno_nuevo", () => {
+  assert.equal(leerEspacioGuardado(null), null, "sin nada guardado hay que crear un espacio");
+  assert.equal(leerEspacioGuardado("no es json"), null, "un valor roto no se usa");
+  assert.equal(leerEspacioGuardado(JSON.stringify({ piezaId: 0, loteId: 3 })), null, "un id que no es positivo no vale");
+  assert.deepEqual(leerEspacioGuardado(JSON.stringify({ piezaId: 4, loteId: 8 })), { piezaId: 4, loteId: 8 });
 });

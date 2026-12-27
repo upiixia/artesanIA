@@ -53,3 +53,18 @@ export function pasosParaMostrar(pasos: PasoPublico[]): { numero: number; titulo
     p.reservado ? { numero: i + 1, titulo: PASO_RESERVADO, cita: null } : { numero: i + 1, titulo: p.titulo ?? "", cita: p.cita },
   );
 }
+
+/** Dónde quedó guardada la copia de la demo de esta persona (localStorage), para que recargar no pierda lo apartado. */
+export const CLAVE_ESPACIO = "artesania.pieza.espacio";
+export type EspacioGuardado = { piezaId: number; loteId: number };
+
+export function leerEspacioGuardado(texto: string | null): EspacioGuardado | null {
+  if (texto === null) return null;
+  try {
+    const v = JSON.parse(texto) as Partial<EspacioGuardado>;
+    const entero = (n: unknown) => typeof n === "number" && Number.isSafeInteger(n) && n > 0;
+    return entero(v.piezaId) && entero(v.loteId) ? { piezaId: v.piezaId!, loteId: v.loteId! } : null;
+  } catch {
+    return null;
+  }
+}

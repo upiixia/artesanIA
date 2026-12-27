@@ -1,27 +1,41 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Boton } from "../../lib/ui/Button";
 import { EstadoCargando, EstadoError, EstadoVacio } from "../../lib/ui/Estados";
-import { Chip, EncabezadoSeccion, Estadistica, InsigniaDato, Superficie } from "../../lib/ui/Piezas";
+import { Chip, EncabezadoSeccion, InsigniaDato, Superficie } from "../../lib/ui/Piezas";
 import { DisenoVista, EncabezadoVista } from "../../lib/ui/Shell";
 import { Taller } from "../../lib/ui/taller/Taller";
 import { Visor3D } from "../../lib/visor3d/Visor3D";
 import { EspacioApi, PiezaApi, nuevaLlave, pedirApi } from "./api";
-import { apartar, pasosParaMostrar, textoBoton } from "./logica";
+import { apartar, CLAVE_ESPACIO, leerEspacioGuardado, pasosParaMostrar, textoBoton } from "./logica";
 
 type Datos = { pieza: PiezaApi; loteId: number | null };
 type Estado = { tipo: "cargando" } | { tipo: "listo"; datos: Datos } | { tipo: "error" } | { tipo: "sin-pieza" };
 
-/** Crea una copia de la demo para esta visita y trae la pieza con su lote abierto. */
+const sinCuerpo = { cuerpo: undefined, cabeceras: {} };
+
+/**
+ * La copia de la demo de esta persona. Se reutiliza la guardada en localStorage (recargar o volver no pierde lo apartado);
+ * si ya no existe (404), se crea una nueva y se guarda.
+ */
 async function cargarPieza(): Promise<Datos | null> {
-  const espacio = await pedirApi("/api/espacios", { metodo: "POST", cuerpo: undefined, cabeceras: {} });
+  const guardado = leerEspacioGuardado(localStorage.getItem(CLAVE_ESPACIO));
+  if (guardado) {
+    const r = await pedirApi(`/api/piezas/${guardado.piezaId}`, { metodo: "GET", ...sinCuerpo });
+    if (r.status === 200) {
+      const pieza = r.cuerpo as PiezaApi;
+      return { pieza, loteId: pieza.lote?.id ?? null };
+    }
+  }
+  const espacio = await pedirApi("/api/espacios", { metodo: "POST", ...sinCuerpo });
   if (espacio.status >= 300) throw new Error("espacio");
   const copia = espacio.cuerpo as EspacioApi;
   const piezaId = copia.piezas[0]?.id;
   if (!piezaId) return null;
-  const respuesta = await pedirApi(`/api/piezas/${piezaId}`, { metodo: "GET", cuerpo: undefined, cabeceras: {} });
+  const respuesta = await pedirApi(`/api/piezas/${piezaId}`, { metodo: "GET", ...sinCuerpo });
   if (respuesta.status >= 300) throw new Error("pieza");
   const pieza = respuesta.cuerpo as PiezaApi;
   const lote = copia.lotes.find((l) => l.piezaId === piezaId);
+  if (lote) localStorage.setItem(CLAVE_ESPACIO, JSON.stringify({ piezaId, loteId: lote.id }));
   return { pieza, loteId: lote?.id ?? null };
 }
 
@@ -75,7 +89,7 @@ export default function LaPieza() {
       }
       setMensaje(r.mensaje);
     } catch {
-      setMensaje("No pudimos apartar tu lugar. Tu lugar no se pierde: vuelve a tocar Apartar.");
+      setMensaje("No se envió. Vuelve a tocar Apartar.");
     } finally {
       enCurso.current = false;
       setEnviando(false);
@@ -84,27 +98,40 @@ export default function LaPieza() {
 
   return (
     <DisenoVista receta="flujo">
-      <Visor3D
-        src={pieza.glb}
-        descripcion={`${pieza.nombre}, ${pieza.alturaCm} cm`}
-        origen="modelo"
-        pixeles={<Taller fx={280} fy={135} ventana={300} ratio={1} etiqueta={`${pieza.nombre} en su repisa, secando a la sombra`} />}
-      />
-      <Superficie className="flex flex-col gap-6">
-        <div className="flex flex-col gap-3">
+      {pieza.glb ? (
+        <Visor3D
+          src={pieza.glb}
+          descripcion={`${pieza.nombre}, ${pieza.alturaCm} cm`}
+          origen="modelo"
+          pixeles={<Taller fx={280} fy={135} ventana={300} ratio={1} etiqueta={`${pieza.nombre} en su repisa, secando a la sombra`} />}
+        />
+      ) : (
+        // Mientras no llega el modelo (ART-027), la jarra en pixeles ocupa su lugar sin dejar hueco.
+        <Taller fx={280} fy={135} ventana={300} ratio={1} className="self-start rounded-[var(--radius-lg)]" etiqueta={`${pieza.nombre} en su repisa, secando a la sombra`} />
+      )}
+      <Superficie className="flex flex-col gap-3">
+        <div className="flex flex-col gap-2">
           {pieza.taller.ficticio && <InsigniaDato>Ejemplo ficticio</InsigniaDato>}
           <EncabezadoVista titulo={pieza.nombre} apoyo={`Hecha a mano en ${pieza.taller.nombre}.`} />
         </div>
-        <div className="grid grid-cols-2 gap-6">
-          <Estadistica valor={`${pieza.precio.toLocaleString("es-MX")} pesos`} etiqueta="Precio" />
-          <Estadistica valor={`${pieza.alturaCm} cm`} etiqueta="Alto" />
-          {lote && <Estadistica valor={disponibles} etiqueta="Lugares libres en el lote" />}
+        <div className="flex flex-wrap gap-x-6 gap-y-2">
+          <span className="flex flex-col">
+            <span className="font-display text-[28px] leading-none tabular-nums md:text-[40px]">{`${pieza.precio.toLocaleString("es-MX")} pesos`}</span>{/* design-lint: ok, 28 px es paso de la escala y 40 px en md */}
+            <span className="text-base text-text-2">Precio</span>
+          </span>
+          <span className="flex flex-col">
+            <span className="font-display text-[28px] leading-none tabular-nums md:text-[40px]">{`${pieza.alturaCm} cm`}</span>{/* design-lint: ok, 28 px es paso de la escala y 40 px en md */}
+            <span className="text-base text-text-2">Alto</span>
+          </span>
         </div>
+        {lote && (
+          <p className="text-lg text-text">{`Quedan ${disponibles} ${disponibles === 1 ? "lugar" : "lugares"} en el lote`}</p>
+        )}
 
         {puedeApartar ? (
           <form onSubmit={alApartar} className="flex flex-col gap-3" noValidate>
-            <label htmlFor="apodo" className="text-base text-text-2">
-              Tu apodo (solo el apodo, sin nombre completo, correo ni teléfono)
+            <label htmlFor="apodo" className="text-base text-text">
+              Tu apodo, sin datos personales
             </label>
             <input
               id="apodo"
@@ -113,12 +140,18 @@ export default function LaPieza() {
               autoComplete="nickname"
               maxLength={60}
               value={apodo}
+              aria-describedby={mensaje ? "apodo-error" : undefined}
               onChange={(e) => {
                 setApodo(e.target.value);
                 llave.current = null;
               }}
-              className="min-h-[52px] rounded-[var(--radius-md)] border border-line bg-bg px-4 text-lg text-text"
+              className="min-h-[52px] rounded-[var(--radius-md)] border-2 border-text-2 bg-surface px-4 text-lg text-text"
             />
+            {mensaje && (
+              <p id="apodo-error" role="alert" className="text-base text-bad">
+                {mensaje}
+              </p>
+            )}
             <Boton type="submit" tamano="md" disabled={enviando}>
               {enviando ? "Apartando…" : boton}
             </Boton>
@@ -131,13 +164,6 @@ export default function LaPieza() {
             </Boton>
           </div>
         )}
-
-        {mensaje && (
-          <p role="alert" className="text-lg text-bad">
-            {mensaje}
-          </p>
-        )}
-        {pieza.proceso && <Chip tono="neutro">{`${pieza.proceso.pasos.length} pasos`}</Chip>}
       </Superficie>
 
       {pasos.length > 0 && (

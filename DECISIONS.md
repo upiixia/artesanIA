@@ -113,3 +113,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1798374571 | allow | cristopher | freeze moved: --until 2026-12-27 08:30 America/Mexico_City (epoch 1798381800): every task until then | Why: video y arreglos de la demo
 - 1798374600 | deadline freeze/moved.7/1798381800 | FREEZE_MOVED | Freeze moved by cristopher until 2026-12-27 14:30 UTC (epoch 1798381800): every task may be claimed and merged until then; after it the freeze holds again.
 - 1798375423 | ART-101 | follow-up of ART-047 by cristopher-46: La pagina publica se compila en modo de produccion aunque Think4ever compile en modo de desarrollo, y el servidor de desarrollo abre | Why: same Paths, no scope change
+- 1798376923 | ART-102 | follow-up of ART-097 by cristopher-48: En celular, Apartar se ve sin deslizar: la linea guia del rol se oculta en pantallas chicas | Why: same Paths, no scope change

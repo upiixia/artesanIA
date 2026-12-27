@@ -1255,3 +1255,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - La pagina publica se compila en modo de produccion aunque Think4ever compile en modo de desarrollo, y el servidor de desarrollo abre
 - **Verify:** `npm run build && npx tsx --test server/src/app.test.ts`
+
+## ART-102 · En celular, Apartar se ve sin deslizar: la linea guia del rol se oculta en pantallas chicas (follow-up of ART-097)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** ART-097
+- **Follow-up of:** ART-097
+- **Paths:** web/DESIGN.md, web/src/index.css, web/src/lib/ui/, web/src/App.tsx, web/public/design-lock/
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - En celular, Apartar se ve sin deslizar: la linea guia del rol se oculta en pantallas chicas
+- **Verify:** `test -s web/DESIGN.md && ls web/public/design-lock/screens/*-1280.png && bash .uak/bin/uak lint`

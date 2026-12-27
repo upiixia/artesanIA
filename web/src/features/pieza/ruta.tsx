@@ -6,7 +6,7 @@ import { DisenoVista, EncabezadoVista } from "../../lib/ui/Shell";
 import { Taller } from "../../lib/ui/taller/Taller";
 import { Visor3D } from "../../lib/visor3d/Visor3D";
 import { EspacioApi, PiezaApi, nuevaLlave, pedirApi } from "./api";
-import { apartar, CLAVE_ESPACIO, decidirCargaGuardada, leerEspacioGuardado, pasosParaMostrar, textoBoton } from "./logica";
+import { apartar, CLAVE_ESPACIO, compartirEnCurso, decidirCargaGuardada, leerEspacioGuardado, pasosParaMostrar, textoBoton } from "./logica";
 
 type Datos = { pieza: PiezaApi; loteId: number | null };
 type Estado = { tipo: "cargando" } | { tipo: "listo"; datos: Datos } | { tipo: "error" } | { tipo: "sin-pieza" };
@@ -42,6 +42,8 @@ async function cargarPieza(): Promise<Datos | null> {
   return { pieza, loteId: lote?.id ?? null };
 }
 
+const cargarUnaVez = compartirEnCurso(cargarPieza);
+
 /** Texto en la barra y lugar en ella. Su dirección es /pieza. */
 export const titulo = "La pieza";
 export const orden = 1;
@@ -63,7 +65,7 @@ export default function LaPieza() {
 
   const cargar = () => {
     setEstado({ tipo: "cargando" });
-    cargarPieza()
+    cargarUnaVez()
       .then((datos) => setEstado(datos ? { tipo: "listo", datos } : { tipo: "sin-pieza" }))
       .catch(() => setEstado({ tipo: "error" }));
   };

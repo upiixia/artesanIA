@@ -3,6 +3,8 @@ import { Boton, Enlace } from "../../lib/ui/Button";
 import { EstadoCargando, EstadoError, EstadoVacio } from "../../lib/ui/Estados";
 import { Chip, EncabezadoSeccion, Estadistica, InsigniaDato, Superficie } from "../../lib/ui/Piezas";
 import { DisenoVista, EncabezadoVista } from "../../lib/ui/Shell";
+import { audiosDelLote, type AudioDePaso } from "../../lib/audio-paso/api";
+import { PublicarVoz } from "../../lib/audio-paso/PublicarVoz";
 import { cargarLote, enviarAccion, type LoteVista } from "./api";
 import { DiarioDelLote } from "./DiarioDelLote";
 import { conLoteNuevo, recargarLote } from "./diario";
@@ -17,6 +19,7 @@ import {
   type Accion,
 } from "./logica";
 import { CLAVE_ESPACIO_DEMO, CLAVE_SESION_LOTES, consultaDeLotes, decidirLotes, textoDeLotesAbiertos } from "./lotes";
+import { conAudioDePaso, pasoElegido, pasosParaVoz } from "./voz";
 
 // P5 · Mi taller (receta lista): los lotes abiertos en columnas, el botón grande de avisar el siguiente paso.
 // La clave del taller se escribe en el campo y vive solo en la memoria de la pestaña; nunca va en la URL ni en almacenamiento.
@@ -145,6 +148,8 @@ export default function MiTaller() {
   const [recargas, setRecargas] = useState(0);
   const [turnos, setTurnos] = useState<Record<number, Turno>>({});
   const [avisos, setAvisos] = useState<Record<number, string | null>>({});
+  const [voces, setVoces] = useState<Record<number, AudioDePaso[]>>({});
+  const [pasosDeVoz, setPasosDeVoz] = useState<Record<number, string>>({});
   const [ahora, setAhora] = useState(() => new Date());
 
   useEffect(() => {
@@ -182,6 +187,22 @@ export default function MiTaller() {
       vigente = false;
     };
   }, [clave, ids, recargas]);
+
+  // Las voces ya publicadas de cada lote. Se piden cada vez que cambia la carga; si fallan, el control sale sin voz previa.
+  useEffect(() => {
+    if (carga.tipo !== "listo") return;
+    let vigente = true;
+    for (const lote of carga.lotes) {
+      audiosDelLote(lote.id)
+        .then((lista) => {
+          if (vigente) setVoces((v) => ({ ...v, [lote.id]: lista }));
+        })
+        .catch(() => undefined);
+    }
+    return () => {
+      vigente = false;
+    };
+  }, [carga]);
 
   function entrar(evento: FormEvent) {
     evento.preventDefault();
@@ -321,6 +342,9 @@ export default function MiTaller() {
                 ? `Se anula el aviso (${avisoAAnular(lote, accion.anulaId)}). No se borra nada: queda un aviso nuevo que lo anula.`
                 : "Revisa que sea el paso correcto antes de confirmar.";
             const cifra = lote.cuentas ? cifraDeCuentas(lote.cuentas) : null;
+            const vocesDelLote = voces[lote.id] ?? [];
+            const vozDelPaso = pasoElegido(lote, vocesDelLote, pasosDeVoz[lote.id]);
+            const vozPublicada = vocesDelLote.find((a) => a.pasoId === vozDelPaso?.id) ?? null;
             return (
               <Superficie key={lote.id} className="flex flex-col gap-6">
                 <div className="flex flex-col gap-3">
@@ -391,6 +415,38 @@ export default function MiTaller() {
                     );
                   })}
                 </ol>
+
+                {vozDelPaso && (
+                  <details className="border-t border-line pt-2">
+                    <summary className="flex min-h-12 scroll-mb-24 cursor-pointer items-center text-lg font-semibold text-accent">
+                      {vocesDelLote.length > 0 ? `Tu voz en los pasos (${vocesDelLote.length})` : "Pon tu voz en los pasos"}
+                    </summary>
+                    <section aria-label="Tu voz en los pasos" className="flex flex-col gap-4 pt-3">
+                      <label className="flex flex-col gap-2 text-base text-text">
+                        Paso
+                        <select
+                          value={vozDelPaso.id}
+                          onChange={(e) => setPasosDeVoz((v) => ({ ...v, [lote.id]: e.target.value }))}
+                          className="min-h-[52px] w-full rounded-[var(--radius-md)] border border-text-2 bg-bg px-4 text-lg text-text"
+                        >
+                          {pasosParaVoz(lote).map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {vocesDelLote.some((a) => a.pasoId === p.id) ? `${p.titulo} · ya se oye` : p.titulo}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <PublicarVoz
+                        key={vozDelPaso.id}
+                        loteId={lote.id}
+                        paso={vozDelPaso}
+                        clave={clave}
+                        publicado={vozPublicada}
+                        alCambiar={(audio) => setVoces((v) => ({ ...v, [lote.id]: conAudioDePaso(v[lote.id] ?? [], vozDelPaso.id, audio) }))}
+                      />
+                    </section>
+                  </details>
+                )}
 
                 <div className="flex flex-wrap gap-8">
                   <Estadistica valor={lote.lugares.apartados} etiqueta={`personas esperan su pieza (de ${lote.lugares.paraApartar})`} />

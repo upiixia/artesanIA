@@ -5,7 +5,7 @@ export type Lote = {
   id: number;
   taller: { ficticio: boolean };
   pieza: { nombre: string };
-  pasos: { id: string; titulo: string | null; escena: Escena | null }[];
+  pasos: { id: string; titulo: string | null; escena: Escena | null; reservado?: boolean }[];
   punto: { numero: number; total: number; pasoId: string | null; titulo: string | null };
   historial: { id: number; pasoId: string | null; tipo: string; anulado: boolean }[];
 };

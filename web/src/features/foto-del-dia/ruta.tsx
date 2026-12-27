@@ -69,6 +69,7 @@ export default function RutaFotoDelDia() {
   const actual = pasoActual(lote);
   const foto = ultimaDelPaso(fotos, actual.pasoId);
   const nombre = actual.paso?.titulo ?? undefined;
+  const reservado = actual.paso?.reservado === true;
   const entrar = (e: FormEvent) => {
     e.preventDefault();
     setAviso(null);
@@ -119,6 +120,7 @@ export default function RutaFotoDelDia() {
               clave={clave}
               actual={fotos.find((f) => f.eventoId === actual.eventoId) ?? null}
               paso={nombre}
+              reservado={reservado}
               onGuardada={() => setVuelta((v) => v + 1)}
             />
           )}

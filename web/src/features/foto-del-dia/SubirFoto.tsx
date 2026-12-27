@@ -11,10 +11,12 @@ export type SubirFotoProps = {
   /** La que ya tiene ese aviso, si tiene. */
   actual?: FotoDeAviso | null;
   paso?: string;
+  /** El público nunca ve un paso reservado. */
+  reservado?: boolean;
   onGuardada?: (foto: FotoDeAviso) => void;
 };
 
-function Formulario({ loteId, eventoId, clave, actual = null, paso, onGuardada }: SubirFotoProps) {
+function Formulario({ loteId, eventoId, clave, actual = null, paso, reservado, onGuardada }: SubirFotoProps) {
   const [archivo, setArchivo] = useState<File | null>(null);
   const [previaSrc, setPrevia] = useState<string | null>(null);
   const [subida, setSubida] = useState<FotoDeAviso | null>(null);
@@ -59,7 +61,7 @@ function Formulario({ loteId, eventoId, clave, actual = null, paso, onGuardada }
   };
 
   return (
-    <VistaSubirFoto actualSrc={actualSrc} previaSrc={previaSrc} paso={paso} enviando={enviando} error={error}
+    <VistaSubirFoto actualSrc={actualSrc} previaSrc={previaSrc} paso={paso} reservado={reservado} enviando={enviando} error={error}
       guardada={subida !== null && error === null} onElegir={elegir} onGuardar={() => void guardar()} />
   );
 }

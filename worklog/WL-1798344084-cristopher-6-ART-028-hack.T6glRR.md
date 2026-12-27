@@ -1,7 +1,7 @@
 # worklog/WL-1798344084-cristopher-6-ART-028-hack.T6glRR.md · ART-028
 
 ## Live summary
-- Done: cola.test.ts 6/6, tsc 0, smoke PRODUCT_PASS. cola.int.ts NO corrida: sin MySQL aqui · red at ef7e1ff:     Expected values to be strictly deep-equal: · red at ef7e1ff:     Expected values to be strictly deep-equal:
+- Done: Verify contra MySQL 8.4: cola.test.ts 7/7, cola.int.ts 7/7, tsc 0, smoke PRODUCT_PASS · red at ef7e1ff:     Expected values to be strictly deep-equal:
 - Decision: Own branch and worktree
 - Why: Parallel work without touching the main checkout
 - Failing: No validation run yet
@@ -12,3 +12,4 @@
 - 1798344084 | CLAIMED | cristopher-6 | claim; next: pruebas primero | Harness: unknown | Model: unknown
 - 1798344604 | REVIEW | cristopher-6 | done; PR https://github.com/upiixia/artesanIA/pull/21; evidence: cola.test.ts 6/6, tsc 0, smoke PRODUCT_PASS. cola.int.ts NO corrida: sin MySQL aqui · red at ef7e1ff:     Expected values to be strictly deep-equal: · red at ef7e1ff:     Expected values to be strictly deep-equal:; reviewer: - | Harness: unknown | Model: unknown
 - 1798344799 | REVIEW | cristopher-1 | review; reject; SHA ebf6fc8eb447eda1c1c3ac855da9f9c8313f2bfe; reviewer cristopher-1; cause failure-path-not-handled (checks red) | Harness: claude-code | Model: claude-opus-5-6
+- 1798344916 | REVIEW | cristopher-6 | done; PR https://github.com/upiixia/artesanIA/pull/21; evidence: Verify contra MySQL 8.4: cola.test.ts 7/7, cola.int.ts 7/7, tsc 0, smoke PRODUCT_PASS · red at ef7e1ff:     Expected values to be strictly deep-equal:; reviewer: - | Harness: unknown | Model: unknown

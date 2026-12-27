@@ -1,6 +1,7 @@
 import { Router, type Response } from "express";
 import type { Pool } from "mysql2/promise";
 import { almacenEspaciosMysql, type AlmacenEspacios, type DatosPieza } from "../db/consultas-espacios.js";
+import { dibujosPublicos } from "./lotes.js";
 
 const error = (res: Response, estado: number, codigo: string, mensaje: string) =>
   void res.status(estado).json({ error: { codigo, mensaje } });
@@ -26,6 +27,8 @@ export function vistaPieza(p: DatosPieza) {
         ? { id: visible.get(s.id)!, titulo: null, cita: null, duracionDicha: null, reservado: true, escena: null }
         : { id: s.id, titulo: s.titulo, cita: s.cita, duracionDicha: s.duracionDicha, reservado: false, escena: s.escena }),
     },
+    // Los dibujos aprobados que no trae la biblioteca base, como en el lote y en Mi pieza.
+    dibujos: dibujosPublicos(p.dibujos ?? [], (p.proceso?.pasos ?? []).filter((s) => !s.reservado).map((s) => s.escena)),
     lote: p.lote && {
       id: p.lote.id,
       pasoLimite: pasoLimite && (visible.get(pasoLimite) ?? null),

@@ -30,3 +30,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1798348623 | ART-064 | follow-up of ART-051 by cristopher-13: El lote y Mi pieza no dicen cual es el paso reservado | Why: same Paths, no scope change
 - 1798348768 | ART-065 | follow-up of ART-052 by cristopher-14: Al reordenar los pasos, cada uno conserva su escena grabada | Why: same Paths, no scope change
 - 1798348771 | ART-066 | follow-up of ART-061 by cristopher-15: La prueba de la demo detecta los datos privados por su valor, no solo por su nombre | Why: same Paths, no scope change
+- 1798349163 | ART-005 | ALTO: Joahan elige la final | Why: el brief pide elegir mirando capturas tras la ronda C

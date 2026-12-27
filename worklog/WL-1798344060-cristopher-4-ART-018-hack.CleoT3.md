@@ -12,3 +12,4 @@
 - 1798344060 | CLAIMED | cristopher-4 | claim; next: pruebas primero | Harness: unknown | Model: unknown
 - 1798344598 | REVIEW | cristopher-4 | done; PR https://github.com/upiixia/artesanIA/pull/22; evidence: apartados.test.ts 8/8, tsc 0, smoke PRODUCT_PASS. apartados.int.ts NO corrida: sin MySQL aqui · red at ef7e1ff:     Expected values to be strictly equal:; reviewer: - | Harness: unknown | Model: unknown
 - 1798344770 | REVIEW | cristopher-4 | done; PR https://github.com/upiixia/artesanIA/pull/22; evidence: Verify completo contra MySQL 8.4: apartados.test.ts 8/8 y apartados.int.ts 5/5, tsc 0, smoke PRODUCT_PASS · red at ef7e1ff:     Expected values to be strictly equal:; reviewer: - | Harness: unknown | Model: unknown
+- 1798344841 | REVIEW | cristopher-5 | review; approve; SHA 8e37fab94fbaf2d9078dcbd394570ff999bc9b92; reviewer cristopher-5 (checks green) | Harness: claude-code | Model: claude-opus-5-6

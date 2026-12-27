@@ -60,6 +60,10 @@ function prohibido({ slug, descripcion }: Encargo, pieza: string): boolean {
   });
 }
 
+/** Como las pide el contrato: "Tina baja" y "tina-baja" son la misma etiqueta. */
+const normalizar = (etiquetas: string[]) =>
+  [...new Set(etiquetas.map((e) => palabras(e).join("-").slice(0, 40).replace(/-$/, "")).filter(Boolean))].slice(0, 12);
+
 type Identidad = Pick<DibujoComponente, "slug" | "tipo" | "etiquetas">;
 function esElMismo(a: Identidad, b: Identidad): boolean {
   if (a.slug === b.slug) return true;
@@ -121,7 +125,7 @@ export function crearIlustrador({ ia, galeria, topeDiario }: OpcionesIlustrador)
         const falla = queFalla(r.datos, encargo);
         if (!falla) {
           // Las etiquetas las decide el encargo, no la IA: con ellas se encuentra el dibujo la próxima vez.
-          const etiquetas = encargo.etiquetas.length ? [...new Set(encargo.etiquetas)] : r.datos.etiquetas;
+          const etiquetas = encargo.etiquetas.length ? encargo.etiquetas : r.datos.etiquetas;
           const componente = { ...r.datos, etiquetas };
           await galeria.guardarBorrador(componente);
           return { estado: "borrador", componente, grabada: r.grabada };
@@ -142,7 +146,8 @@ export function crearIlustrador({ ia, galeria, topeDiario }: OpcionesIlustrador)
     return yaExiste ? { estado: "reutilizado", componente: yaExiste } : enTurno(() => dibujar(encargo));
   }
 
-  async function ilustrar(encargo: Encargo, { pieza = "" }: { pieza?: string } = {}): Promise<Resultado> {
+  async function ilustrar(pedido: Encargo, { pieza = "" }: { pieza?: string } = {}): Promise<Resultado> {
+    const encargo = { ...pedido, etiquetas: normalizar(pedido.etiquetas) };
     if (prohibido(encargo, pieza))
       return { estado: "fallido", sustituto: encargo.sustituto, error: "La IA no dibuja la pieza, símbolos ni rostros" };
 

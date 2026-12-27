@@ -208,3 +208,50 @@ test("un_paso_reservado_no_sale_en_la_respuesta_publica", async () => {
     assert.equal(maestra.pasos[4].titulo, "Baño de esmalte");
   });
 });
+
+test("un_aviso_con_fecha_absurda_se_rechaza_sin_tumbar_el_servidor", async () => {
+  const { almacen, eventos } = almacenFake();
+  await conServidor(almacen, async (pedir) => {
+    for (const ocurrioEn of ["-000100-01-01T00:00:00Z", "0000-01-01T00:00:00Z", "1900-01-01T00:00:00Z", "2026-12-12T15:59:00Z"]) {
+      const r = await pedir("/api/lotes/1/eventos", comoMaestra({ tipo: "empezo", ocurrioEn }));
+      assert.equal(r.status, 400, ocurrioEn);
+      assert.equal((await r.json()).error.codigo, "fecha-anterior");
+    }
+    assert.equal(eventos.length, 5);
+    // Una fecha posterior al último aviso y no futura sí entra.
+    assert.equal((await pedir("/api/lotes/1/eventos", comoMaestra({ tipo: "empezo", ocurrioEn: "2026-12-20T15:00:00Z" }))).status, 201);
+  });
+});
+
+test("sin_la_clave_del_taller_no_se_dice_nada_del_cuerpo", async () => {
+  await conServidor(almacenFake().almacen, async (pedir) => {
+    const r = await pedir("/api/lotes/1/eventos", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ tipo: "volar" }) });
+    assert.equal(r.status, 401);
+    assert.equal((await r.json()).error.codigo, "falta-la-clave");
+  });
+});
+
+test("anular_y_corregir_la_fecha_de_un_aviso_sigue_funcionando", async () => {
+  const { almacen } = almacenFake();
+  await conServidor(almacen, async (pedir) => {
+    // Un aviso con el reloj del teléfono 4 minutos adelantado entra, y se puede anular enseguida.
+    const adelantado = new Date(AHORA.getTime() + 4 * 60_000).toISOString();
+    assert.equal((await pedir("/api/lotes/1/eventos", comoMaestra({ tipo: "empezo", ocurrioEn: adelantado }))).status, 201);
+    assert.equal((await pedir("/api/lotes/1/eventos", comoMaestra({ tipo: "anulado" }))).status, 201);
+    assert.equal((await (await pedir("/api/lotes/1")).json()).punto.pasoId, "secar");
+
+    // La maestra se equivocó de fecha: anula y vuelve a avisar con la buena, anterior a la equivocada.
+    assert.equal((await pedir("/api/lotes/1/eventos", comoMaestra({ tipo: "termino" }))).status, 201);
+    assert.equal((await pedir("/api/lotes/1/eventos", comoMaestra({ tipo: "anulado" }))).status, 201);
+    const corregido = await pedir("/api/lotes/1/eventos", comoMaestra({ tipo: "termino", ocurrioEn: "2026-12-21T18:00:00Z" }));
+    assert.equal(corregido.status, 201);
+    const lote = await (await pedir("/api/lotes/1")).json();
+    assert.deepEqual([lote.punto.estado, lote.punto.pasoId, lote.ultimaNoticia], ["en-pausa", "secar", "2026-12-21T18:00:00.000Z"]);
+
+    // Lo vigente sigue mandando: no se avisa nada anterior al último aviso que cuenta, ni con la misma fecha se rechaza.
+    assert.equal((await pedir("/api/lotes/1/eventos", comoMaestra({ tipo: "empezo", ocurrioEn: "2026-12-21T17:59:00Z" }))).status, 400);
+    assert.equal((await pedir("/api/lotes/1/eventos", comoMaestra({ tipo: "empezo", ocurrioEn: "2026-12-21T18:00:00Z" }))).status, 201);
+    // Una anulación con fecha absurda tampoco llega a la base.
+    assert.equal((await pedir("/api/lotes/1/eventos", comoMaestra({ tipo: "anulado", ocurrioEn: "1900-01-01T00:00:00Z" }))).status, 400);
+  });
+});

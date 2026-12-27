@@ -1123,3 +1123,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - Mi pieza deja oir al taller en cada paso (monta VozDelPaso, despues de ART-045 y ART-088)
 - **Verify:** `npm run build && npx tsx --test web/src/features/mi-pieza/*.test.ts && bash .uak/bin/design-lint`
+
+## ART-091 · Un doble toque en Aprobar el proceso no aprueba sin leer la confirmacion (follow-up of ART-030)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** ART-030
+- **Follow-up of:** ART-030
+- **Paths:** web/src/features/proceso/
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - Un doble toque en Aprobar el proceso no aprueba sin leer la confirmacion
+- **Verify:** `npm run build && npx tsx --test web/src/features/proceso/*.test.ts && bash .uak/bin/design-lint`

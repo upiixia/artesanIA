@@ -1,9 +1,9 @@
+import { citaExiste } from "../../../shared/reglas/reglas.js";
 import { ErrorDeIa } from "../ia/interfaces.js";
 import type { Ia } from "../ia/interfaces.js";
-import { citaExiste } from "../../../shared/reglas/reglas.js";
 import type { AlmacenProcesos, Biblioteca, PasoDeProceso, Proceso } from "./almacen.js";
 import { ErrorProceso } from "./errores.js";
-import { componentesPara, escenaPorDefecto, escenaValida, idDePaso, idsDePasos } from "./escenas.js";
+import { componentesPara, escenaPorDefecto, escenaValida, idDePaso, idsDePasos, MAXIMO_PASOS } from "./escenas.js";
 
 export type Dependencias = {
   almacen: AlmacenProcesos;
@@ -51,7 +51,7 @@ export async function crearProceso(d: Dependencias, { piezaId, relato }: { pieza
 
 /**
  * Pasa el relato a pasos y escenas. Si la IA está apagada o no responde, el proceso queda en borrador sin pasos:
- * la persona los agrega a mano. Nunca rellena lo que la persona no dijo.
+ * la persona los agrega a mano. Nunca rellena lo que la persona no dijo. Cada frase descartada deja una pregunta.
  */
 export async function generarProceso(d: Dependencias, id: number): Promise<void> {
   const proceso = await cargar(d, id);
@@ -67,8 +67,12 @@ export async function generarProceso(d: Dependencias, id: number): Promise<void>
     }
 
     const validos = propuestos.filter((p) => citaExiste(p.cita, proceso.relato));
+    const descartados = propuestos.filter((p) => !validos.includes(p));
+    const preguntas = descartados.map(
+      (p) => `No encontramos en el relato la frase para "${p.titulo}". ¿Qué se hace en ese paso? Corrígelo o quítalo.`,
+    );
     const ids = idsDePasos(validos.map((p) => p.titulo));
-    const pasos: PasoDeProceso[] = validos.map((p, i) => ({
+    const pasos: PasoDeProceso[] = validos.slice(0, MAXIMO_PASOS).map((p, i) => ({
       id: ids[i],
       orden: i,
       titulo: p.titulo,
@@ -80,8 +84,8 @@ export async function generarProceso(d: Dependencias, id: number): Promise<void>
 
     if (d.ia && pasos.length) {
       try {
-        const biblioteca = await d.biblioteca.aprobados();
-        const existentes = new Set(biblioteca.map((b) => b.slug));
+        const biblioteca = await d.biblioteca.aprobados(proceso.piezaId);
+        const tipos = new Map(biblioteca.map((b) => [b.slug, b.tipo] as const));
         const { datos } = await d.ia.dirigirEscenas({
           pasos: pasos.map(({ id: pid, titulo, cita }) => ({ id: pid, titulo, cita })),
           componentes: componentesPara(pasos, biblioteca),
@@ -89,14 +93,14 @@ export async function generarProceso(d: Dependencias, id: number): Promise<void>
         const porPaso = new Map(datos.escenas.map((e) => [e.pasoId, e.escena]));
         for (const paso of pasos) {
           const escena = porPaso.get(paso.id);
-          if (escena && escenaValida(escena, existentes)) paso.escena = escena;
+          if (escena && escenaValida(escena, tipos)) paso.escena = escena;
         }
       } catch (e) {
         if (!(e instanceof ErrorDeIa)) throw e;
       }
     }
 
-    await d.almacen.guardar({ ...proceso, estado: "borrador", pasos });
+    await d.almacen.guardar({ ...proceso, estado: "borrador", pasos }, preguntas);
   } catch (e) {
     // Un fallo que no es de la IA no puede dejar el proceso generando para siempre.
     await d.almacen.guardar({ ...proceso, estado: "borrador", pasos: [] });
@@ -113,6 +117,8 @@ export async function agregarPaso(d: Dependencias, id: number, { titulo, cita }:
   const proceso = await cargar(d, id);
   soloEditable(proceso);
   citaDelRelato(cita, proceso.relato);
+  if (proceso.pasos.length >= MAXIMO_PASOS)
+    throw new ErrorProceso("demasiados-pasos", 409, `Un proceso admite ${MAXIMO_PASOS} pasos como máximo.`);
   const ocupados = new Set(proceso.pasos.map((p) => p.id));
   proceso.pasos.push({
     id: idDePaso(titulo, ocupados),

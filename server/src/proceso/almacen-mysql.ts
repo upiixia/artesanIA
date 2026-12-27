@@ -72,10 +72,15 @@ export function almacenProcesosMysql(pool: Pool): AlmacenProcesos {
       };
     },
 
-    async guardar(proceso) {
+    async guardar(proceso, preguntasNuevas = []) {
       const conexion = await pool.getConnection();
       try {
         await conexion.beginTransaction();
+        // Bloquear la fila: si otra petición aprobó el proceso mientras esta editaba, no se pisa la aprobación.
+        const [actual] = await conexion.query<RowDataPacket[]>("SELECT estado FROM procesos WHERE id = ? FOR UPDATE", [proceso.id]);
+        if (!actual.length) throw new ErrorProceso("no-encontrado", 404, "No existe ese proceso. Revisa el enlace.");
+        if (actual[0].estado === "aprobado" && proceso.estado !== "aprobado")
+          throw new ErrorProceso("proceso-aprobado", 409, "Este proceso ya está aprobado y no se edita.");
         await conexion.query("UPDATE procesos SET estado = ? WHERE id = ?", [proceso.estado, proceso.id]);
         await conexion.query("DELETE FROM pasos WHERE proceso_id = ?", [proceso.id]);
         if (proceso.pasos.length)
@@ -85,6 +90,8 @@ export function almacenProcesosMysql(pool: Pool): AlmacenProcesos {
               proceso.id, p.orden, p.id, p.titulo, p.cita, p.duracionDicha, p.reservado ? 1 : 0, JSON.stringify(p.escena),
             ])],
           );
+        for (const texto of preguntasNuevas)
+          await conexion.query("INSERT INTO preguntas (proceso_id, texto, estado) VALUES (?, ?, 'pendiente')", [proceso.id, texto]);
         await conexion.commit();
       } catch (e) {
         await conexion.rollback();
@@ -114,14 +121,22 @@ export function almacenProcesosMysql(pool: Pool): AlmacenProcesos {
 /** La biblioteca común aprobada. Un dibujo que no cumple el contrato no se ofrece a la IA. */
 export function bibliotecaMysql(pool: Pool): Biblioteca {
   return {
-    async aprobados() {
+    async aprobados(piezaId) {
+      // Primero los del espacio de la pieza (espacio_id no vacío): si un slug choca con uno común, gana el del espacio.
       const [filas] = await pool.query<RowDataPacket[]>(
-        "SELECT datos FROM componentes WHERE estado = 'aprobado' AND espacio_id IS NULL ORDER BY slug",
+        `SELECT c.datos, c.slug FROM componentes c
+         WHERE c.estado = 'aprobado' AND (c.espacio_id IS NULL OR c.espacio_id = (
+           SELECT t.espacio_id FROM piezas p JOIN talleres t ON t.id = p.taller_id WHERE p.id = ?))
+         ORDER BY c.slug, (c.espacio_id IS NULL)`,
+        [piezaId],
       );
+      const vistos = new Set<string>();
       const dibujos: Dibujo[] = [];
       for (const f of filas) {
+        if (vistos.has(f.slug)) continue;
         const r = Componente.safeParse(comoObjeto(f.datos));
         if (r.success) dibujos.push(r.data);
+        vistos.add(f.slug);
       }
       return dibujos;
     },

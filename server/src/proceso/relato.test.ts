@@ -6,6 +6,7 @@ import { citaExiste } from "../../../shared/reglas/reglas.js";
 import { crearMotorGrabado } from "../ia/fakes.js";
 import { crearIa } from "../ia/proveedor.js";
 import type { Motor, Uso } from "../ia/interfaces.js";
+import { componentesPara } from "./escenas.js";
 import { crearAlmacenMemoria } from "./almacen-memoria.js";
 import { agregarPaso, aprobarProceso, crearProceso, editarPaso, generarProceso, leerProceso, type Dependencias } from "./servicio.js";
 
@@ -142,4 +143,101 @@ test("un_proceso_aprobado_no_se_edita", async () => {
 
   await assert.rejects(editarPaso(deps, creado.id, antes!.pasos[0].id, { titulo: "Otro titulo" }), { codigo: "proceso-aprobado" });
   await assert.rejects(agregarPaso(deps, creado.id, { titulo: "Extra", cita: "Primero amaso el barro" }), { codigo: "proceso-aprobado" });
+});
+
+test("un_paso_descartado_deja_una_pregunta_pendiente", async () => {
+  const deps: Dependencias = {
+    almacen: crearAlmacenMemoria(),
+    biblioteca,
+    ia: crearIa({
+      motor: motorCon({
+        "extraer-pasos": { pasos: [{ titulo: "Hornear", cita: "Lo horneo a mil grados en el patio", duracionDicha: null }] },
+      }),
+    }),
+  };
+  const creado = await crearProceso(deps, { piezaId: 1, relato });
+  await generarProceso(deps, creado.id);
+  const preguntas = await deps.almacen.preguntas(creado.id);
+
+  assert.equal(preguntas.length, 1);
+  assert.equal(preguntas[0].estado, "pendiente");
+  assert.match(preguntas[0].texto, /"Hornear"/);
+});
+
+test("una_escena_sin_su_sustituto_en_capas_no_se_guarda", async () => {
+  const deps: Dependencias = {
+    almacen: crearAlmacenMemoria(),
+    biblioteca,
+    ia: crearIa({
+      motor: motorCon({
+        "extraer-pasos": { pasos: [{ titulo: "Pintar de azul", cita: "la pinto de azul con pincel", duracionDicha: null }, { titulo: "Amasar el barro", cita: "Primero amaso el barro para sacarle el aire", duracionDicha: null }] },
+        "dirigir-escenas": {
+          escenas: [
+            {
+              pasoId: "pintar-de-azul",
+              escena: escena([{ slug: "pincel-de-hule", tipo: "herramienta", descripcion: "Pincel de hule para esmaltar", sustituto: "pincel" }], []),
+            },
+            { pasoId: "amasar-el-barro", escena: escena([], [{ componente: "mesa", x: 68, y: 66, movimiento: { tipo: "fijo" } }]) },
+          ],
+        },
+      }),
+    }),
+  };
+  const creado = await crearProceso(deps, { piezaId: 1, relato });
+  await generarProceso(deps, creado.id);
+  const pasos = (await leerProceso(deps, creado.id))!.pasos;
+
+  assert.equal(pasos.length, 2);
+  assert.deepEqual(pasos[0].escena.capas, [], "sin el sustituto en capas, se usa la escena por defecto");
+  assert.equal(pasos[0].escena.faltantes.length, 0);
+  assert.equal(pasos[1].escena.capas.length, 1, "la escena válida del otro paso sí entra");
+});
+
+test("una_escena_con_un_componente_inexistente_no_se_guarda", async () => {
+  const deps: Dependencias = {
+    almacen: crearAlmacenMemoria(),
+    biblioteca,
+    ia: crearIa({
+      motor: motorCon({
+        "extraer-pasos": { pasos: [{ titulo: "Amasar el barro", cita: "Primero amaso el barro para sacarle el aire", duracionDicha: null }, { titulo: "Pintar de azul", cita: "la pinto de azul con pincel", duracionDicha: null }] },
+        "dirigir-escenas": {
+          escenas: [
+            { pasoId: "amasar-el-barro", escena: escena([], [{ componente: "dragon-de-fuego", x: 10, y: 10, movimiento: { tipo: "fijo" } }]) },
+            { pasoId: "pintar-de-azul", escena: escena([], [{ componente: "pincel", x: 60, y: 50, movimiento: { tipo: "fijo" } }]) },
+          ],
+        },
+      }),
+    }),
+  };
+  const creado = await crearProceso(deps, { piezaId: 1, relato });
+  await generarProceso(deps, creado.id);
+  const pasos = (await leerProceso(deps, creado.id))!.pasos;
+
+  assert.equal(pasos.length, 2);
+  assert.deepEqual(pasos[0].escena.capas, []);
+  assert.equal(pasos[1].escena.capas.length, 1);
+});
+
+test("el_fondo_siempre_se_ofrece_a_la_ia_y_los_demas_comparten_etiqueta", () => {
+  const pasos = [
+    { titulo: "Amasar el barro", cita: "Primero amaso el barro para sacarle el aire" },
+    { titulo: "Pintar de azul", cita: "la pinto de azul con pincel" },
+  ];
+  const elegidos = componentesPara(pasos, BIBLIOTECA);
+  const slugs = elegidos.map((c) => c.slug);
+
+  assert.ok(slugs.includes("taller-interior"), "hay al menos un fondo para la escena");
+  assert.ok(slugs.includes("patio"));
+  assert.ok(elegidos.length <= 40);
+  for (const c of elegidos.filter((c) => c.tipo !== "fondo"))
+    assert.ok(c.etiquetas.some((e) => `${pasos[0].titulo} ${pasos[0].cita} ${pasos[1].titulo} ${pasos[1].cita}`.toLowerCase().includes(e.replace(/-/g, " "))), c.slug);
+});
+
+test("un_proceso_no_pasa_de_14_pasos", async () => {
+  const deps: Dependencias = { almacen: crearAlmacenMemoria(), biblioteca, ia: null };
+  const creado = await crearProceso(deps, { piezaId: 1, relato });
+  await generarProceso(deps, creado.id);
+  for (let i = 0; i < 14; i++) await agregarPaso(deps, creado.id, { titulo: `Paso ${i + 1}`, cita: "Primero amaso el barro" });
+
+  await assert.rejects(agregarPaso(deps, creado.id, { titulo: "Paso 15", cita: "Primero amaso el barro" }), { codigo: "demasiados-pasos" });
 });

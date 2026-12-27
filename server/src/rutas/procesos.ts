@@ -1,6 +1,7 @@
 import { Router, type NextFunction, type Request, type Response } from "express";
 import type { Pool } from "mysql2/promise";
 import { z } from "zod";
+import { limitar } from "../seguridad/limitar.js";
 import { bibliotecaMysql, almacenProcesosMysql } from "../proceso/almacen-mysql.js";
 import type { PasoDeProceso, Proceso } from "../proceso/almacen.js";
 import { ErrorProceso } from "../proceso/errores.js";
@@ -67,7 +68,8 @@ export function rutaProcesos(d: Dependencias | null): Router {
     return r.success ? r.data : null;
   };
 
-  ruta.post("/procesos", conDeps(async (deps, req, res) => {
+  // Cada alta gasta IA de paga: se limita por IP, como la transcripción.
+  ruta.post("/procesos", limitar({ ventanaMs: 60_000, maximo: 10 }), conDeps(async (deps, req, res) => {
     const cuerpo = NuevoProceso.safeParse(req.body);
     if (!cuerpo.success) return error(res, 400, "datos-invalidos", "Revisa la pieza y el relato: el relato va en texto de hasta 5000 caracteres.");
     const creado = await crearProceso(deps, cuerpo.data);

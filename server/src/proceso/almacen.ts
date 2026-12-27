@@ -40,12 +40,15 @@ export interface AlmacenProcesos {
   /** Crea el proceso en estado `generando`, con la siguiente versión de la pieza. */
   crear(piezaId: number, relato: string): Promise<Proceso>;
   leer(id: number): Promise<Proceso | null>;
-  /** Reemplaza el estado y la lista completa de pasos. */
-  guardar(proceso: Proceso): Promise<void>;
+  /**
+   * Reemplaza el estado y la lista completa de pasos, y agrega las preguntas nuevas, todo junto.
+   * Si la base ya dice `aprobado`, no vuelve a escribir: rechaza con `proceso-aprobado`.
+   */
+  guardar(proceso: Proceso, preguntasNuevas?: string[]): Promise<void>;
   preguntas(id: number): Promise<Pregunta[]>;
 }
 
-/** La biblioteca de dibujos aprobados que puede usar una escena. */
+/** Los dibujos aprobados que puede usar una escena de la pieza: la biblioteca común y los de su espacio. */
 export interface Biblioteca {
-  aprobados(): Promise<readonly Dibujo[]>;
+  aprobados(piezaId: number): Promise<readonly Dibujo[]>;
 }

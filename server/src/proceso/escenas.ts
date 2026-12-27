@@ -1,9 +1,11 @@
 import type { Dibujo, Escena, PasoDeProceso } from "./almacen.js";
 
-/** Fondo de respaldo cuando no hay escena dicha por la IA: existe en la biblioteca base. */
+/** Fondo de respaldo cuando no hay escena válida de la IA: existe en la biblioteca base. */
 export const FONDO_POR_DEFECTO = "taller-interior";
-/** Tope de componentes que se le pasan a la IA: IDEA.md §6.4 y la entrada de `dirigir-escenas`. */
+/** Tope de componentes que se le pasan a la IA: IDEA.md §5.3 y la entrada de `dirigir-escenas`. */
 export const MAXIMO_COMPONENTES = 40;
+/** Tope de pasos de un proceso: el contrato de §6.1. */
+export const MAXIMO_PASOS = 14;
 
 /** Escena sin movimiento y sin faltantes: la pieza aún no aparece. Es lo único que el código pone por su cuenta. */
 export const escenaPorDefecto = (): Escena => ({
@@ -39,29 +41,38 @@ export function idsDePasos(titulos: string[]): string[] {
   });
 }
 
-/** Los dibujos aprobados con alguna etiqueta que aparece en el título o la cita de algún paso, los más parecidos primero. */
+/**
+ * Lo que se le pasa a la IA para dirigir: todos los fondos aprobados (una escena siempre necesita uno)
+ * y los demás dibujos que comparten alguna etiqueta con el título o la cita de un paso. 40 como máximo.
+ */
 export function componentesPara(pasos: Pick<PasoDeProceso, "titulo" | "cita">[], biblioteca: readonly Dibujo[]) {
   const texto = ` ${plano(pasos.map((p) => `${p.titulo} ${p.cita}`).join(" "))} `;
-  const puntaje = (d: Dibujo) => d.etiquetas.filter((e) => texto.includes(` ${e.replace(/-/g, " ")} `)).length;
-  return biblioteca
-    .map((d) => ({ d, n: puntaje(d) }))
+  const coincidencias = (d: Dibujo) => d.etiquetas.filter((e) => texto.includes(` ${e.replace(/-/g, " ")} `)).length;
+  const fondos = biblioteca.filter((d) => d.tipo === "fondo");
+  const otros = biblioteca
+    .filter((d) => d.tipo !== "fondo")
+    .map((d) => ({ d, n: coincidencias(d) }))
     .filter((x) => x.n > 0)
     .sort((a, b) => b.n - a.n || a.d.slug.localeCompare(b.d.slug))
-    .slice(0, MAXIMO_COMPONENTES)
-    .map(({ d }) => ({
-      slug: d.slug,
-      tipo: d.tipo,
-      descripcion: d.descripcion,
-      etiquetas: d.etiquetas,
-      ancho: d.ancho,
-      alto: d.alto,
-      numeroDeCuadros: d.cuadros.length,
-    }));
+    .map((x) => x.d);
+  return [...fondos, ...otros].slice(0, MAXIMO_COMPONENTES).map((d) => ({
+    slug: d.slug,
+    tipo: d.tipo,
+    descripcion: d.descripcion,
+    etiquetas: d.etiquetas,
+    ancho: d.ancho,
+    alto: d.alto,
+    numeroDeCuadros: d.cuadros.length,
+  }));
 }
 
-/** Solo entra si cada dibujo que usa (fondo, capas y sustitutos) existe en la biblioteca aprobada. */
-export function escenaValida(escena: Escena, existentes: ReadonlySet<string>): boolean {
-  const usados = [escena.fondo, ...escena.capas.map((c) => c.componente), ...escena.faltantes.map((f) => f.sustituto)];
-  return usados.every((slug) => existentes.has(slug));
+/**
+ * Una escena entra solo si: el fondo es de tipo `fondo`; cada dibujo que usa existe en la biblioteca aprobada;
+ * cada faltante tiene un sustituto que existe y que sí aparece en `capas` (A8); y el faltante no es un dibujo que ya existe.
+ */
+export function escenaValida(escena: Escena, biblioteca: ReadonlyMap<string, Dibujo["tipo"]>): boolean {
+  if (biblioteca.get(escena.fondo) !== "fondo") return false;
+  if (!escena.capas.every((c) => biblioteca.has(c.componente))) return false;
+  const enCapas = new Set(escena.capas.map((c) => c.componente));
+  return escena.faltantes.every((f) => biblioteca.has(f.sustituto) && enCapas.has(f.sustituto) && !biblioteca.has(f.slug));
 }
-

@@ -1,9 +1,10 @@
+import { ErrorProceso } from "./errores.js";
 import type { AlmacenProcesos, Pregunta, Proceso } from "./almacen.js";
 
 /** Fake en memoria con la misma interfaz que el almacén de MySQL. Sirve para las pruebas, sin red ni base. */
 export function crearAlmacenMemoria(): AlmacenProcesos {
   const procesos = new Map<number, Proceso>();
-  const preguntas = new Map<number, Pregunta[]>(); // sin filas: la pregunta llega de la base cuando exista
+  const preguntas = new Map<number, Pregunta[]>();
   let siguiente = 1;
 
   const copia = (p: Proceso): Proceso => structuredClone(p);
@@ -19,9 +20,16 @@ export function crearAlmacenMemoria(): AlmacenProcesos {
       const p = procesos.get(id);
       return p ? copia(p) : null;
     },
-    async guardar(proceso) {
-      if (!procesos.has(proceso.id)) throw new Error(`No existe el proceso ${proceso.id}`);
+    async guardar(proceso, nuevas = []) {
+      const actual = procesos.get(proceso.id);
+      if (!actual) throw new Error(`No existe el proceso ${proceso.id}`);
+      if (actual.estado === "aprobado" && proceso.estado !== "aprobado")
+        throw new ErrorProceso("proceso-aprobado", 409, "Este proceso ya está aprobado y no se edita.");
       procesos.set(proceso.id, copia(proceso));
+      const lista = preguntas.get(proceso.id) ?? [];
+      for (const texto of nuevas)
+        lista.push({ id: lista.length + 1, texto, fuenteTitulo: null, fuenteUrl: null, respuesta: null, estado: "pendiente" });
+      preguntas.set(proceso.id, lista);
     },
     async preguntas(id) {
       return (preguntas.get(id) ?? []).map((p) => ({ ...p }));

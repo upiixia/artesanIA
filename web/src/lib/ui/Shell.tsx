@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 export type Entrada = { id: string; texto: string; activa?: boolean; onElegir: () => void };
 
@@ -12,20 +12,32 @@ export function Marca() {
 }
 
 /**
- * Barra de vistas. En escritorio, píldoras en la cabecera. En 390 px, una barra fija abajo con cinco
- * entradas que se reparten el ancho (360 px también). Desde la sexta, la barra se desplaza en horizontal.
+ * Barra de vistas. En escritorio, píldoras en la cabecera. En 390 y 360 px, una barra fija abajo donde
+ * caben seis entradas: cada una mide lo que pide su palabra más larga. Si no caben, la barra se desplaza y
+ * la vista activa queda siempre a la vista.
  */
 export function BarraVistas({ entradas }: { entradas: Entrada[] }) {
+  const lista = useRef<HTMLUListElement>(null);
+  const activa = entradas.find((e) => e.activa)?.id;
+  useEffect(() => {
+    // Se mueve solo la barra: scrollIntoView también movería la página.
+    const barra = lista.current;
+    const boton = barra?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!barra || !boton) return;
+    const b = barra.getBoundingClientRect();
+    const a = boton.getBoundingClientRect();
+    barra.scrollLeft += a.left + a.width / 2 - (b.left + b.width / 2);
+  }, [activa, entradas.length]);
   return (
-    <nav aria-label="Vistas" className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface md:static md:border-t-0 md:bg-transparent">
-      <ul className="mx-auto flex max-w-[1200px] gap-1 overflow-x-auto p-2 md:justify-start md:gap-2 md:p-0">
+    <nav aria-label="Vistas" className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface md:static md:min-w-0 md:border-t-0 md:bg-transparent">
+      <ul ref={lista} className="mx-auto flex max-w-[1200px] gap-0.5 overflow-x-auto px-1 py-2 md:justify-start md:gap-1 md:p-0 lg:gap-2">
         {entradas.map((e) => (
-          <li key={e.id} className="min-w-[64px] flex-1 md:min-w-0 md:flex-none">
+          <li key={e.id} className="flex-auto md:flex-none">
             <button
               type="button"
               aria-current={e.activa ? "page" : undefined}
               onClick={e.onElegir}
-              className={`min-h-[48px] w-full rounded-[var(--radius-md)] px-1 text-[16px] leading-tight font-semibold text-balance md:w-auto md:whitespace-nowrap md:px-4 md:text-base md:leading-normal ${
+              className={`min-h-[48px] w-full min-w-[48px] rounded-[var(--radius-md)] px-1 text-[16px] leading-tight font-semibold text-balance md:w-auto md:whitespace-nowrap md:px-2 lg:px-4 md:text-base md:leading-normal ${
                 e.activa ? "bg-surface text-text shadow-[inset_0_-4px_0_var(--color-amber)]" : "text-text-2 hover:text-text"
               }`}
             >

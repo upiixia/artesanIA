@@ -162,3 +162,41 @@ test("al_reordenar_los_pasos_cada_uno_conserva_su_escena_grabada", async () => {
   const aviso = { aviso: "ya metí las jarras al horno", pasos: movidos };
   assert.deepEqual((await ia.reconocerPaso(aviso)).datos, { pasoId: pasos[3].id });
 });
+
+test("con_demo_mode_el_relato_del_tapete_contesta_con_sus_propias_grabaciones", async () => {
+  const lana = demo("relato-tapete.txt").trim();
+  type Dicho = { titulo: string; cita: string; duracionDicha: string | null };
+  const extraccion: Dicho[] = JSON.parse(demo("tapete/extraer-pasos.json")).salida.pasos;
+  const direccion: { pasoId: string; escena: unknown }[] = JSON.parse(demo("tapete/dirigir-escenas.json")).salida.escenas;
+  const conReal = () => assert.fail("con DEMO_MODE=1 no se crea el motor real");
+  const ia = crearIa({ motor: elegirMotor({ IA_API_KEY: "llave-de-prueba", DEMO_MODE: "1" }, conReal) });
+
+  const extraidos = await ia.extraerPasos({ relato: lana });
+  assert.deepEqual(extraidos, { datos: { pasos: extraccion }, grabada: true });
+  for (const p of extraidos.datos.pasos) assert.ok(citaExiste(p.cita, lana), p.cita);
+
+  // Como los manda el proceso: con los ids grabados, con otros ids y en otro orden.
+  const tejido = extraccion.map((p, i) => ({ id: direccion[i].pasoId, titulo: p.titulo, cita: p.cita }));
+  assert.deepEqual((await ia.dirigirEscenas({ pasos: tejido, componentes: [] })).datos.escenas, direccion);
+
+  const propios = tejido.map((p, i) => ({ ...p, id: `paso-${i + 1}` }));
+  assert.deepEqual(
+    (await ia.dirigirEscenas({ pasos: propios, componentes: [] })).datos.escenas,
+    direccion.map((e, i) => ({ pasoId: propios[i].id, escena: e.escena })),
+  );
+
+  const movidos = [tejido[1], tejido[0], ...tejido.slice(2).reverse()];
+  const { escenas } = (await ia.dirigirEscenas({ pasos: movidos, componentes: [] })).datos;
+  for (const e of direccion) assert.deepEqual(escenas.find((x) => x.pasoId === e.pasoId), e, e.pasoId);
+
+  // Del tapete no hay aviso ni preguntas grabadas: no se contesta con las de la cerámica ni se inventan.
+  const aviso = { aviso: "ya metí las jarras al horno", pasos: tejido };
+  assert.deepEqual(await ia.reconocerPaso(aviso), { datos: { pasoId: null }, grabada: true });
+  const sobre = (texto: string) => ({ relato: texto, dichos: [], paginas: "", yaPreguntadas: [] });
+  assert.deepEqual(await ia.generarPreguntas(sobre(lana)), { datos: { preguntas: [] }, grabada: true });
+  assert.equal((await ia.generarPreguntas(sobre(relato))).datos.preguntas.length, 1);
+
+  // Un relato que no es el del tapete sigue contestando con la jarra.
+  const otro = (await ia.extraerPasos({ relato: "Hoy no conté cómo trabajo." })).datos.pasos;
+  assert.deepEqual(otro.map((p) => p.titulo), pasos.map((p) => p.titulo));
+});

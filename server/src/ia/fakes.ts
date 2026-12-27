@@ -2,7 +2,8 @@ import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { Motor } from "./interfaces.js";
+import { citaExiste } from "../../../shared/reglas/reglas.js";
+import type { Motor, Uso } from "./interfaces.js";
 
 export const MODELO_GRABADO = "respuesta-grabada";
 
@@ -15,8 +16,34 @@ function carpetaRespuestas(): string {
   }
 }
 
-const leerGrabada = async (uso: string) =>
-  JSON.parse(await readFile(path.join(carpetaRespuestas(), `${uso}.json`), "utf8")).salida;
+const leerGrabada = async (uso: string, carpeta = "respuestas") =>
+  JSON.parse(await readFile(path.join(carpetaRespuestas(), "..", carpeta, `${uso}.json`), "utf8")).salida;
+
+/** Del tapete se reconoce su relato por las frases grabadas, y sus pasos por la frase o por el id. */
+async function esDelTapete(entrada: unknown): Promise<boolean> {
+  const { relato, pasos } = entrada as { relato?: string; pasos?: { id: string; cita?: string }[] };
+  if (relato === undefined && !pasos) return false;
+  const citas: string[] = (await leerGrabada("extraer-pasos", "tapete")).pasos.map((p: { cita: string }) => p.cita);
+  if (relato !== undefined) return citas.some((cita) => citaExiste(cita, relato));
+  const escenas: { pasoId: string }[] = (await leerGrabada("dirigir-escenas", "tapete")).escenas;
+  const ids = escenas.map((e) => e.pasoId);
+  return pasos!.some((p) => ids.includes(p.id) || citas.includes(p.cita ?? ""));
+}
+
+/** Lo que se contesta del tapete en los usos que no tienen grabación suya: nada. Nunca lo de la cerámica. */
+const SIN_GRABACION_DEL_TAPETE: Partial<Record<Uso, unknown>> = {
+  "reconocer-paso": { pasoId: null },
+  "generar-preguntas": { preguntas: [] },
+};
+
+/** La grabación que toca: la del tapete si la entrada es suya y, si no, la de `demo/respuestas/`. */
+async function grabacion(uso: Uso, entrada: unknown): Promise<unknown> {
+  const tieneLaSuya = uso === "extraer-pasos" || uso === "dirigir-escenas";
+  if ((tieneLaSuya || uso in SIN_GRABACION_DEL_TAPETE) && (await esDelTapete(entrada))) {
+    return tieneLaSuya ? leerGrabada(uso, "tapete") : SIN_GRABACION_DEL_TAPETE[uso];
+  }
+  return leerGrabada(uso);
+}
 
 /**
  * La grabación nombra los pasos a su manera y cada proceso a la suya. Si el proceso trae la misma cantidad
@@ -37,11 +64,11 @@ async function conLosIdsDados(uso: string, entrada: unknown, salida: unknown): P
   return { ...(salida as object), escenas: escenas.map((e) => ({ ...e, pasoId: propio(e.pasoId) })) };
 }
 
-/** Contesta siempre lo mismo por uso: la respuesta de `demo/respuestas/<uso>.json`. No usa la red. */
+/** Contesta con lo grabado en `demo/`: la jarra, o el tapete si la entrada es del tapete. No usa la red. */
 export const crearMotorGrabado = (): Motor => ({
   grabado: true,
   modelo: () => MODELO_GRABADO,
   async llamar(uso, entrada) {
-    return { salida: await conLosIdsDados(uso, entrada, await leerGrabada(uso)), tokens: null };
+    return { salida: await conLosIdsDados(uso, entrada, await grabacion(uso, entrada)), tokens: null };
   },
 });

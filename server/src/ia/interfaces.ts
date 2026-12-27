@@ -33,7 +33,10 @@ export type Entradas = {
   "dirigir-escenas": {
     pasos: { id: string; titulo: string; cita: string }[];
     /** Solo aprobados con etiquetas en común con el paso, 40 como máximo. */
-    componentes: Pick<DibujoComponente, "slug" | "tipo" | "descripcion" | "etiquetas" | "ancho" | "alto">[];
+    componentes: (Pick<DibujoComponente, "slug" | "tipo" | "descripcion" | "etiquetas" | "ancho" | "alto"> & {
+      /** Cuántos cuadros tiene: con uno solo no hay movimiento de "cuadros". */
+      numeroDeCuadros: number;
+    })[];
   };
   "dibujar-componente": Pick<Faltante, "slug" | "tipo" | "descripcion"> & {
     ancho: number;
@@ -60,7 +63,11 @@ export interface ReconocedorDePaso { reconocerPaso: Llamar<"reconocer-paso"> }
 export interface Ia
   extends Transcriptor, ExtractorDePasos, DirectorDeEscenas, Ilustrador, RevisorDeDibujos, ReconocedorDePaso {}
 
-/** Quien contesta: un modelo real o las respuestas grabadas. Su salida no es de fiar hasta que valida. */
+/**
+ * Quien contesta: un modelo real o las respuestas grabadas. Su salida no es de fiar hasta que valida.
+ * `grabada`: un motor real contestó ese uso con una grabación.
+ * `error`: hubo respuesta, y se cobró, pero no sirve.
+ */
 export interface Motor {
   readonly grabado: boolean;
   modelo(uso: Uso): string;
@@ -68,7 +75,7 @@ export interface Motor {
     uso: U,
     entrada: Entradas[U],
     senal: AbortSignal,
-  ): Promise<{ salida: unknown; tokens: number | null }>;
+  ): Promise<{ salida: unknown; tokens: number | null; grabada?: boolean; error?: ErrorDeIa }>;
 }
 
 /** Una fila de `llamadas_ia`. No lleva lo que dijo la persona ni lo que contestó el modelo. */

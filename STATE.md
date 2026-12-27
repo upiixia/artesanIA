@@ -1,7 +1,7 @@
 # STATE
 
 Phase: execution
-Updated: 1798360104
+Updated: 1798360119
 AVAILABLE: ART-034 ART-047 
 CLAIMED: ART-037 ART-045 ART-083 ART-085 ART-086 
 BLOCKED: -
@@ -17,7 +17,7 @@ ART-044 | REVIEW | mauro-3 | until 1798374212
 ART-045 | CLAIMED | omar-5 | until 1798361197
 ART-069 | REVIEW | mauro-4 | until 1798374089
 ART-070 | REVIEW | mauro-5 | until 1798372318
-ART-083 | CLAIMED | cristopher-32 | until 1798359859 (EXPIRED: release --expired --read-summary TOKEN)
+ART-083 | CLAIMED | mauro-1 | until 1798362819
 ART-084 | REVIEW | joahan-7 | until 1798372469
 ART-085 | CLAIMED | mauro-5 | until 1798362330
 ART-086 | CLAIMED | mauro-2 | until 1798361552

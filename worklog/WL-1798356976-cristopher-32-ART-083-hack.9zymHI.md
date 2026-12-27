@@ -11,3 +11,4 @@
 ## History
 - 1798356976 | CLAIMED | cristopher-32 | claim; next: vistaPieza entrega dibujos aprobados | Harness: unknown | Model: unknown
 - 1798357159 | CLAIMED | cristopher-32 | checkpoint; next: cuando ART-073 este en main: vistaPieza entrega los dibujos aprobados a la vista | Harness: unknown | Model: unknown
+- 1798360119 | CLAIMED | mauro-1 | handover; cristopher-32 → mauro-1 by mauro-1 | Harness: claude-code | Model: claude-opus-5-6

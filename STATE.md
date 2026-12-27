@@ -1,7 +1,7 @@
 # STATE
 
 Phase: execution
-Updated: 1798355427
+Updated: 1798355475
 AVAILABLE: ART-034 ART-037 ART-044 ART-045 ART-047 ART-069 ART-076 ART-078 
 CLAIMED: ART-030 ART-068 ART-070 ART-077 
 BLOCKED: -
@@ -21,15 +21,15 @@ ART-068 | CLAIMED | cris-terminal-3 | until 1798357831
 ART-070 | CLAIMED | mauro-5 | until 1798356443
 ART-071 | REVIEW | cristopher-27 | until 1798369777
 ART-073 | REVIEW | cris-terminal-1 | until 1798369570
-ART-077 | CLAIMED | cris-terminal-2 | until 1798357917
+ART-077 | CLAIMED | cris-terminal-2 | until 1798358175
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1798353238 | ART-080 | follow-up of ART-026 by cristopher-25: Una respuesta grabada siempre se dice grabada al interpretar un aviso | Why: same Paths, no scope change
 - 1798354118 | plan --amend | joahan/joahan | amended: ART-014 | Why: scope or criteria fixed before review
 - 1798355131 | ART-068 | enBarra=false; se llega por /avisos/<clave> o /avisos?pieza=<id> | Why: la barra ya tiene sus 6 vistas
 - 1798355170 | ART-073 | piezas.ts fuera de Paths: no se toca | Why: Paths
 - 1798355217 | ART-077 | enBarra=false; se abre en /permisos/<id>; retirar siempre confirma | Why: barra ya llena; publicar:false retira todas las versiones
+- 1798355475 | ART-077 | sin cambio | Why: P1: dos botones rellenos
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.

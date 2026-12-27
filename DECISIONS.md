@@ -59,3 +59,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1798355131 | ART-068 | enBarra=false; se llega por /avisos/<clave> o /avisos?pieza=<id> | Why: la barra ya tiene sus 6 vistas
 - 1798355170 | ART-073 | piezas.ts fuera de Paths: no se toca | Why: Paths
 - 1798355217 | ART-077 | enBarra=false; se abre en /permisos/<id>; retirar siempre confirma | Why: barra ya llena; publicar:false retira todas las versiones
+- 1798355475 | ART-077 | sin cambio | Why: P1: dos botones rellenos

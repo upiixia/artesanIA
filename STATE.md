@@ -1,7 +1,7 @@
 # STATE
 
 Phase: execution
-Updated: 1798351815
+Updated: 1798351883
 AVAILABLE: (20; last 12) ... ART-037 ART-042 ART-043 ART-044 ART-045 ART-046 ART-047 ART-067 ART-068 ART-069 ART-070 ART-071 
 CLAIMED: ART-005 ART-033 ART-035 ART-039 
 BLOCKED: -
@@ -10,7 +10,7 @@ INTEGRATED: (38; last 12) ... ART-048 ART-049 ART-050 ART-051 ART-052 ART-060 AR
 CANCELLED: -
 
 Claims (first 24; status --task ID shows detail):
-ART-005 | CLAIMED | joahan-4 | until 1798351863
+ART-005 | CLAIMED | joahan-4 | until 1798351863 (EXPIRED: release --expired --read-summary TOKEN)
 ART-026 | REVIEW | mauro-4 | until 1798365832
 ART-032 | REVIEW | mauro-1 | until 1798366215
 ART-033 | CLAIMED | mauro-3 | until 1798353186
@@ -19,11 +19,11 @@ ART-039 | CLAIMED | mauro-5 | until 1798353449
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1798350601 | plan --amend | mauro/mauro | amended: ART-033 Paths: server/src/preguntas/, server/src/rutas/preguntas.ts → server/src/preguntas/, server/src/rutas/preguntas.ts, s
-- 1798350624 | plan | mauro/mauro | tasks added: ART-070 ART-071 | Why: backlog without PR (Plan-Channel: claims)
 - 1798351091 | extend ART-039 | mauro-5 | +server/src/db/migraciones/indice.ts | Why: registrar la migracion 003 que guarda la foto
 - 1798351104 | extend ART-033 | mauro-3 | +server/src/ia/proveedor.ts | Why: el uso nuevo generar-preguntas necesita una línea en crearIa y sin ella no compila
 - 1798351326 | extend ART-035 | mauro-2 | +server/src/db/consultas-lotes.ts | Why: registrarEvento crea los avisos en la misma transacción que guarda el último paso
+- 1798351883 | deadline lease/ART-005/1798351863 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
+- 1798351883 | deadline abandoned/ART-005.lease/1798351863 | ABANDONED | ART-005 abandoned: lease expired 0 min ago; Claim kept, nothing released.
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.

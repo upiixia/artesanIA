@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import { test } from "node:test";
 import { crearApp } from "../app.js";
-import type { AlmacenLotes, ApartadoDeLote, DatosLote, EventoDeLote } from "../db/consultas-lotes.js";
+import { dibujosVigentes, type AlmacenLotes, type ApartadoDeLote, type DatosLote, type Dibujo, type EventoDeLote } from "../db/consultas-lotes.js";
 import { rutaLotes, vistaPublica } from "./lotes.js";
 import { rutaMiPieza } from "./mi-pieza.js";
 
@@ -283,4 +283,81 @@ test("un_paso_reservado_no_dice_cual_es_en_el_lote_ni_en_mi_pieza", async () => 
   });
   const lote = (await almacen.lote(1))!;
   assert.ok(!JSON.stringify(vistaPublica(lote)).includes(secreto), "Mi pieza usa esta misma vista");
+});
+
+const dibujo = (slug: string): Dibujo => ({
+  slug, tipo: "objeto", descripcion: `Dibujo de ${slug}`, etiquetas: [slug], ancho: 4, alto: 4,
+  paleta: ["#aa5533"], cuadros: [["0000", "0..0", "0..0", "0000"]],
+});
+
+/** El lote de la semilla con dibujos nuevos: uno que falta en el paso 2 y otro, ya en una capa, en el paso 5. */
+function conDibujos(cambios: { reservado?: boolean } = {}) {
+  const { almacen } = almacenFake();
+  const original = almacen.lote.bind(almacen);
+  const aprobados: Dibujo[] = [];
+  almacen.lote = async (id) => {
+    const lote = await original(id);
+    if (!lote) return lote;
+    const escenas = lote.pasos.map((p) => p.escena as { capas: { componente: string }[]; faltantes: unknown[] });
+    escenas[1].faltantes = [{ slug: "molde-de-jarra", tipo: "objeto", descripcion: "Molde de la jarra", sustituto: "cubeta" }];
+    escenas[4].capas.push({ componente: "tina-de-esmalte" });
+    lote.pasos[4].reservado = cambios.reservado ?? false;
+    return { ...lote, dibujos: aprobados };
+  };
+  return { almacen, aprobados };
+}
+
+const slugs = (lote: { dibujos: Dibujo[] }) => lote.dibujos.map((d) => d.slug);
+
+test("un_dibujo_aprobado_llega_al_lote_y_a_mi_pieza_y_cambia_el_etag", async () => {
+  const { almacen, aprobados } = conDibujos();
+  await conServidor(almacen, async (pedir) => {
+    const antes = await pedir("/api/lotes/1");
+    assert.deepEqual((await antes.json()).dibujos, []);
+    const etag = antes.headers.get("etag")!;
+
+    // El orden en que llegan de la base no cambia la respuesta. Lo que ninguna escena usa no sale.
+    aprobados.push(dibujo("tina-de-esmalte"), dibujo("molde-de-jarra"), dibujo("sin-usar"));
+    const despues = await pedir("/api/lotes/1", { headers: { "if-none-match": etag } });
+    assert.equal(despues.status, 200);
+    const lote = await despues.json();
+    assert.deepEqual(lote.dibujos, [dibujo("molde-de-jarra"), dibujo("tina-de-esmalte")]);
+    assert.equal((await pedir("/api/lotes/1", { headers: { "if-none-match": despues.headers.get("etag")! } })).status, 304);
+
+    const mia = await (await pedir(`/api/mi-pieza/${CLAVE_LUPITA}`)).json();
+    assert.deepEqual(slugs(mia.piezas[0].lote), ["molde-de-jarra", "tina-de-esmalte"]);
+  });
+});
+
+test("el_dibujo_de_un_paso_reservado_solo_sale_con_la_clave", async () => {
+  const { almacen, aprobados } = conDibujos({ reservado: true });
+  aprobados.push(dibujo("molde-de-jarra"), dibujo("tina-de-esmalte"));
+  await conServidor(almacen, async (pedir) => {
+    for (const ruta of ["/api/lotes/1", `/api/mi-pieza/${CLAVE_LUPITA}`])
+      assert.equal((await (await pedir(ruta)).text()).includes("tina-de-esmalte"), false, ruta);
+    assert.deepEqual(slugs(await (await pedir("/api/lotes/1")).json()), ["molde-de-jarra"]);
+    const maestra = await (await pedir("/api/lotes/1", { headers: { "x-clave-maestro": CLAVE_MAESTRA } })).json();
+    assert.deepEqual(slugs(maestra), ["molde-de-jarra", "tina-de-esmalte"]);
+  });
+});
+
+test("solo_salen_dibujos_aprobados_y_lo_que_decidio_el_taller_manda_sobre_la_biblioteca_comun", () => {
+  const fila = (slug: string, estado: string, espacioId: number | null = 7, origen = "ia") =>
+    ({ slug, estado, espacioId, origen, datos: dibujo(slug) });
+  const vigentes = dibujosVigentes([
+    fila("aprobado-propio", "aprobado"),
+    fila("en-borrador", "borrador"),
+    fila("descartado", "descartado"),
+    fila("de-todos", "aprobado", null),
+    // El taller lo descartó: no regresa por la copia común, venga en el orden que venga.
+    fila("no-lo-quiso", "aprobado", null),
+    fila("no-lo-quiso", "descartado"),
+    fila("aun-lo-revisa", "borrador"),
+    fila("aun-lo-revisa", "aprobado", null),
+    fila("de-la-base", "aprobado", null, "base"),
+    { ...fila("roto", "aprobado"), datos: { slug: "roto", svg: "<svg/>" } },
+    // MySQL puede entregar la columna JSON como texto.
+    { ...fila("como-texto", "aprobado"), datos: JSON.stringify(dibujo("como-texto")) },
+  ]);
+  assert.deepEqual(vigentes.map((d) => d.slug).sort(), ["aprobado-propio", "como-texto", "de-todos"]);
 });

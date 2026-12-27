@@ -5,7 +5,7 @@ import type { Componente } from "../../lib/motor/dibujar";
 import { Escena } from "../../lib/motor/Escena";
 import { aumento, fraseComoSeDibujo, type Biblioteca, type ComoSeDibujo, type Decision, type DibujoNuevo, type PasoVista } from "./logica";
 
-const LADO = 144;
+const LADO = 120;
 /** Aquí se revisa el dibujo, no la pieza: la escena va sin ella. */
 const SIN_PIEZA = () => null;
 

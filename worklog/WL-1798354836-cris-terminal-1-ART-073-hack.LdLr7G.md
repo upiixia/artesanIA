@@ -6,7 +6,7 @@
 - Why: follow-up registrado
 - Failing: -
 - Commands: npx tsx --test server/src/rutas/lotes.test.ts
-- Next: esperar review de c353653; no merge
+- Next: Integrated in main: 4650ce5f91fac92ae9ca7a4b45f292c2824ff68c
 
 ## History
 - 1798354836 | CLAIMED | cris-terminal-1 | claim; next: Write its tests, see them fail (uak red ART-073), then implement until this passes: `npx tsx --test server/src/rutas/lotes.test.ts`; lessons shown #12 | Harness: unknown | Model: unknown
@@ -18,3 +18,4 @@
 - 1798357311 | REVIEW | cris-terminal-1 | done; PR https://github.com/upiixia/artesanIA/pull/62; evidence: npx tsx --test server/src/rutas/lotes.test.ts exit 0 (13/13); build y smoke --affected PASS con main integrado. Lote y Mi pieza cumplidos; La pieza queda en ART-083 · red at b087985:     Expected values to be strictly deep-equal: · red at b087985:     Expected values to be strictly deep-equal:; reviewer: - | Harness: claude-code | Model: claude-sonnet-5-6
 - 1798357373 | REVIEW | cris-terminal-1 | checkpoint; next: esperar review de c353653; no merge | Harness: claude-code | Model: claude-sonnet-5-6
 - 1798358464 | REVIEW | cristopher-5 | review; approve; SHA c3536534182bbaf64020c50c6b31db661deaaa45; reviewer cristopher-5 (checks green) | Harness: claude-code | Model: claude-opus-5-6
+- 1798359266 | INTEGRATED | mauro-2 | merge; smoke and Verify PASS (smoke: full); commit 4650ce5f91fac92ae9ca7a4b45f292c2824ff68c; reviewer cristopher-5 | Harness: claude-code | Model: claude-opus-5-6

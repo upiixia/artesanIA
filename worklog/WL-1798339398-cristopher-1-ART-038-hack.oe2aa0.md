@@ -11,3 +11,4 @@
 ## History
 - 1798339398 | CLAIMED | cristopher-1 | claim; next: server/src/seguridad/limitar.test.ts con reloj inyectable | Harness: unknown | Model: unknown
 - 1798339509 | REVIEW | cristopher-1 | done; PR https://github.com/upiixia/artesanIA/pull/3; evidence: npx tsx --test server/src/seguridad/*.test.ts exit 0 (5 pass); npm run build exit 0; smoke exit 2 solo por falta de .uak/bin/smoke-project en main · red at 00d03b5:     Expected values to be strictly equal:; reviewer: - | Harness: unknown | Model: unknown
+- 1798340859 | REVIEW | cristopher-5 | review; reject; SHA d8f513088aa96c075da0af3baa74ec1c2c492267; reviewer cristopher-5; cause security (checks green) | Harness: claude-code | Model: unknown

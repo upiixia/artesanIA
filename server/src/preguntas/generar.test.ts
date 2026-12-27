@@ -119,3 +119,27 @@ test("con_el_mcp_apagado_no_hay_preguntas_y_el_flujo_sigue", async () => {
     assert.deepEqual(await almacen.deProceso(1), []);
   }
 });
+
+test("la_pendiente_de_otra_version_cuenta_como_hecha", async () => {
+  const { almacen, servicio } = armar();
+  const [primera] = await servicio.generarParaProceso(1);
+  assert.deepEqual(await servicio.generarParaProceso(2), []);
+  const conOtrasPalabras = crearServicioPreguntas({
+    almacen, fuentes: crearFuentesFake(),
+    ia: iaQueDice([{ texto: "¿Quemas dos veces?", url: primera.fuenteUrl }]),
+  });
+  assert.deepEqual(await conOtrasPalabras.generarParaProceso(2), []);
+  assert.deepEqual(await conOtrasPalabras.generarParaProceso(1), []);
+});
+
+test("contestar_o_saltar_cierra_las_iguales_de_toda_la_pieza", async () => {
+  const { almacen } = armar();
+  const nueva = { texto: "¿Quemas dos veces?", fuenteTitulo: "Fuente 1", fuenteUrl: fuente(1).url };
+  const [a] = await almacen.agregar(1, () => [nueva, { ...nueva, texto: "¿Usas engobe?" }]);
+  await almacen.agregar(2, () => [{ ...nueva, texto: "¿quemas DOS veces?", fuenteUrl: fuente(2).url }]);
+  await almacen.contestar(a.id, { estado: "respondida", respuesta: "no" });
+  const estados = async (n: number) => (await almacen.deProceso(n)).map((p) => [p.estado, p.respuesta]);
+  // La otra pregunta de la misma tanda es de otro paso: sigue pendiente.
+  assert.deepEqual(await estados(1), [["respondida", "no"], ["pendiente", null]]);
+  assert.deepEqual(await estados(2), [["respondida", "no"]]);
+});

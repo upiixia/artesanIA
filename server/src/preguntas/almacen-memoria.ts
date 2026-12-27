@@ -1,4 +1,4 @@
-import type { AlmacenPreguntas, Contexto, Pregunta } from "./almacen.js";
+import { seCierraCon, type AlmacenPreguntas, type Contexto, type Pregunta } from "./almacen.js";
 
 /** Fake en memoria. `procesos` son los que existen; las preguntas se van guardando. */
 export function almacenPreguntasEnMemoria(procesos: Contexto[]): AlmacenPreguntas {
@@ -36,7 +36,11 @@ export function almacenPreguntasEnMemoria(procesos: Contexto[]): AlmacenPregunta
     async contestar(id, cambio) {
       const q = preguntas.find((p) => p.id === id);
       if (!q) return null;
-      if (q.estado === "pendiente") Object.assign(q, cambio);
+      if (q.estado === "pendiente") {
+        const piezaId = contexto(q.procesoId)!.piezaId;
+        const iguales = preguntas.filter((p) => contexto(p.procesoId)?.piezaId === piezaId && seCierraCon(q, p));
+        for (const p of [q, ...iguales]) Object.assign(p, cambio);
+      }
       return { ...q };
     },
   };

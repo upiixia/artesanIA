@@ -55,9 +55,10 @@ export function rutaPreguntas(servicio: ServicioPreguntas): Router {
 
   const privada = (res: Response) => res.set("Cache-Control", "private, no-store");
 
+  /** Las de toda la pieza: una sin contestar de la versión anterior no se vuelve a crear, así que se enseña aquí. */
   ruta.get("/procesos/:id/preguntas", manejar(async (req, res) => {
-    const { procesoId } = await delTaller(req, idDe(req));
-    const pendientes = (await almacen.deProceso(procesoId)).filter((p) => p.estado === "pendiente");
+    const { piezaId } = await delTaller(req, idDe(req));
+    const pendientes = (await almacen.deLaPieza(piezaId)).filter((p) => p.estado === "pendiente");
     privada(res).json({ preguntas: pendientes.map(vista) });
   }));
 

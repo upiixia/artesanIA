@@ -1,5 +1,5 @@
 import type { Pool, PoolConnection, ResultSetHeader, RowDataPacket } from "mysql2/promise";
-import type { AlmacenPreguntas, Contexto, Pregunta } from "./almacen.js";
+import { seCierraCon, type AlmacenPreguntas, type Contexto, type Pregunta } from "./almacen.js";
 
 const COLUMNAS = "q.id, q.proceso_id, q.texto, q.fuente_titulo, q.fuente_url, q.respuesta, q.estado";
 
@@ -22,6 +22,30 @@ const deLaPieza = async (db: Pool | PoolConnection, piezaId: number) =>
     `SELECT ${COLUMNAS} FROM preguntas q JOIN procesos p ON p.id = q.proceso_id WHERE p.pieza_id = ? ORDER BY q.id`,
     piezaId,
   )).map(aPregunta);
+
+/**
+ * Corre `usar` en una transacción con la pieza del proceso bloqueada: altas y respuestas de una pieza pasan una
+ * tras otra. La pieza se averigua ANTES de empezar y el candado es la primera sentencia: en REPEATABLE READ,
+ * cualquier lectura previa fijaría la foto antes de esperar y no se vería lo que guardó quien iba antes.
+ * Devuelve null si el proceso no existe.
+ */
+async function conLaPieza<T>(pool: Pool, procesoId: number, usar: (c: PoolConnection, piezaId: number) => Promise<T>) {
+  const [proceso] = await filas(pool, "SELECT pieza_id FROM procesos WHERE id = ?", procesoId);
+  if (!proceso) return null;
+  const c = await pool.getConnection();
+  try {
+    await c.beginTransaction();
+    await filas(c, "SELECT id FROM piezas WHERE id = ? FOR UPDATE", proceso.pieza_id);
+    const hecho = await usar(c, proceso.pieza_id);
+    await c.commit();
+    return hecho;
+  } catch (e) {
+    await c.rollback().catch(() => undefined);
+    throw e;
+  } finally {
+    c.release();
+  }
+}
 
 /** Las preguntas en MySQL 8 (tabla `preguntas` de 001-tablas). */
 export function almacenPreguntasMysql(pool: Pool): AlmacenPreguntas {
@@ -52,32 +76,18 @@ export function almacenPreguntasMysql(pool: Pool): AlmacenPreguntas {
     },
 
     async agregar(procesoId, decidir) {
-      const c = await pool.getConnection();
-      try {
-        await c.beginTransaction();
-        // Candado en la pieza, antes de leer nada: dos altas de la misma pieza pasan una tras otra.
-        const [pieza] = await filas(c,
-          "SELECT z.id FROM procesos p JOIN piezas z ON z.id = p.pieza_id WHERE p.id = ? FOR UPDATE OF z", procesoId);
-        if (!pieza) {
-          await c.rollback();
-          return [];
-        }
+      const hechas = await conLaPieza(pool, procesoId, async (c, piezaId) => {
         const nuevas: Pregunta[] = [];
-        for (const n of decidir(await deLaPieza(c, pieza.id))) {
+        for (const n of decidir(await deLaPieza(c, piezaId))) {
           const [r] = await c.query<ResultSetHeader>(
             "INSERT INTO preguntas (proceso_id, texto, fuente_titulo, fuente_url) VALUES (?, ?, ?, ?)",
             [procesoId, n.texto, n.fuenteTitulo, n.fuenteUrl],
           );
           nuevas.push({ ...n, id: r.insertId, procesoId, respuesta: null, estado: "pendiente" });
         }
-        await c.commit();
         return nuevas;
-      } catch (e) {
-        await c.rollback().catch(() => undefined);
-        throw e;
-      } finally {
-        c.release();
-      }
+      });
+      return hechas ?? [];
     },
 
     async esClaveDeTaller(clave) {
@@ -93,9 +103,16 @@ export function almacenPreguntasMysql(pool: Pool): AlmacenPreguntas {
     },
 
     async contestar(id, { estado, respuesta }) {
-      await pool.query("UPDATE preguntas SET estado = ?, respuesta = ? WHERE id = ? AND estado = 'pendiente'", [estado, respuesta, id]);
-      const [f] = await filas(pool, `SELECT ${COLUMNAS} FROM preguntas q WHERE q.id = ?`, id);
-      return f ? aPregunta(f) : null;
+      const [pedida] = await filas(pool, "SELECT proceso_id FROM preguntas WHERE id = ?", id);
+      if (!pedida) return null;
+      return conLaPieza(pool, pedida.proceso_id, async (c, piezaId) => {
+        const dePieza = await deLaPieza(c, piezaId);
+        const q = dePieza.find((p) => p.id === id);
+        if (!q || q.estado !== "pendiente") return q ?? null;
+        const ids = [q.id, ...dePieza.filter((p) => p.id !== q.id && seCierraCon(q, p)).map((p) => p.id)];
+        await c.query("UPDATE preguntas SET estado = ?, respuesta = ? WHERE id IN (?) AND estado = 'pendiente'", [estado, respuesta, ids]);
+        return { ...q, estado, respuesta };
+      });
     },
   };
 }

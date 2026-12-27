@@ -126,3 +126,39 @@ test("las_fuentes_van_aparte_y_solo_son_publicas_si_el_proceso_esta_aprobado", a
   assert.deepEqual(propias.cuerpo.fuentes.map((f: { url: string }) => f.url), ["https://example.com/demo-quema"]);
   assert.deepEqual(await pedir(`procesos/${d.aprobado}/fuentes`), propias);
 });
+
+const nuevaDePrueba = { texto: "¿Quemas dos veces?", fuenteTitulo: "Fuente", fuenteUrl: "https://example.com/1" };
+
+test("dos_altas_que_esperan_el_candado_ven_lo_que_guardo_la_primera", async () => {
+  const d = await demo();
+  const almacen = almacenPreguntasMysql(pool);
+  // Se aparta la pieza para que las dos altas lleguen juntas al candado.
+  const candado = await pool.getConnection();
+  await candado.beginTransaction();
+  await candado.query("SELECT id FROM piezas WHERE id = ? FOR UPDATE", [d.piezaId]);
+  const altas = [1, 2].map(() => almacen.agregar(d.borrador, (ya) => (ya.length ? [] : [nuevaDePrueba])));
+  await new Promise((listo) => setTimeout(listo, 1000));
+  await candado.commit();
+  candado.release();
+  assert.equal((await Promise.all(altas)).flat().length, 1);
+  assert.equal((await renglones(d.borrador)).length, 1);
+});
+
+test("la_pendiente_de_la_version_1_no_se_repite_en_la_2_y_al_contestar_no_quedan_iguales", async () => {
+  const d = await demo();
+  const almacen = almacenPreguntasMysql(pool);
+  const [primera] = await servicio.generarParaProceso(d.borrador);
+  const v2 = await d.version(3);
+  assert.deepEqual(await servicio.generarParaProceso(v2), []);
+  // La maestra ya trabaja en la versión 2: ahí sigue viendo la que quedó sin contestar.
+  const pendientes = async () =>
+    (await pedir(`procesos/${v2}/preguntas`, { clave: d.claveMaestro })).cuerpo.preguntas.map((p: { id: number }) => p.id);
+  assert.deepEqual(await pendientes(), [primera.id]);
+
+  // Una igual que ya estuviera guardada en otra versión se cierra junto con la contestada.
+  await almacen.agregar(v2, () => [{ texto: primera.texto, fuenteTitulo: primera.fuenteTitulo, fuenteUrl: primera.fuenteUrl }]);
+  await pedir(`preguntas/${primera.id}/respuesta`, { cuerpo: { saltada: true }, clave: d.claveMaestro });
+  assert.deepEqual(await renglones(d.borrador), [["saltada", null]]);
+  assert.deepEqual(await renglones(v2), [["saltada", null]]);
+  assert.deepEqual(await pendientes(), []);
+});

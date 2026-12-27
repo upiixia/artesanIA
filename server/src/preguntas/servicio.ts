@@ -1,6 +1,6 @@
 import type { GeneradorDePreguntas, Salida } from "../ia/interfaces.js";
 import { FuenteSchema, type Fuente, type Fuentes } from "../mcp/fuentes.js";
-import type { AlmacenPreguntas, Nueva, Pregunta } from "./almacen.js";
+import { normalizar, type AlmacenPreguntas, type Nueva, type Pregunta } from "./almacen.js";
 
 export const MAXIMO_PREGUNTAS = 3;
 /** Lo que cabe en las columnas de `preguntas` (001-tablas). Un enlace más largo no se corta: se descarta. */
@@ -27,9 +27,6 @@ export type ServicioPreguntas = {
   fuentesDe(procesoId: number): Promise<FuenteConsultada[]>;
 };
 
-const normalizar = (texto: string) =>
-  texto.normalize("NFD").toLowerCase().replace(/[^\p{Letter}\p{Number}]+/gu, " ").trim();
-
 const recortar = (texto: string, largo: number) => Array.from(texto).slice(0, largo).join("");
 
 /** Sin signos de marca en el texto ajeno, ninguna página puede cerrar su etiqueta ni abrir otra. */
@@ -38,12 +35,13 @@ const delimitar = (fuentes: Fuente[]) =>
     .map((f) => `<pagina url="${f.url}">\n${`${f.titulo}\n${f.extracto}`.replace(/[<>]/g, " ")}\n</pagina>`)
     .join("\n");
 
-const cuantasConFuente = (preguntas: Pregunta[], procesoId: number) =>
-  preguntas.filter((p) => p.procesoId === procesoId && p.fuenteUrl !== null).length;
+/** Las que cuentan para el máximo: las de este proceso y las que la pieza todavía tiene sin contestar. */
+const cuantasConFuente = (dePieza: Pregunta[], procesoId: number) =>
+  dePieza.filter((p) => p.fuenteUrl !== null && (p.procesoId === procesoId || p.estado === "pendiente")).length;
 
 /**
  * De lo que propuso la IA entra solo: una pregunta (no una afirmación), con un enlace que devolvió la búsqueda,
- * que no esté ya hecha a este proceso ni contestada o saltada en la pieza, hasta completar el máximo.
+ * que no esté ya hecha en la pieza (pendiente, contestada o saltada, de cualquier versión), hasta el máximo.
  */
 function elegir(
   propuestas: Salida<"generar-preguntas">["preguntas"],
@@ -52,12 +50,9 @@ function elegir(
   procesoId: number,
 ): Nueva[] {
   const porUrl = new Map(fuentes.map((f) => [f.url, f]));
-  const cerradas = dePieza.filter((p) => p.estado !== "pendiente");
-  const textos = new Set(
-    [...cerradas, ...dePieza.filter((p) => p.procesoId === procesoId)].map((p) => normalizar(p.texto)),
-  );
-  // Con otras palabras sería la misma pregunta: de una fuente ya contestada no se vuelve a preguntar.
-  const urlsCerradas = new Set(cerradas.map((p) => p.fuenteUrl));
+  const textos = new Set(dePieza.map((p) => normalizar(p.texto)));
+  // Con otras palabras sería la misma pregunta: de una fuente por la que ya se preguntó no se vuelve a preguntar.
+  const urlsHechas = new Set(dePieza.map((p) => p.fuenteUrl));
   const cupo = Math.max(0, MAXIMO_PREGUNTAS - cuantasConFuente(dePieza, procesoId));
 
   const nuevas: Nueva[] = [];
@@ -65,7 +60,7 @@ function elegir(
     if (nuevas.length >= cupo) break;
     const fuente = porUrl.get(url);
     const clave = normalizar(texto);
-    if (!fuente || urlsCerradas.has(url) || !texto.endsWith("?") || textos.has(clave)) continue;
+    if (!fuente || urlsHechas.has(url) || !texto.endsWith("?") || textos.has(clave)) continue;
     textos.add(clave);
     nuevas.push({ texto, fuenteTitulo: recortar(fuente.titulo, LARGO_TITULO), fuenteUrl: fuente.url });
   }

@@ -13,3 +13,4 @@
 - 1798374227 | AVAILABLE | cristopher-44 | release; claim released by cristopher-44; reason: -; summary kept | Harness: claude-code | Model: claude-opus-5-6
 - 1798374236 | CLAIMED | cristopher-44 | claim; next: probado; capturas, critica, PR y done | Harness: unknown | Model: unknown
 - 1798374433 | REVIEW | cristopher-44 | done; PR https://github.com/upiixia/artesanIA/pull/85; evidence: Verify 8/8, smoke --affected 389/389; navegador 390 y 1280 con MySQL: paso reservado y foto subida muestran el texto nuevo · no red: la prueba y el cambio los escribio joahan-5 juntos; se retomo su rama; reviewer: - | Harness: unknown | Model: unknown
+- 1798374605 | REVIEW | cristopher-5 | review; reject; SHA 428ce27ebc258ce897a367b5fb909cd78b0fa87a; reviewer cristopher-5; cause wording-false (checks green) | Harness: claude-code | Model: claude-opus-5-6

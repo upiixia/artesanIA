@@ -1,6 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Boton, Enlace } from "../../lib/ui/Button";
-import { EstadoCargando } from "../../lib/ui/Estados";
 import { Chip, EncabezadoSeccion, InsigniaDato, Superficie } from "../../lib/ui/Piezas";
 import { DisenoVista, EncabezadoVista } from "../../lib/ui/Shell";
 import { AvisarPaso } from "./AvisarPaso";
@@ -18,9 +17,9 @@ type Lote = {
 type Carga = { tipo: "cargando" } | { tipo: "listo"; lote: Lote } | { tipo: "error"; mensaje: string; otraClave: boolean };
 
 function dondeVa({ estado, numero, total, titulo }: Lote["punto"]): string {
-  if (estado === "lista") return "La pieza ya está lista.";
-  if (estado === "en-curso") return `Paso ${numero} de ${total}: ${titulo ?? "sin nombre"}.`;
-  return numero === 0 ? "Todavía no empieza." : `Terminó el paso ${numero} de ${total}.`;
+  if (estado === "lista") return "La pieza ya está lista";
+  if (estado === "en-curso") return `Paso ${numero} de ${total}: ${titulo ?? "sin nombre"}`;
+  return numero === 0 ? "Todavía no empieza" : `Terminó el paso ${numero} de ${total}`;
 }
 
 export default function Avisar() {
@@ -70,7 +69,6 @@ export default function Avisar() {
       <EncabezadoVista
         titulo="Avisar un paso"
         apoyo="Dilo como lo contarías. La app pregunta y tú confirmas."
-        acciones={clave !== null && <Boton variante="linea" tamano="sm" onClick={salir}>Salir del taller</Boton>}
       />
       {!hayLote ? (
         <Superficie className="flex max-w-[560px] flex-col items-start gap-4">
@@ -87,14 +85,16 @@ export default function Avisar() {
                 autoComplete="off"
                 value={borrador}
                 onChange={(e) => setBorrador(e.target.value)}
-                className="min-h-[52px] rounded-[var(--radius-md)] border border-line bg-bg px-4 text-lg text-text"
+                className="min-h-[52px] rounded-[var(--radius-md)] border border-text-2 bg-bg px-4 text-lg text-text"
               />
             </label>
             <Boton type="submit" disabled={!borrador.trim()}>Entrar</Boton>
           </form>
         </Superficie>
       ) : carga.tipo === "cargando" ? (
-        <EstadoCargando />
+        <Superficie className="max-w-[560px]">
+          <p role="status" className="text-lg text-text-2">Cargando el lote…</p>
+        </Superficie>
       ) : carga.tipo === "error" ? (
         <Superficie className="flex max-w-[560px] flex-col items-start gap-4">
           <p role="alert" className="text-lg text-bad">{carga.mensaje}</p>
@@ -111,6 +111,7 @@ export default function Avisar() {
             <EncabezadoSeccion titulo={`Lote de ${carga.lote.pieza.nombre.toLowerCase()}`} />
             <p className="text-lg text-text-2">{carga.lote.taller.nombre}</p>
             <Chip tono={carga.lote.punto.estado === "en-curso" ? "ambar" : "neutro"}>{dondeVa(carga.lote.punto)}</Chip>
+            <Boton variante="linea" tamano="sm" className="self-start" onClick={salir}>Salir del taller</Boton>
           </aside>
         </DisenoVista>
       )}

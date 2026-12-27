@@ -36,6 +36,17 @@ export function llaveNueva(): string {
   return Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+/** Para confirmar sabiendo de qué lote se habla: "Lote de jarra azul · paso 3 de 7". */
+export function resumenDelLote({ pieza, punto }: { pieza: { nombre: string }; punto: { estado: string; numero: number; total: number } }): string {
+  const { estado, numero, total } = punto;
+  const donde =
+    estado === "lista" ? "ya está lista"
+    : estado === "en-curso" ? `paso ${numero} de ${total}`
+    : numero === 0 ? "todavía no empieza"
+    : `terminó el paso ${numero} de ${total}`;
+  return `Lote de ${pieza.nombre.toLowerCase()} · ${donde}`;
+}
+
 type Cuerpo = { error?: { codigo?: string; mensaje?: string } } & Record<string, unknown>;
 
 export type Opciones = {

@@ -5,10 +5,8 @@ import type { Botones, Estado } from "./logica";
 
 export type Acciones = { confirmar(): void; corregir(): void; elegirBoton(): void; cargarBotones(): void };
 
-// 28 y 40 px son dos pasos de la escala de DESIGN.md; Tailwind no los trae con nombre.
-const grande = "font-display text-[28px] leading-tight text-text md:text-[40px] focus:outline-none"; // design-lint: ok
-// Un aviso de varias líneas va un paso abajo que la pregunta.
-const mediano = "font-display text-[28px] leading-tight text-text focus:outline-none"; // design-lint: ok
+// La pregunta es lo mas grande de la pantalla: 40 y 56 px, el hero de la escala de DESIGN.md.
+const grande = "font-display text-[40px] leading-tight text-text md:text-[56px] focus:outline-none"; // design-lint: ok
 const fila = "flex scroll-mb-24 flex-col gap-3 sm:flex-row sm:flex-wrap";
 
 /** Los botones de siempre: el siguiente aviso del lote, sin tener que hablar ni escribir. */
@@ -31,7 +29,7 @@ function BotonesDeSiempre({ botones, acciones }: { botones: Botones; acciones: A
 }
 
 /** `campo` es la nota de voz o texto; el resto sale solo del estado. */
-export function VistaAviso({ estado, campo, acciones }: { estado: Estado; campo: ReactNode; acciones: Acciones }) {
+export function VistaAviso({ estado, campo, acciones, lote }: { estado: Estado; campo: ReactNode; acciones: Acciones; lote?: string }) {
   const titular = useRef<HTMLParagraphElement>(null);
   const falla = useRef<HTMLParagraphElement>(null);
   const escritura = useRef<HTMLDivElement>(null);
@@ -63,7 +61,7 @@ export function VistaAviso({ estado, campo, acciones }: { estado: Estado; campo:
   if (estado.fase === "preguntando")
     return (
       <div className="flex flex-col gap-4">
-        {estado.grabada && <InsigniaDato>Respuesta grabada</InsigniaDato>}
+        {lote && <p className="text-lg font-semibold text-text-2">{lote}</p>}
         <p ref={titular} tabIndex={-1} className={grande}>{estado.pregunta}</p>
         <p className="text-lg text-text-2">Nada se anota hasta que toques Confirmar.</p>
         {error && <p ref={falla} tabIndex={-1} role="alert" className="text-lg text-bad">{error}</p>}
@@ -75,6 +73,7 @@ export function VistaAviso({ estado, campo, acciones }: { estado: Estado; campo:
           )}
           <Boton variante="linea" disabled={estado.enviando} onClick={acciones.corregir}>No, corregir</Boton>
         </div>
+        {estado.grabada && <InsigniaDato>Respuesta grabada</InsigniaDato>}
       </div>
     );
 
@@ -89,13 +88,13 @@ export function VistaAviso({ estado, campo, acciones }: { estado: Estado; campo:
 
   return (
     <div className="flex flex-col gap-4">
-      {estado.fase === "sin-propuesta" && estado.grabada && <InsigniaDato>Respuesta grabada</InsigniaDato>}
-      <p ref={titular} tabIndex={-1} className={mediano}>{estado.fase === "sin-ia" ? estado.mensaje : estado.pregunta}</p>
-      <p className="text-lg text-text-2">No se anotó nada.</p>
+      <p ref={titular} tabIndex={-1} className={grande}>No se anotó nada</p>
+      <p className="text-lg text-text-2">{estado.fase === "sin-ia" ? estado.mensaje : estado.pregunta}</p>
       <div className={fila}>
         <BotonesDeSiempre botones={estado.botones} acciones={acciones} />
         <Boton variante="linea" onClick={acciones.corregir}>Escribirlo de otra forma</Boton>
       </div>
+      {estado.fase === "sin-propuesta" && estado.grabada && <InsigniaDato>Respuesta grabada</InsigniaDato>}
     </div>
   );
 }

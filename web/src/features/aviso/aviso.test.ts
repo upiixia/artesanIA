@@ -166,3 +166,27 @@ test("con_respuesta_grabada_la_pantalla_lo_dice", async () => {
   assert.match(conGrabada, />No, corregir</);
   assert.doesNotMatch(pintar(false), /Respuesta grabada/);
 });
+
+test("la_pregunta_dice_de_que_lote_es", async () => {
+  const { resumenDelLote } = await import("./logica");
+  const pieza = { nombre: "Jarra azul" };
+  assert.equal(resumenDelLote({ pieza, punto: { estado: "en-curso", numero: 3, total: 7 } }), "Lote de jarra azul · paso 3 de 7");
+  assert.equal(resumenDelLote({ pieza, punto: { estado: "por-empezar", numero: 0, total: 7 } }), "Lote de jarra azul · todavía no empieza");
+  assert.equal(resumenDelLote({ pieza, punto: { estado: "en-pausa", numero: 4, total: 7 } }), "Lote de jarra azul · terminó el paso 4 de 7");
+  assert.equal(resumenDelLote({ pieza, punto: { estado: "lista", numero: 7, total: 7 } }), "Lote de jarra azul · ya está lista");
+});
+
+test("si_no_se_anoto_nada_el_titular_es_corto_y_el_mensaje_va_una_sola_vez", async () => {
+  const { VistaAviso } = await import("./Vista");
+  const mensaje = "No supe de qué paso hablas. Elígelo con los botones.";
+  const html = renderToStaticMarkup(
+    React.createElement(VistaAviso, {
+      estado: { fase: "sin-propuesta", pregunta: mensaje, grabada: false, botones: { tipo: "listo", propuesta: PROPUESTA } },
+      campo: null,
+      acciones: { confirmar() {}, corregir() {}, elegirBoton() {}, cargarBotones() {} },
+    }),
+  );
+  assert.match(html, />No se anotó nada</);
+  assert.equal(html.split("No se anotó nada").length, 2);
+  assert.equal(html.split(mensaje).length, 2);
+});

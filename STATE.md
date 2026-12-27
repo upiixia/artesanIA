@@ -1,7 +1,7 @@
 # STATE
 
 Phase: feature freeze; authorized fixes, rehearsal and submission only
-Updated: 1798371483
+Updated: 1798373785
 AVAILABLE: ART-047 ART-087 ART-090 
 CLAIMED: ART-088 ART-089 ART-092 ART-096 
 BLOCKED: -
@@ -14,7 +14,7 @@ ART-037 | REVIEW | joahan-3 | until 1798385208
 ART-088 | CLAIMED | omar-8 | until 1798368694 (EXPIRED: release --expired --read-summary TOKEN)
 ART-089 | CLAIMED | joahan-4 | until 1798374176
 ART-092 | CLAIMED | joahan-5 | until 1798374183
-ART-096 | CLAIMED | joahan-1 | until 1798373443
+ART-096 | CLAIMED | joahan-1 | until 1798373443 (EXPIRED: release --expired --read-summary TOKEN)
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):

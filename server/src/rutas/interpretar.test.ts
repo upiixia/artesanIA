@@ -128,6 +128,7 @@ test("la_ruta_dice_grabada_aunque_la_grabacion_no_sirva", async () => {
   const ia: ReconocedorDePaso = { async reconocerPaso() { throw new ErrorDeIa("no-valida", "detalle"); } };
   for (const grabada of [true, false]) {
     const servidor = crearApp({ almacen: null, dirWeb: null, rutas: [rutaInterpretar({ almacen, ia, grabada })] }).listen(0, "127.0.0.1");
+    await new Promise((listo) => servidor.once("listening", listo));
     try {
       const r = await fetch(`http://127.0.0.1:${(servidor.address() as AddressInfo).port}/api/lotes/1/interpretar`, {
         method: "POST", headers: { "content-type": "application/json", "x-clave-maestro": CLAVE }, body: JSON.stringify({ texto: "ya quedó" }),

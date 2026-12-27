@@ -89,3 +89,27 @@ export async function pedirAviso({ piezaId, apodo, clave, pedir }: {
   const ajena = clave !== null && ["cliente-no-encontrado", "clave-invalida"].includes(cuerpo.error?.codigo ?? "");
   return ajena ? { ok: false, mensaje, claveAjena: true } : { ok: false, mensaje };
 }
+
+/** El aviso como se muestra en grande: un título corto y, si la frase del taller es larga, la frase debajo. */
+export function partirAviso(texto: string): { titulo: string; detalle: string | null; terminada: boolean } {
+  const sinDueno = /^(Quedaron piezas sin dueño): (.+)$/.exec(texto);
+  // La escena de la jarra azul ya pintada solo acompaña a un aviso que habla de una jarra terminada.
+  if (sinDueno) return { titulo: sinDueno[1], detalle: sinDueno[2], terminada: sinDueno[2].startsWith("Jarra") };
+  if (texto.length <= 40) return { titulo: texto, detalle: null, terminada: texto === "Tu jarra está lista" };
+  const titulo = texto.startsWith("Se rompieron") ? "Tu lugar se quedó sin pieza"
+    : texto.startsWith("Ya tienes lugar") ? "Ya tienes lugar"
+    : /quedó libre/.test(texto) ? "Tu lugar quedó libre"
+    : "Aviso del taller";
+  return { titulo, detalle: texto, terminada: false };
+}
+
+/**
+ * El enlace que la persona guarda. Lleva la pieza que pidió: quien aún no tiene lugar no la recibe en sus avisos,
+ * y sin ella otro navegador no sabría si el taller es de ejemplo.
+ */
+export const enlaceDeAvisos = (clave: string, piezaId: number): string => `/avisos/${clave}?de=${piezaId}`;
+
+export function piezaDelEnlace(consulta: string): number | null {
+  const id = Number(new URLSearchParams(consulta).get("de"));
+  return idValido(id) ? id : null;
+}

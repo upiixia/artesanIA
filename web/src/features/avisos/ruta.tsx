@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Boton, Enlace } from "../../lib/ui/Button";
 import { EstadoCargando, EstadoError, EstadoVacio } from "../../lib/ui/Estados";
 import { Chip, EncabezadoSeccion, InsigniaDato, Superficie } from "../../lib/ui/Piezas";
 import { DisenoVista } from "../../lib/ui/Shell";
+import { Taller } from "../../lib/ui/taller/Taller";
 import {
-  leerDireccion, leerGuardado, ordenarAvisos, pedirAviso, piezasSinLugar,
+  enlaceDeAvisos, leerDireccion, leerGuardado, ordenarAvisos, partirAviso, pedirAviso, piezaDelEnlace, piezasSinLugar,
   type Guardado, type MisAvisos, type Pedir,
 } from "./logica";
 
@@ -117,18 +118,21 @@ function Avisame({ piezaId, nombre, ficticio, clave: claveInicial, conEnlace }: 
     setEnviando(false);
   }
 
-  if (respuesta?.ok)
+  if (respuesta?.ok) {
+    const enlace = enlaceDeAvisos(clave!, piezaId);
     return (
       <div className="flex flex-col items-start gap-3">
-        <p role="status" className="font-display text-[28px] leading-tight text-text">{respuesta.mensaje}</p> {/* design-lint: ok, 28 px es paso de la escala */}
+        <p role="status" className="text-xl font-semibold text-text">{respuesta.mensaje}</p>
         {conEnlace && (
           <>
             <p className="text-base text-text-2">Guarda este enlace: con él ves tus avisos.</p>
-            <Enlace href={`/avisos/${clave}`}>Ver mis avisos</Enlace>
+            <p className="max-w-full break-all text-base text-text">{window.location.origin + enlace}</p>
+            <Enlace href={enlace}>Ver mis avisos</Enlace>
           </>
         )}
       </div>
     );
+  }
 
   const campo = `apodo-${piezaId}`;
   return (
@@ -153,6 +157,19 @@ function Avisame({ piezaId, nombre, ficticio, clave: claveInicial, conEnlace }: 
   );
 }
 
+const verLaPieza = <Enlace href="/pieza">Ver la pieza</Enlace>;
+
+/** El mismo marco de los estados del kit, con el mensaje del servidor y a dónde seguir. */
+function NoEncontrado({ titulo, mensaje }: { titulo: string; mensaje: string }) {
+  return (
+    <Superficie className="flex flex-col items-start gap-3">
+      <EncabezadoSeccion titulo={titulo} />
+      <p role="alert" className="text-lg text-text-2">{mensaje}</p>
+      {verLaPieza}
+    </Superficie>
+  );
+}
+
 /** Quien llega desde una pieza sin lugares: el nombre de la pieza y el botón. */
 function PedirDePieza({ piezaId, clave, conEnlace }: { piezaId: number; clave: string | null; conEnlace: boolean }) {
   const [pieza, setPieza] = useState<{ nombre: string; taller: string; ficticio: boolean } | null>(null);
@@ -166,7 +183,7 @@ function PedirDePieza({ piezaId, clave, conEnlace }: { piezaId: number; clave: s
         const cuerpo = await r.json();
         if (!vivo) return;
         if (r.ok) setPieza({ nombre: cuerpo.nombre, taller: cuerpo.taller.nombre, ficticio: cuerpo.taller.ficticio });
-        else setError(cuerpo.error.mensaje);
+        else setError(cuerpo.error?.mensaje ?? "");
       })
       .catch(() => vivo && setError(""));
     return () => {
@@ -175,7 +192,7 @@ function PedirDePieza({ piezaId, clave, conEnlace }: { piezaId: number; clave: s
   }, [piezaId, version]);
 
   if (error === "") return <EstadoError onReintentar={() => setVersion((v) => v + 1)} />;
-  if (error) return <p role="alert" className="text-lg text-bad">{error}</p>;
+  if (error) return <NoEncontrado titulo="No encontramos esa pieza" mensaje={error} />;
   if (!pieza) return <EstadoCargando />;
   return (
     <Superficie className="flex max-w-[640px] flex-col gap-4">
@@ -188,35 +205,67 @@ function PedirDePieza({ piezaId, clave, conEnlace }: { piezaId: number; clave: s
   );
 }
 
+/** La banda de arriba: lo que el taller avisa, a todo lo ancho, con su escena. */
+function Banda({ children, terminada }: { children: ReactNode; terminada: boolean }) {
+  return (
+    <section className="grid overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface md:grid-cols-2" aria-live="polite">
+      <div className="flex flex-col items-start justify-center gap-4 p-6 md:p-12">{children}</div>
+      <div className="self-center">
+        {terminada ? (
+          <Taller fx={418} fy={128} ventana={110} ratio={0.64} etiqueta="Jarra azul ya pintada, en la repisa del taller" />
+        ) : (
+          <Taller fx={300} fy={130} ventana={170} ratio={0.64} etiqueta="La repisa del taller, con jarras de barro" />
+        )}
+      </div>
+    </section>
+  );
+}
+
+/** Si el enlace trae la pieza pedida, se pregunta si su taller es de ejemplo. */
+function useEjemploDelEnlace(): boolean {
+  const [ficticio, setFicticio] = useState(false);
+  useEffect(() => {
+    const id = piezaDelEnlace(window.location.search);
+    if (id === null) return;
+    let vivo = true;
+    fetch(`/api/piezas/${id}`)
+      .then((r) => r.json())
+      .then((p) => vivo && setFicticio(p.taller?.ficticio === true))
+      .catch(() => undefined);
+    return () => {
+      vivo = false;
+    };
+  }, []);
+  return ficticio;
+}
+
 function Avisos({ clave, guardado }: { clave: string; guardado: Guardado | null }) {
   const [version, setVersion] = useState(0);
   const estado = useAvisos(clave, version);
+  const ejemploDelEnlace = useEjemploDelEnlace();
 
   if (estado.tipo === "cargando") return <EstadoCargando />;
   if (estado.tipo === "error") return <EstadoError onReintentar={() => setVersion((v) => v + 1)} />;
-  if (estado.tipo === "no-encontrado") return <p role="alert" className="text-lg text-bad">{estado.mensaje}</p>;
+  if (estado.tipo === "no-encontrado") return <NoEncontrado titulo="No encontramos tus avisos" mensaje={estado.mensaje} />;
 
   const { datos } = estado;
   const [nuevo, ...anteriores] = ordenarAvisos(datos.avisos);
-  const ficticio = datos.piezas.some((p) => p.lote.taller.ficticio) || (guardado?.clave === clave && guardado.ficticio);
+  const ficticio = datos.piezas.some((p) => p.lote.taller.ficticio) || (guardado?.clave === clave && guardado.ficticio) || ejemploDelEnlace;
+  const grande = nuevo ? partirAviso(nuevo.texto) : null;
+  // Quien no tiene lugar (o se enteró de que sobran piezas) va a la pieza; quien tiene la suya, a verla.
+  const aLaPieza = datos.piezas.length === 0 || nuevo?.texto.startsWith("Quedaron piezas sin dueño");
   return (
     <>
-      <section className="flex flex-col items-start gap-4" aria-live="polite">
+      <Banda terminada={grande?.terminada ?? false}>
         {ficticio && <InsigniaDato>Ejemplo ficticio</InsigniaDato>}
-        {nuevo ? (
-          <>
-            <Chip tono="ambar">Lo más nuevo</Chip>
-            <h1 className="max-w-[24ch] font-display text-[40px] leading-tight text-text md:text-[56px]">{nuevo.texto}</h1> {/* design-lint: ok, 40 y 56 px son pasos de la escala */}
-            <p className="text-base text-text-2">{fecha.format(new Date(nuevo.creadoEn))}</p>
-          </>
-        ) : (
-          <>
-            <h1 className="font-display text-[40px] leading-tight text-text md:text-[56px]">Todavía no hay avisos</h1> {/* design-lint: ok, 40 y 56 px son pasos de la escala */}
-            <p className="max-w-[60ch] text-lg text-text-2">Cuando el taller tenga noticias para ti, aparecen aquí.</p>
-          </>
-        )}
-        {datos.piezas.length > 0 && <Enlace href={`/mi-pieza/${clave}`} variante="linea">Ver mi pieza</Enlace>}
-      </section>
+        {anteriores.length > 0 && <Chip tono="ambar">Lo más nuevo</Chip>}
+        <h1 className="font-display text-[40px] leading-tight text-text md:text-[56px]">{grande?.titulo ?? "Todavía no hay avisos"}</h1> {/* design-lint: ok, 40 y 56 px son pasos de la escala */}
+        {grande?.detalle && <p className="text-lg text-text">{grande.detalle}</p>}
+        <p className="text-base text-text-2">
+          {nuevo ? fecha.format(new Date(nuevo.creadoEn)) : "Cuando el taller tenga noticias para ti, aparecen aquí."}
+        </p>
+        {aLaPieza ? verLaPieza : <Enlace href={`/mi-pieza/${clave}`}>Ver mi pieza</Enlace>}
+      </Banda>
 
       {piezasSinLugar(datos).map((p) => (
         <Superficie key={p.id} className="max-w-[640px]">

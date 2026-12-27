@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ordenarAvisos, pedirAviso, type Pedir } from "./logica";
+import { enlaceDeAvisos, leerDireccion, ordenarAvisos, partirAviso, pedirAviso, piezaDelEnlace, type Pedir } from "./logica";
 
 const aviso = (id: number, creadoEn: string, texto = `aviso ${id}`) => ({ id, texto, creadoEn });
 
@@ -53,4 +53,21 @@ test("avisame_dice_que_el_pedido_quedo_guardado", async () => {
   const vacio = falso(201, guardado);
   assert.equal((await pedirAviso({ piezaId: 7, apodo: " ", clave: null, pedir: vacio.pedir })).ok, false);
   assert.equal(vacio.llamadas.length, 0);
+});
+
+test("un_aviso_largo_se_parte_en_titulo_corto_y_frase", () => {
+  assert.deepEqual(partirAviso("Tu jarra está lista"), { titulo: "Tu jarra está lista", detalle: null, terminada: true });
+  assert.deepEqual(partirAviso("Quedaron piezas sin dueño: Jarra azul. Pediste que te avisáramos."), {
+    titulo: "Quedaron piezas sin dueño", detalle: "Jarra azul. Pediste que te avisáramos.", terminada: true,
+  });
+  const libre = "Tu lugar 3 de Jarra azul quedó libre porque no se confirmó.";
+  assert.deepEqual(partirAviso(libre), { titulo: "Tu lugar quedó libre", detalle: libre, terminada: false });
+});
+
+test("el_enlace_guardado_conserva_la_pieza_pedida", () => {
+  const enlace = new URL(enlaceDeAvisos(CLAVE, 7), "http://taller");
+  assert.equal(piezaDelEnlace(enlace.search), 7);
+  // Abre los avisos, no otra vez el formulario de "Avísame".
+  assert.deepEqual(leerDireccion(enlace.pathname, enlace.search, null, null), { clave: CLAVE, piezaId: null });
+  assert.equal(piezaDelEnlace("?de=abc"), null);
 });

@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import type { Pool, ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { NO_SE_APARTAN } from "./consultas-fila.js";
+import { leerDibujos, type Dibujo } from "./consultas-lotes.js";
 
 export type Espacio = { id: number; clave: string; creadoEn: Date };
 /** Lo que abre la copia de una visita. Son claves privadas: solo se le dan a quien la creó. */
@@ -22,6 +23,8 @@ export type DatosPieza = {
   taller: { nombre: string; oficio: string; localidad: string; ficticio: boolean };
   /** La última versión aprobada que el taller dio permiso de publicar. */
   proceso: { id: number; version: number; pasos: PasoDePieza[] } | null;
+  /** Los dibujos de la IA aprobados que usan sus escenas. La biblioteca base la trae la pantalla. */
+  dibujos?: Dibujo[];
   /** El lote abierto más reciente. */
   lote: { id: number; lugares: number; guardados: number; ocupados: number; costo: number; pasoLimite: string | null } | null;
 };
@@ -92,7 +95,7 @@ export function almacenEspaciosMysql(pool: Pool, sembrar: Sembrar): AlmacenEspac
     async pieza(id) {
       const [p] = await buscar(
         `SELECT p.id, p.nombre, p.color, p.precio, p.libre_por_pieza, p.altura_cm, p.existencias, p.foto, p.glb, p.etiqueta_modelo,
-                p.estado, t.nombre AS taller, t.oficio, t.localidad, t.ficticio
+                p.estado, t.espacio_id, t.nombre AS taller, t.oficio, t.localidad, t.ficticio
            FROM piezas p JOIN talleres t ON t.id = p.taller_id WHERE p.id = ?`, [id]);
       if (!p) return null;
       const [proceso] = await buscar(
@@ -100,6 +103,7 @@ export function almacenEspaciosMysql(pool: Pool, sembrar: Sembrar): AlmacenEspac
       const pasos = proceso
         ? await buscar("SELECT slug, titulo, cita, duracion_dicha, reservado, escena FROM pasos WHERE proceso_id = ? ORDER BY orden, id", [proceso.id])
         : [];
+      const escenas = pasos.map((f) => (typeof f.escena === "string" ? JSON.parse(f.escena) : f.escena));
       const [l] = await buscar(
         `SELECT l.id, l.lugares, ${NO_SE_APARTAN} AS guardados, l.costo, l.paso_limite,
                 (SELECT COUNT(*) FROM apartados a WHERE a.lote_id = l.id AND a.estado IN ('apartado','confirmado','entregado')) AS ocupados
@@ -111,12 +115,13 @@ export function almacenEspaciosMysql(pool: Pool, sembrar: Sembrar): AlmacenEspac
         proceso: proceso
           ? {
               id: proceso.id, version: proceso.version,
-              pasos: pasos.map((f) => ({
+              pasos: pasos.map((f, i) => ({
                 id: f.slug, titulo: f.titulo, cita: f.cita, duracionDicha: f.duracion_dicha, reservado: Boolean(f.reservado),
-                escena: typeof f.escena === "string" ? JSON.parse(f.escena) : f.escena,
+                escena: escenas[i],
               })),
             }
           : null,
+        dibujos: await leerDibujos(pool, p.espacio_id, escenas),
         lote: l
           ? { id: l.id, lugares: l.lugares, guardados: Number(l.guardados), ocupados: Number(l.ocupados), costo: l.costo, pasoLimite: l.paso_limite }
           : null,

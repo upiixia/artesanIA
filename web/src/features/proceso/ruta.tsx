@@ -9,7 +9,7 @@ import { DisenoVista, EncabezadoVista } from "../../lib/ui/Shell";
 import { Grabadora } from "../../lib/voz/Grabadora";
 import { crearApi, ErrorDelTaller, type CambiosPaso, type PiezaDelTaller } from "./api";
 import {
-  CADA_CONSULTA_MS, escribirDireccion, leerDireccion, MAXIMO_PASOS, MINIMO_PASOS, puedeAprobar, resumirPreguntas,
+  CADA_CONSULTA_MS, confirmacionLista, escribirDireccion, leerDireccion, MAXIMO_PASOS, MINIMO_PASOS, puedeAprobar, resumirPreguntas,
   tocarAprobacion,
   type Aprobacion, type Paso, type Toque, type VistaProceso,
 } from "./logica";
@@ -151,6 +151,8 @@ export default function CrearProceso() {
   const [ocupado, setOcupado] = useState(false);
   const [aprobacion, setAprobacion] = useState<Aprobacion>("listo");
   const [errorAprobar, setErrorAprobar] = useState<string | null>(null);
+  /** Cuándo se abrió la pregunta: un toque de "Sí, aprobar" muy pronto es el segundo del doble toque. */
+  const abiertaEn = useRef(0);
   /** Dónde se hizo el último cambio (un paso o "agregar"): ahí se dice si falló. */
   const [lugar, setLugar] = useState("");
   const [recargas, setRecargas] = useState(0);
@@ -393,7 +395,9 @@ export default function CrearProceso() {
     cambiar("agregar", () => api.agregar(clave, proceso.id, cuerpo), `Se agregó «${cuerpo.titulo}».`);
 
   async function alAprobar(toque: Toque) {
-    const sigue = tocarAprobacion(aprobacion, toque);
+    if (toque === "aprobar") abiertaEn.current = Date.now();
+    const lista = confirmacionLista(abiertaEn.current, Date.now());
+    const sigue = tocarAprobacion(aprobacion, toque, lista);
     setAprobacion(sigue.fase);
     setErrorAprobar(null);
     if (!sigue.enviar) return;

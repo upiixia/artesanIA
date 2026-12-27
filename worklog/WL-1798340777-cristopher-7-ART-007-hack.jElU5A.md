@@ -11,3 +11,4 @@
 ## History
 - 1798340777 | CLAIMED | cristopher-7 | claim; next: biblioteca/fondos/fondos.test.ts | Harness: unknown | Model: unknown
 - 1798340862 | REVIEW | cristopher-7 | done; PR https://github.com/upiixia/artesanIA/pull/10; evidence: npx tsx --test biblioteca/fondos/*.test.ts biblioteca/personas/*.test.ts exit 0 (2 pass); smoke exit 0; 7 escenas revisadas a ojo · red at 4d9fa53:   name: 'AssertionError'; reviewer: - | Harness: unknown | Model: unknown
+- 1798341051 | REVIEW | cristopher-1 | review; approve; SHA 5949b4a9c194741adeaf9a2c17d71b2e0ee00320; reviewer cristopher-1 (checks green) | Harness: claude-code | Model: unknown

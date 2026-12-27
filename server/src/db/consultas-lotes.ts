@@ -1,5 +1,6 @@
 import type { Pool, PoolConnection, ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import type { EventoPaso } from "../../../shared/reglas/reglas.js";
+import { avisarEvento } from "./consultas-avisos.js";
 
 export type PasoDeLote = {
   id: string; titulo: string; cita: string; duracionDicha: string | null; reservado: boolean; escena: unknown;
@@ -119,8 +120,10 @@ export function almacenLotesMysql(pool: Pool): AlmacenLotes {
           [loteId, nuevo.pasoId, nuevo.tipo, nuevo.anulaId ?? null, nuevo.ocurrioEn, llave]);
         const [filas] = await conexion.query<RowDataPacket[]>(
           "SELECT id, paso_id, tipo, anula_id, ocurrio_en, registrado_en FROM eventos_paso WHERE id = ?", [alta.insertId]);
+        const evento = aEvento(filas[0]);
+        await avisarEvento(conexion, lote, evento);
         await conexion.commit();
-        return { evento: aEvento(filas[0]), repetido: false };
+        return { evento, repetido: false };
       } catch (e) {
         await conexion.rollback().catch(() => undefined);
         if (llave && esDuplicado(e)) {

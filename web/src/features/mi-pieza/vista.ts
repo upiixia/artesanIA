@@ -29,6 +29,7 @@ export type RespuestaMiPieza = {
 
 export type EstadoPaso = "listo" | "ahora" | "pendiente" | "reservado";
 export type PasoVista = {
+  id: string | null;
   numero: number;
   texto: string;
   estado: EstadoPaso;
@@ -44,6 +45,7 @@ export type PasoVista = {
 };
 export type PiezaVista = {
   apartadoId: number;
+  loteId: number;
   tituloPieza: string;
   taller: string;
   ficticio: boolean;
@@ -120,6 +122,7 @@ function vistaDePieza(apartadoId: number, lote: Lote, avisos: Aviso[], ahora: Da
   const lista: PasoVista[] = pasos.map((p, i) => {
     const estado = estadoDelPaso(i, punto.numero, punto, p.reservado);
     return {
+      id: p.reservado ? null : p.id,
       numero: i + 1,
       texto: p.reservado ? RESERVADO : p.titulo ?? "",
       estado,
@@ -133,6 +136,7 @@ function vistaDePieza(apartadoId: number, lote: Lote, avisos: Aviso[], ahora: Da
   const nombre = lote.pieza.nombre;
   return {
     apartadoId,
+    loteId: lote.id,
     tituloPieza: `Tu ${nombre.charAt(0).toLowerCase()}${nombre.slice(1)}`,
     taller: lote.taller.nombre,
     ficticio: lote.taller.ficticio,

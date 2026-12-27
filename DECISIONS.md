@@ -12,3 +12,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1798342399 | deadline lease/ART-005/1798342349 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 - 1798342399 | deadline abandoned/ART-005.lease/1798342349 | ABANDONED | ART-005 abandoned: lease expired 0 min ago; Claim kept, nothing released.
 - 1798342750 | ART-005 | ALTO: Joahan elige mirando la galeria | Why: el brief pide elegir mirando capturas antes de la ronda C
+- 1798343194 | ART-048 | follow-up of ART-011 by cristopher-2: Conectar Claude como proveedor de IA (motor real, prompts con version y modelos) | Why: same Paths, no scope change

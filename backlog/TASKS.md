@@ -678,3 +678,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - npm start corre las migraciones al arrancar si hay base de datos
 - **Verify:** `npm run build && npx tsx --test server/src/app.test.ts`
+
+## ART-048 · Conectar Claude como proveedor de IA (motor real, prompts con version y modelos) (follow-up of ART-011)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** ART-011
+- **Follow-up of:** ART-011
+- **Paths:** server/src/ia/interfaces.ts, server/src/ia/fakes.ts, server/src/ia/fakes.test.ts, server/src/ia/modelos.ts, server/src/ia/proveedor.ts, demo/respuestas/
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - Conectar Claude como proveedor de IA (motor real, prompts con version y modelos)
+- **Verify:** `npx tsx --test server/src/ia/fakes.test.ts`

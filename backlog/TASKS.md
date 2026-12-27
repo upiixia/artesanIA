@@ -1159,3 +1159,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:** Servida detrás de un proxy con prefijo (`/project-x/y/`) que inyecta `<base href>`, la portada carga, las llamadas a la API llegan, la barra y los enlaces navegan dentro del prefijo y una dirección profunda (`/mi-pieza/<clave>`) abre al recargar, En la raíz (`/`), sin prefijo, todo sigue igual
 - **Tests:** deja_igual_la_ruta_sin_prefijo, pone_el_prefijo_a_una_ruta_desde_la_raiz, no_pone_el_prefijo_dos_veces, quita_el_prefijo_de_la_direccion, no_toca_direcciones_de_otro_sitio, el_index_lleva_base_en_la_raiz_sin_BASE_PATH
 - **Verify:** `npm run build && npx tsx --test web/src/lib/base/*.test.ts server/src/base.test.ts`
+
+## ART-094 · Una direccion profunda abre al recargar aunque el base del proxy llegue tarde (follow-up of ART-093)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** ART-093
+- **Follow-up of:** ART-093
+- **Paths:** web/vite.config.ts, web/src/main.tsx, web/src/lib/base/, web/src/features/inicio/ruta.tsx, server/src/app.ts, server/src/base.test.ts
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - Una direccion profunda abre al recargar aunque el base del proxy llegue tarde
+- **Verify:** `npm run build && npx tsx --test web/src/lib/base/*.test.ts server/src/base.test.ts`

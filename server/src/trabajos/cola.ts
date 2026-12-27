@@ -30,7 +30,7 @@ export interface Cola {
 
 export const VENCIDO = "Se quedó a medias demasiadas veces";
 
-type Fila = RowDataPacket & { id: number; tipo: string; entrada: unknown; intentos: number };
+type Fila = RowDataPacket & { id: number; tipo: string; entrada: string; intentos: number };
 
 export function colaMysql(pool: Pool): Cola {
   // Un candado con nombre, propio de esta base: sin él, dos que toman a la vez podrían pasarse del máximo.
@@ -80,7 +80,7 @@ export function colaMysql(pool: Pool): Cola {
               [VENCIDO, maximoIntentos],
             );
             const [[f]] = await c.query<Fila[]>(
-              `SELECT id, tipo, entrada, intentos FROM trabajos
+              `SELECT id, tipo, CAST(entrada AS CHAR) AS entrada, intentos FROM trabajos
                 WHERE tipo IN (?) AND (estado = 'pendiente' OR (estado = 'tomado' AND tomado_hasta <= NOW(3)))
                 ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED`,
               [tipos],
@@ -91,8 +91,8 @@ export function colaMysql(pool: Pool): Cola {
                         tomado_hasta = NOW(3) + INTERVAL ? MICROSECOND WHERE id = ?`,
                 [venceMs * 1000, f.id],
               );
-              const entrada = typeof f.entrada === "string" ? JSON.parse(f.entrada) : f.entrada;
-              trabajo = { id: f.id, tipo: f.tipo, entrada, intentos: f.intentos + 1 };
+              // Se pide como texto: mysql2 ya entrega leído el JSON, y así un texto no se distingue de su contenido.
+              trabajo = { id: f.id, tipo: f.tipo, entrada: JSON.parse(f.entrada), intentos: f.intentos + 1 };
             }
           }
           await c.commit();
@@ -114,7 +114,7 @@ export function colaMysql(pool: Pool): Cola {
     async fallar({ id, intentos }, error, reintentar) {
       await pool.query(
         "UPDATE trabajos SET estado = ?, tomado_hasta = NULL, error = ? WHERE id = ? AND estado = 'tomado' AND intentos = ?",
-        [reintentar ? "pendiente" : "fallido", error, id, intentos],
+        [reintentar ? "pendiente" : "fallido", error.slice(0, 2000), id, intentos],
       );
     },
   };

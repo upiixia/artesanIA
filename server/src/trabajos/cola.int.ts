@@ -82,3 +82,19 @@ test("el_trabajador_termina_y_guarda_los_errores_en_mysql", async () => {
     ["hecho", 1, null, null], ["fallido", 3, "no se entendió", null],
   ]);
 });
+
+test("una_entrada_de_texto_no_bloquea_la_cola", async () => {
+  const cola = colaMysql(pool);
+  const entradas = ["tina-de-esmalte", "{no es json", "7", 7, null, { n: 1 }, [1]];
+  for (const [i, entrada] of entradas.entries()) await cola.encolar({ tipo: "dibujar", entrada, llaveUnica: `e:${i}` });
+  const tomadas = [];
+  for (let t = await cola.tomar(TOMAR); t; t = await cola.tomar(TOMAR)) tomadas.push(t.entrada);
+  assert.deepEqual(tomadas, entradas);
+});
+
+test("un_error_muy_largo_tambien_se_guarda", async () => {
+  await encolar(1);
+  const cola = colaMysql(pool);
+  await cola.fallar((await cola.tomar(TOMAR))!, "ñ".repeat(100_000), false);
+  assert.equal((await filas())[0].estado, "fallido");
+});

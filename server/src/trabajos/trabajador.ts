@@ -47,13 +47,14 @@ export function crearTrabajador({
 
   /** Avanza solo, cada tanto, en este mismo proceso. Devuelve cómo detenerlo. */
   function iniciar(cadaMs = 1000): () => void {
-    let ocupado = false;
+    let activos = 0;
+    // Un turno por vuelta mientras haya lugar: uno largo ocupa el suyo y los demás siguen avanzando.
     const reloj = setInterval(() => {
-      if (ocupado) return;
-      ocupado = true;
-      avanzar()
+      if (activos >= TRABAJOS_A_LA_VEZ) return;
+      activos++;
+      turno()
         .catch((e: unknown) => console.error("No se pudo avanzar la cola:", e instanceof Error ? e.message : e))
-        .finally(() => (ocupado = false));
+        .finally(() => activos--);
     }, cadaMs);
     reloj.unref(); // no impide que el servidor se apague
     return () => clearInterval(reloj);

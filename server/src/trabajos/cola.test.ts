@@ -127,3 +127,19 @@ test("iniciar_avanza_solo_y_sobrevive_a_una_falla_de_la_base", async (t) => {
   detener();
   assert.equal(filas[0].estado, "hecho");
 });
+
+test("un_trabajo_largo_no_detiene_a_los_que_llegan_despues", async () => {
+  const { cola, filas } = colaFake();
+  let soltar = () => {};
+  const largo = new Promise<void>((r) => (soltar = r));
+  const detener = crearTrabajador({ cola, manejadores: { dibujar: ({ n }: { n: number }) => (n === 1 ? largo : unRato()) } }).iniciar(2);
+  await cola.encolar(dibujo(1));
+  for (let i = 0; i < 100 && filas[0].estado !== "tomado"; i++) await unRato();
+  await unRato();
+  await cola.encolar(dibujo(2));
+  for (let i = 0; i < 100 && filas[1].estado !== "hecho"; i++) await unRato();
+  const estados = filas.map((f) => f.estado);
+  detener();
+  soltar();
+  assert.deepEqual(estados, ["tomado", "hecho"]);
+});

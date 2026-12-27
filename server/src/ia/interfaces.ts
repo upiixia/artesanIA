@@ -60,7 +60,10 @@ export interface ReconocedorDePaso { reconocerPaso: Llamar<"reconocer-paso"> }
 export interface Ia
   extends Transcriptor, ExtractorDePasos, DirectorDeEscenas, Ilustrador, RevisorDeDibujos, ReconocedorDePaso {}
 
-/** Quien contesta: un modelo real o las respuestas grabadas. Su salida no es de fiar hasta que valida. */
+/**
+ * Quien contesta: un modelo real o las respuestas grabadas. Su salida no es de fiar hasta que valida.
+ * `grabada` va en la respuesta cuando un motor real contestó ese uso con una grabación.
+ */
 export interface Motor {
   readonly grabado: boolean;
   modelo(uso: Uso): string;
@@ -68,7 +71,7 @@ export interface Motor {
     uso: U,
     entrada: Entradas[U],
     senal: AbortSignal,
-  ): Promise<{ salida: unknown; tokens: number | null }>;
+  ): Promise<{ salida: unknown; tokens: number | null; grabada?: boolean }>;
 }
 
 /** Una fila de `llamadas_ia`. No lleva lo que dijo la persona ni lo que contestó el modelo. */

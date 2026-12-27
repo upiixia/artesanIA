@@ -1207,3 +1207,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - Flujo claro por rol: la entrada pregunta quien eres (clienta o maestra del taller); cada rol ve solo sus vistas y sus acciones (clienta: La pieza, Mi pieza, El lote; maestra: Mi taller, Crear proceso, Permisos); en cada vista se entiende que puede hacer y cual es el siguiente paso
 - **Verify:** `test -s web/DESIGN.md && ls web/public/design-lock/screens/*-1280.png && bash .uak/bin/uak lint`
+
+## ART-098 · Video demo de maximo 2 minutos con el guion de IDEA.md seccion 12: recorrido por rol (maestra y clienta) en la URL publica, archivo en docs/plan-b/ y enlace en docs/entrega/ficha.md (follow-up of ART-034)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** ART-034
+- **Follow-up of:** ART-034
+- **Paths:** docs/entrega/, docs/plan-b/, README.md
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - Video demo de maximo 2 minutos con el guion de IDEA.md seccion 12: recorrido por rol (maestra y clienta) en la URL publica, archivo en docs/plan-b/ y enlace en docs/entrega/ficha.md
+- **Verify:** `test -s docs/entrega/criterios.md && test -s docs/entrega/ficha.md && test -s README.md`

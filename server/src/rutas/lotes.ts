@@ -108,7 +108,11 @@ export function decidirEvento(lote: DatosLote, pedido: PedidoDeEvento): EventoNu
   const { anulados, lista } = vigentes(lote);
 
   // Un aviso no puede ser anterior a la última noticia del lote, ni a una fecha que la base no guarda bien.
-  const ultimaFecha = lote.eventos.reduce((max, e) => Math.max(max, e.ocurrioEn.getTime()), FECHA_MINIMA);
+  // Solo cuentan los avisos vigentes: tras anular uno con la fecha mal, se puede volver a avisar con la buena.
+  // Una anulación no se compara: corrige un aviso, no dice cuándo pasó algo en el taller.
+  const ultimaFecha = pedido.tipo === "anulado"
+    ? FECHA_MINIMA
+    : lista.reduce((max, e) => Math.max(max, e.ocurrioEn.getTime()), FECHA_MINIMA);
   if (!(pedido.ocurrioEn.getTime() >= ultimaFecha))
     throw new ErrorDeRegla("fecha-anterior", "Esa fecha es anterior al último aviso del lote. Revisa la fecha.", 400);
 

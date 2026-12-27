@@ -230,3 +230,28 @@ test("sin_la_clave_del_taller_no_se_dice_nada_del_cuerpo", async () => {
     assert.equal((await r.json()).error.codigo, "falta-la-clave");
   });
 });
+
+test("anular_y_corregir_la_fecha_de_un_aviso_sigue_funcionando", async () => {
+  const { almacen } = almacenFake();
+  await conServidor(almacen, async (pedir) => {
+    // Un aviso con el reloj del teléfono 4 minutos adelantado entra, y se puede anular enseguida.
+    const adelantado = new Date(AHORA.getTime() + 4 * 60_000).toISOString();
+    assert.equal((await pedir("/api/lotes/1/eventos", comoMaestra({ tipo: "empezo", ocurrioEn: adelantado }))).status, 201);
+    assert.equal((await pedir("/api/lotes/1/eventos", comoMaestra({ tipo: "anulado" }))).status, 201);
+    assert.equal((await (await pedir("/api/lotes/1")).json()).punto.pasoId, "secar");
+
+    // La maestra se equivocó de fecha: anula y vuelve a avisar con la buena, anterior a la equivocada.
+    assert.equal((await pedir("/api/lotes/1/eventos", comoMaestra({ tipo: "termino" }))).status, 201);
+    assert.equal((await pedir("/api/lotes/1/eventos", comoMaestra({ tipo: "anulado" }))).status, 201);
+    const corregido = await pedir("/api/lotes/1/eventos", comoMaestra({ tipo: "termino", ocurrioEn: "2026-12-21T18:00:00Z" }));
+    assert.equal(corregido.status, 201);
+    const lote = await (await pedir("/api/lotes/1")).json();
+    assert.deepEqual([lote.punto.estado, lote.punto.pasoId, lote.ultimaNoticia], ["en-pausa", "secar", "2026-12-21T18:00:00.000Z"]);
+
+    // Lo vigente sigue mandando: no se avisa nada anterior al último aviso que cuenta, ni con la misma fecha se rechaza.
+    assert.equal((await pedir("/api/lotes/1/eventos", comoMaestra({ tipo: "empezo", ocurrioEn: "2026-12-21T17:59:00Z" }))).status, 400);
+    assert.equal((await pedir("/api/lotes/1/eventos", comoMaestra({ tipo: "empezo", ocurrioEn: "2026-12-21T18:00:00Z" }))).status, 201);
+    // Una anulación con fecha absurda tampoco llega a la base.
+    assert.equal((await pedir("/api/lotes/1/eventos", comoMaestra({ tipo: "anulado", ocurrioEn: "1900-01-01T00:00:00Z" }))).status, 400);
+  });
+});

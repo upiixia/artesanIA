@@ -11,3 +11,4 @@
 ## History
 - 1798352395 | CLAIMED | cristopher-21 | claim; next: prueba primero | Harness: unknown | Model: unknown
 - 1798352533 | REVIEW | cristopher-21 | done; PR https://github.com/upiixia/artesanIA/pull/46; evidence: privados+apagar 6 pass; demo.int con MySQL 6 pass, 0 fail; smoke --affected PASS · red at cabd815:     Expected values to be strictly deep-equal:; reviewer: - | Harness: unknown | Model: unknown
+- 1798352672 | REVIEW | cristopher-5 | review; approve; SHA 59408bd64abbee8804caa3201ae706c01f2238c7; reviewer cristopher-5 (checks green) | Harness: claude-code | Model: claude-opus-5-6

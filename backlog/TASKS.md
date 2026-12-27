@@ -1003,3 +1003,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - Una respuesta grabada siempre se dice grabada al interpretar un aviso
 - **Verify:** `npm run build && npx tsx --test server/src/ia/reconocer-paso.test.ts server/src/rutas/interpretar.test.ts`
+
+## ART-081 · La barra de vistas deja alcanzar las cinco pantallas en 390 px (follow-up of ART-005)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** ART-005
+- **Follow-up of:** ART-005
+- **Paths:** web/DESIGN.md, web/src/index.css, web/src/lib/ui/, web/src/App.tsx, web/public/design-lock/
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - La barra de vistas deja alcanzar las cinco pantallas en 390 px
+- **Verify:** `test -s web/DESIGN.md && ls web/public/design-lock/screens/*-1280.png && bash .uak/bin/uak lint`

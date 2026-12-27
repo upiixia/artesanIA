@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import type { Pool, PoolConnection, ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import type { EventoPaso } from "../../../shared/reglas/reglas.js";
+import { NO_SE_APARTAN } from "./consultas-fila.js";
 
 export type EstadoApartado = "en-fila" | "apartado" | "confirmado" | "cancelado" | "entregado";
 export type Cliente = { id: number; apodo: string; clave: string };
@@ -11,6 +12,7 @@ export type LoteParaApartar = {
   id: number;
   estado: "abierto" | "cerrado" | "entregado";
   lugares: number;
+  /** Los que no se apartan: los del puesto y los de rotura o, si ya son más, las piezas rotas. */
   guardados: number;
   pasoLimite: string | null;
   pasos: string[];
@@ -45,7 +47,7 @@ async function leer(c: PoolConnection, l: RowDataPacket): Promise<LoteParaAparta
     `SELECT a.id AS apartado_id, a.turno, a.estado, a.llave_idempotencia, c.id, c.apodo, c.clave_privada
        FROM apartados a JOIN clientes c ON c.id = a.cliente_id WHERE a.lote_id = ? ORDER BY a.turno`, [l.id]);
   return {
-    id: l.id, estado: l.estado, lugares: l.lugares, guardados: l.guardados_puesto + l.guardados_rotura, pasoLimite: l.paso_limite,
+    id: l.id, estado: l.estado, lugares: l.lugares, guardados: l.guardados, pasoLimite: l.paso_limite,
     pasos: pasos.map((p) => p.slug),
     eventos: eventos.map((e) => ({ id: e.id, pasoId: e.paso_id, tipo: e.tipo, anulaId: e.anula_id ?? undefined, ocurrioEn: e.ocurrio_en })),
     apartados: apartados.map((a) => ({
@@ -62,8 +64,8 @@ export function almacenApartadosMysql(pool: Pool): AlmacenApartados {
         await c.beginTransaction();
         // Lo primero de la transacción es el candado: lo que se lee después ya incluye lo que guardó quien iba antes.
         const [[l]] = await c.query<RowDataPacket[]>(
-          `SELECT id, taller_id, proceso_id, estado, lugares, guardados_puesto, guardados_rotura, paso_limite
-             FROM lotes WHERE id = ? FOR UPDATE`, [loteId]);
+          `SELECT l.id, l.taller_id, l.proceso_id, l.estado, l.lugares, ${NO_SE_APARTAN} AS guardados, l.paso_limite
+             FROM lotes l WHERE l.id = ? FOR UPDATE`, [loteId]);
         if (!l) {
           await c.rollback();
           return null;

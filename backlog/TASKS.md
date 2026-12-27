@@ -714,3 +714,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - La base trabaja en hora UTC y el registro de errores no guarda claves privadas
 - **Verify:** `npm run build && npx tsx --test server/src/app.test.ts`
+
+## ART-051 · Avisos del taller: fecha con mínimo, clave antes que cuerpo y paso reservado sin identificador visible (follow-up of ART-004)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** ART-004
+- **Follow-up of:** ART-004
+- **Paths:** server/src/rutas/lotes.ts, server/src/rutas/mi-pieza.ts, server/src/rutas/lotes.test.ts, server/src/db/consultas-lotes.ts
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - Avisos del taller: fecha con mínimo, clave antes que cuerpo y paso reservado sin identificador visible
+- **Verify:** `npx tsx --test server/src/rutas/lotes.test.ts`

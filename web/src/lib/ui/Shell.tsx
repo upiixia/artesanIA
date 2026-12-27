@@ -1,0 +1,76 @@
+import type { ReactNode } from "react";
+
+export type Entrada = { id: string; texto: string; activa?: boolean; onElegir: () => void };
+
+/** Marca: el nombre con IA en ámbar, siempre así. */
+export function Marca() {
+  return (
+    <span className="font-display text-2xl text-text">
+      Artesan<span className="text-accent">IA</span>
+    </span>
+  );
+}
+
+/**
+ * Barra de vistas. En escritorio, píldoras en la cabecera. En 390 px, una barra fija abajo.
+ * Seis entradas como máximo: lo demás va en un menú (no se pinta aquí).
+ */
+export function BarraVistas({ entradas }: { entradas: Entrada[] }) {
+  return (
+    <nav aria-label="Vistas" className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface md:static md:border-t-0 md:bg-transparent">
+      <ul className="mx-auto flex max-w-[1200px] justify-around gap-1 overflow-x-auto p-2 md:justify-start md:gap-2 md:p-0">
+        {entradas.map((e) => (
+          <li key={e.id}>
+            <button
+              type="button"
+              aria-current={e.activa ? "page" : undefined}
+              onClick={e.onElegir}
+              className={`min-h-[48px] whitespace-nowrap rounded-[var(--radius-md)] px-3 text-base font-semibold md:px-4 ${
+                e.activa ? "bg-surface text-text shadow-[inset_0_-4px_0_var(--color-amber)]" : "text-text-2 hover:text-text"
+              }`}
+            >
+              {e.texto}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+/** Cáscara de la app: cabecera con la marca y las vistas; el contenido va debajo. */
+export function AppShell({ entradas, children }: { entradas: Entrada[]; children: ReactNode }) {
+  return (
+    <div className="min-h-dvh">
+      <header className="mx-auto flex max-w-[1200px] flex-col gap-4 px-4 pt-6 md:flex-row md:items-center md:justify-between md:px-8">
+        <Marca />
+        <BarraVistas entradas={entradas} />
+      </header>
+      <main className="mx-auto max-w-[1200px] px-4 pb-28 pt-8 md:px-8 md:pb-16">{children}</main>
+    </div>
+  );
+}
+
+/** Cabecera de una vista: título serif, una línea de apoyo y acciones a la derecha. */
+export function EncabezadoVista({ titulo, apoyo, acciones }: { titulo: string; apoyo?: string; acciones?: ReactNode }) {
+  return (
+    <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      <div className="flex max-w-[60ch] flex-col gap-2">
+        <h1 className="font-display text-[40px] leading-tight text-text md:text-[56px]">{titulo}</h1>
+        {apoyo && <p className="text-lg text-text-2">{apoyo}</p>}
+      </div>
+      {acciones && <div className="flex flex-wrap gap-3">{acciones}</div>}
+    </header>
+  );
+}
+
+/** Retícula de una vista: "panel" (principal + lateral), "lista" (una columna) o "flujo" (pasos). */
+export function DisenoVista({ receta, children }: { receta: "panel" | "lista" | "flujo"; children: ReactNode }) {
+  const grid = {
+    panel: "grid gap-8 md:grid-cols-[minmax(0,1fr)_360px]",
+    lista: "flex flex-col gap-6",
+    flujo: "grid gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]",
+  }[receta];
+  // [&>*]:min-w-0: cada columna puede encogerse; sin esto un canvas ancho empuja toda la página
+  return <div className={`${grid} [&>*]:min-w-0`}>{children}</div>;
+}

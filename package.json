@@ -13,6 +13,7 @@
     "test": "tsx --test server/src/*.test.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@google/model-viewer": "^4.4.0",
     "@modelcontextprotocol/sdk": "^1.32.3",
     "@tailwindcss/vite": "^4.3.5",

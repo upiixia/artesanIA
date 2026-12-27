@@ -50,7 +50,12 @@ export function rutaEspacios({ almacen }: { almacen: AlmacenEspacios | null }): 
       return error(res, 404, "espacio-no-encontrado", "Tu copia de la demo ya no existe: dura 48 horas. Abre una nueva desde el inicio.");
     // Primero la nueva: si algo falla, la visita conserva la que tenía.
     const nueva = await copiaNueva(a);
-    await a.borrarVisita(actual.id);
+    if (!(await a.borrarVisita(actual.id))) {
+      // Otro toque reinició primero: se queda la suya, y esta no se deja suelta.
+      const sobra = await a.visitaPorClave(nueva.espacio.clave);
+      if (sobra) await a.borrarVisita(sobra.id);
+      return error(res, 409, "ya-se-reinicio", "Tu copia ya se reinició. Sigue en la que se abrió, o abre otra desde el inicio.");
+    }
     res.status(201).json(nueva);
   }));
   return ruta;

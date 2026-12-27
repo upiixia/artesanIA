@@ -33,7 +33,8 @@ export interface AlmacenEspacios {
   claves(espacioId: number): Promise<Claves | null>;
   /** Solo encuentra espacios de visita: el de la presentación no se puede borrar. */
   visitaPorClave(clave: string): Promise<Espacio | null>;
-  borrarVisita(espacioId: number): Promise<void>;
+  /** false: ya no estaba. De dos que borran a la vez, solo uno recibe true. */
+  borrarVisita(espacioId: number): Promise<boolean>;
   /** Borra las visitas con más de `horas`. Devuelve cuántas. */
   borrarVisitasViejas(horas: number): Promise<number>;
   pieza(id: number): Promise<DatosPieza | null>;
@@ -77,7 +78,8 @@ export function almacenEspaciosMysql(pool: Pool, sembrar: Sembrar): AlmacenEspac
 
     // Lo demás del espacio se va con él: todas las tablas cuelgan con ON DELETE CASCADE.
     async borrarVisita(espacioId) {
-      await pool.query("DELETE FROM espacios WHERE id = ? AND tipo = 'visita'", [espacioId]);
+      const [r] = await pool.query<ResultSetHeader>("DELETE FROM espacios WHERE id = ? AND tipo = 'visita'", [espacioId]);
+      return r.affectedRows > 0;
     },
 
     async borrarVisitasViejas(horas) {

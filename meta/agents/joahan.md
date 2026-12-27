@@ -2,3 +2,10 @@
 Agent: joahan
 Started: 1798337811
 Role: human
+Sessions: 1
+Events: 1
+Events-Since-Checkpoint: 1
+Last-Session: stable
+Updated: 1798339230
+Machine: 89398
+Machine-Seen: 1798339230

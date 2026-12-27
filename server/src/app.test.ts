@@ -121,3 +121,21 @@ test("cada_conexion_trabaja_en_hora_utc", async () => {
   await pool.end();
   assert.deepEqual(consultas, ["SET time_zone = '+00:00'"]);
 });
+
+test("la_pagina_se_compila_en_produccion_aunque_el_entorno_diga_desarrollo", async () => {
+  const antes = process.env.NODE_ENV;
+  try {
+    process.env.NODE_ENV = "development";
+    const { default: config } = await import("../../web/vite.config.js");
+    const leer = async (command: "build" | "serve") =>
+      typeof config === "function" ? await config({ command, mode: "development" }) : await config;
+    // El servidor de desarrollo no recibe el cambio de rutas: ahí deja la página en blanco.
+    assert.equal((await leer("serve")).define, undefined);
+    assert.equal(process.env.NODE_ENV, "development");
+    assert.ok((await leer("build")).define?.["window.location.pathname"]);
+    assert.equal(process.env.NODE_ENV, "production");
+  } finally {
+    if (antes === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = antes;
+  }
+});

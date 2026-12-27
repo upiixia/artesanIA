@@ -160,10 +160,10 @@ function PiezaMiPieza({ pieza, apodo }: { pieza: PiezaVista; apodo: string }) {
         </div>
         {navegables.length > 1 && (
           <div className="grid grid-cols-2 gap-2">
-            <Boton variante="linea" tamano="sm" disabled={indiceVisto <= 0} onClick={() => elegirPaso(navegables[indiceVisto - 1].numero)}>
+            <Boton variante="linea" tamano="sm" className="whitespace-nowrap px-2" disabled={indiceVisto <= 0} onClick={() => elegirPaso(navegables[indiceVisto - 1].numero)}>
               Paso anterior
             </Boton>
-            <Boton variante="linea" tamano="sm" disabled={indiceVisto < 0 || indiceVisto >= navegables.length - 1} onClick={() => elegirPaso(navegables[indiceVisto + 1].numero)}>
+            <Boton variante="linea" tamano="sm" className="whitespace-nowrap px-2" disabled={indiceVisto < 0 || indiceVisto >= navegables.length - 1} onClick={() => elegirPaso(navegables[indiceVisto + 1].numero)}>
               Paso siguiente
             </Boton>
           </div>
@@ -222,7 +222,7 @@ function SinClave() {
       <p className="text-lg text-text-2">
         Ahí verás en qué paso va tu pieza y cómo cambia cuando el taller avisa. Si todavía no apartas una, empieza en La pieza.
       </p>
-      <Enlace href="/pieza" variante="linea" tamano="sm" className="self-start">
+      <Enlace href="/pieza?vista=la-pieza" variante="linea" tamano="sm" className="self-start">
         Apartar una pieza
       </Enlace>
     </Superficie>

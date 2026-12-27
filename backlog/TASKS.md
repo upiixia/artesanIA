@@ -916,3 +916,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - La pieza, el lote y Mi pieza entregan los dibujos aprobados que faltaban
 - **Verify:** `npx tsx --test server/src/rutas/lotes.test.ts`
+
+## ART-074 · DEMO_MODE con espacios tampoco usa la red al buscar fuentes (follow-up of ART-013)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** ART-013
+- **Follow-up of:** ART-013
+- **Paths:** server/src/mcp/
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - DEMO_MODE con espacios tampoco usa la red al buscar fuentes
+- **Verify:** `npx tsx --test server/src/mcp/*.test.ts`

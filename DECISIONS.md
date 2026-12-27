@@ -43,3 +43,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1798351883 | deadline abandoned/ART-005.lease/1798351863 | ABANDONED | ART-005 abandoned: lease expired 0 min ago; Claim kept, nothing released.
 - 1798352012 | ART-072 | follow-up of ART-029 by cristopher-18: Los dibujos que faltan se mandan a dibujar solos y quedan como borrador | Why: same Paths, no scope change
 - 1798352349 | ART-073 | follow-up of ART-004 by cristopher-19: La pieza, el lote y Mi pieza entregan los dibujos aprobados que faltaban | Why: same Paths, no scope change
+- 1798352352 | ART-074 | follow-up of ART-013 by cristopher-20: DEMO_MODE con espacios tampoco usa la red al buscar fuentes | Why: same Paths, no scope change

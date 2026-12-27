@@ -1,4 +1,5 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1798336323	hook-digest	-	0	-	2255	-	claude-code
 1798336419	hook-digest	-	0	-	2287	-	claude-code
 1798336707	next	-	0	-	5864	-	claude-code
@@ -423,3 +424,27 @@
 1798366077	tokens	-	0	-	10457	joahan-1	claude-code
 1798366090	msg	-	0	-	4483	joahan-1	claude-code
 1798366092	tokens	-	1	-	2259	joahan-1	claude-code
+1798366439	status	ART-085	0	-	4705	joahan-2	claude-code
+1798366439	status	ART-037	1	-	371	joahan-2	claude-code
+1798366440	status	ART-034	1	-	433	joahan-2	claude-code
+1798366460	status	-	0	-	2673	joahan-2	claude-code
+1798366460	clock	-	2	-	5	joahan-2	claude-code
+1798366466	status	ART-088	0	-	379	joahan-2	claude-code
+1798366466	status	ART-089	0	-	375	joahan-2	claude-code
+1798366466	status	ART-090	0	-	397	joahan-2	claude-code
+1798366467	status	ART-037	0	-	367	joahan-2	claude-code
+1798366467	status	ART-045	0	-	370	joahan-2	claude-code
+1798366468	status	ART-085	0	-	576	joahan-2	claude-code
+1798366495	status	ART-085	0	-	2459	joahan-4	claude-code
+1798366497	status	ART-037	0	-	2590	joahan-4	claude-code
+1798366498	status	ART-045	0	-	385	joahan-4	claude-code
+1798366498	status	ART-088	0	-	404	joahan-4	claude-code
+1798366501	review	ART-034	0	-	6543	joahan-2	claude-code
+1798366501	status	ART-034	0	-	486	joahan-2	claude-code
+1798366505	timeline	ART-034	0	-	4007	joahan-2	claude-code
+1798366508	hook-digest	-	0	-	9218	-	claude-code
+1798366589	status	ART-034	0	-	3576	joahan-2	claude-code
+1798366589	status	ART-037	0	-	385	joahan-2	claude-code
+1798366725	review	ART-034	0	-	14913	joahan-2	claude-code
+1798366746	status	ART-034	0	-	3931	joahan-2	claude-code
+1798366757	msg	-	0	-	4234	joahan-2	claude-code

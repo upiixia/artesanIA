@@ -1,6 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { Boton } from "./Button";
-import { Taller } from "./taller/Taller";
 import { ROLES, type Rol } from "./roles";
 
 export type Entrada = { id: string; texto: string; activa?: boolean; onElegir: () => void };
@@ -73,36 +72,6 @@ export function RolActivo({ rol, alCambiar }: { rol?: Rol; alCambiar: () => void
   );
 }
 
-/** La entrada: qué es ArtesanIA, la escena del taller como héroe y la pregunta de rol. Solo elige rol; no muestra vistas. */
-export function EleccionRol({ alElegir }: { alElegir: (rol: Rol) => void }) {
-  return (
-    <section aria-labelledby="quien-eres" className="flex flex-col gap-5">
-      <div className="flex flex-col gap-3">
-        <h1 id="quien-eres" className="font-display text-[40px] leading-tight text-text md:text-[56px]">¿Quién eres?</h1>
-        <p className="max-w-[60ch] text-lg text-text-2">
-          ArtesanIA convierte la historia de una pieza hecha a mano en un proceso que se puede seguir paso a paso, desde el barro hasta el horno.
-        </p>
-      </div>
-      <div className="grid gap-3 md:grid-cols-2">
-        {(Object.keys(ROLES) as Rol[]).map((rol) => (
-          <button
-            key={rol}
-            type="button"
-            onClick={() => alElegir(rol)}
-            className={`flex min-h-[48px] flex-col items-start gap-1 rounded-[var(--radius-lg)] p-4 text-left shadow-[inset_0_0_0_1px_var(--color-line)] hover:shadow-[inset_0_0_0_2px_var(--color-accent)] ${rol === "clienta" ? "bg-accent" : "bg-surface"}`}
-          >
-            <span className={`font-display text-[28px] ${rol === "clienta" ? "text-accent-ink" : "text-text"}`}>{ROLES[rol].nombre}</span>
-            <span className={`text-base ${rol === "clienta" ? "text-accent-ink" : "text-text-2"}`}>{ROLES[rol].pregunta}</span>
-          </button>
-        ))}
-      </div>
-      <div className="overflow-hidden rounded-[var(--radius-lg)]">
-        <Taller ratio={0.4} etiqueta="El taller: jarras de barro en distintos pasos" />
-      </div>
-    </section>
-  );
-}
-
 /** Cáscara de la app: cabecera con la marca, el rol y las vistas; el contenido va debajo. */
 export function AppShell({
   entradas,
@@ -122,7 +91,7 @@ export function AppShell({
       <header className="mx-auto flex max-w-[1200px] flex-col gap-4 px-4 pt-6 md:flex-row md:items-center md:justify-between md:px-8">
         <Marca />
         <RolActivo rol={rol} alCambiar={alCambiarRol} />
-        {rol && <BarraVistas entradas={entradas} />}
+        {entradas.length > 0 && <BarraVistas entradas={entradas} />}
       </header>
       <main className="mx-auto max-w-[1200px] px-4 pb-28 pt-8 md:px-8 md:pb-16">
         {guia && rol && <p className="mb-6 text-base text-text-2">{guia}</p>}

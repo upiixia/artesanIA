@@ -1,5 +1,5 @@
 import { useEffect, useState, type ComponentType } from "react";
-import { AppShell, EleccionRol } from "./lib/ui/Shell";
+import { AppShell } from "./lib/ui/Shell";
 import { VISTAS_BLOQUEADAS } from "./lib/ui/pantallas/PantallasBloqueadas";
 import { GUIA, ROLES, rolDeVista, vistasDelRol, type Rol } from "./lib/ui/roles";
 
@@ -71,35 +71,23 @@ export default function App() {
     setId(destino);
     setRol((r) => conRol(r, destino));
   };
-  const elegirRol = (nuevo: Rol) => {
-    elegir(ROLES[nuevo].entrada);
-    setRol(nuevo);
-  };
   const cambiarRol = () => {
     window.history.pushState(null, "", `/${window.location.search}`);
     setId(null);
     setRol(undefined);
   };
 
-  // Sin rol y en la raíz, la entrada pregunta quién eres. Con rol, la raíz va a su vista de entrada.
-  const enRaiz = id === null;
-  if (enRaiz && !rol) {
-    return (
-      <AppShell entradas={[]} alCambiarRol={cambiarRol}>
-        <EleccionRol alElegir={elegirRol} />
-      </AppShell>
-    );
-  }
-  const destino = enRaiz && rol ? ROLES[rol].entrada : id!;
+  // La raíz es la portada: sus dos botones ("Ver la jarra" y "Soy la maestra") son la elección de rol y crean la demo.
+  const destino = id ?? "inicio";
   const actual = vistas.find((v) => v.id === destino) ?? vistas[0];
   // La barra solo muestra las vistas del rol activo (Permisos incluida, aunque no sea de barra por sí sola).
   const deRol = rol ? vistasDelRol(rol) : [];
+  // Sin rol, una vista compartida (avisos) deja el camino a la portada.
   const entradas = vistas
-    .filter((v) => deRol.includes(v.id))
+    .filter((v) => (rol ? deRol.includes(v.id) : actual.id !== "inicio" && v.id === "inicio"))
     .map((v) => ({ id: v.id, texto: v.texto, activa: v.id === actual.id, onElegir: () => elegir(v.id) }));
   return (
     <AppShell entradas={entradas} rol={rol} alCambiarRol={cambiarRol} guia={GUIA[actual.id]}>
-      {!rol && <EleccionRol alElegir={elegirRol} />}
       <actual.Componente />
     </AppShell>
   );

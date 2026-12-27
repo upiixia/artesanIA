@@ -1,12 +1,12 @@
 # worklog/WL-1798354836-cris-terminal-1-ART-073-hack.LdLr7G.md · ART-073
 
 ## Live summary
-- Done: dibujos en lote y Mi pieza, PR 62, 13804a4
-- Decision: piezas.ts fuera de Paths: no se toca
-- Why: Paths
-- Failing: La pieza pendiente (#310)
+- Done: lote y Mi pieza en PR 62, 13804a4 pusheado
+- Decision: no tocar piezas.ts sin amend
+- Why: extend y followup rechazados por el kit
+- Failing: reject cristopher-1: La pieza fuera de Paths
 - Commands: npx tsx --test server/src/rutas/lotes.test.ts
-- Next: Wait for review of SHA 13804a4
+- Next: esperar amend humano: (a) aprobar 13804a4 o (b) implementar piezas.ts
 
 ## History
 - 1798354836 | CLAIMED | cris-terminal-1 | claim; next: Write its tests, see them fail (uak red ART-073), then implement until this passes: `npx tsx --test server/src/rutas/lotes.test.ts`; lessons shown #12 | Harness: unknown | Model: unknown
@@ -14,3 +14,4 @@
 - 1798355170 | REVIEW | cris-terminal-1 | checkpoint; next: Wait for review of SHA 13804a4 | Harness: claude-code | Model: claude-sonnet-5-6
 - 1798355486 | REVIEW | cristopher-1 | review; reject; SHA 13804a41c2aec6f63c359b2c096fbf076a9cb4a5; reviewer cristopher-1; cause other (checks green) | Harness: claude-code | Model: claude-sonnet-5-6
 - 1798356154 | REVIEW | cris-terminal-1 | heartbeat; lease until 1798370554 | Harness: claude-code | Model: claude-sonnet-5-6
+- 1798356188 | REVIEW | cris-terminal-1 | checkpoint; next: esperar amend humano: (a) aprobar 13804a4 o (b) implementar piezas.ts | Harness: claude-code | Model: claude-sonnet-5-6

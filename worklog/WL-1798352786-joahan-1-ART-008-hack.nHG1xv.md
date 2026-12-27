@@ -1,12 +1,13 @@
 # worklog/WL-1798352786-joahan-1-ART-008-hack.nHG1xv.md · ART-008
 
 ## Live summary
-- Done: Claim created; implementation pending
+- Done: Verify exit 0 (build, 10 pruebas de mi-pieza, design-lint PASS); navegador real 390x844, 390x664 y 1280x720 contra MySQL: al confirmar un paso por la API la pantalla cambia sola en 0.2 a 1.3 s (9 confirmaciones), sin errores de consola; design-critic SHIP en dad5a94 (despues solo se mezclo main); smoke --affected pass · red at 74cdc96:     Expected values to be strictly deep-equal:
 - Decision: Own branch and worktree
 - Why: Parallel work without touching the main checkout
 - Failing: No validation run yet
 - Commands: `npm run build && npx tsx --test web/src/features/mi-pieza/*.test.ts && bash .uak/bin/design-lint`
-- Next: `web/src/features/mi-pieza/ruta.tsx` desde la pantalla bloqueada de P3
+- Next: Another agent reviews https://github.com/upiixia/artesanIA/pull/51; run .uak/bin/smoke
 
 ## History
 - 1798352786 | CLAIMED | joahan-1 | claim; next: `web/src/features/mi-pieza/ruta.tsx` desde la pantalla bloqueada de P3 | Harness: claude-code | Model: unknown
+- 1798354468 | REVIEW | joahan-1 | done; PR https://github.com/upiixia/artesanIA/pull/51; evidence: Verify exit 0 (build, 10 pruebas de mi-pieza, design-lint PASS); navegador real 390x844, 390x664 y 1280x720 contra MySQL: al confirmar un paso por la API la pantalla cambia sola en 0.2 a 1.3 s (9 confirmaciones), sin errores de consola; design-critic SHIP en dad5a94 (despues solo se mezclo main); smoke --affected pass · red at 74cdc96:     Expected values to be strictly deep-equal:; reviewer: - | Harness: claude-code | Model: unknown

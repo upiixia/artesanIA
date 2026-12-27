@@ -1,0 +1,75 @@
+import express, { type Express, type NextFunction, type Request, type Response, type Router } from "express";
+import path from "node:path";
+
+export type Registro = { id: number; texto: string; creadoEn: string };
+
+export interface Almacen {
+  guardar(texto: string): Promise<Registro>;
+  listar(): Promise<Registro[]>;
+}
+
+export type Opciones = {
+  /** null: no hay base de datos configurada. */
+  almacen: Almacen | null;
+  /** Carpeta con la interfaz compilada (web/dist). null: solo API. */
+  dirWeb: string | null;
+  /** Rutas de server/src/rutas/, ya cargadas por index.ts. */
+  rutas?: Router[];
+};
+
+const error = (res: Response, estado: number, codigo: string, mensaje: string) =>
+  res.status(estado).json({ error: { codigo, mensaje } });
+
+export function crearApp({ almacen, dirWeb, rutas = [] }: Opciones): Express {
+  const app = express();
+  app.disable("x-powered-by");
+  app.use(express.json({ limit: "100kb" }));
+
+  app.get("/api/salud", (_req, res) => {
+    res.json({ ok: true, baseDeDatos: almacen !== null });
+  });
+
+  const conAlmacen = (usar: (a: Almacen, req: Request, res: Response) => Promise<unknown>) =>
+    async (req: Request, res: Response, next: NextFunction) => {
+      if (!almacen)
+        return error(res, 503, "sin-base-de-datos", "No hay base de datos configurada. Falta la variable DATABASE_URL.");
+      try {
+        await usar(almacen, req, res);
+      } catch (e) {
+        next(e);
+      }
+    };
+
+  app.get("/api/registros", conAlmacen(async (a, _req, res) => res.json(await a.listar())));
+
+  app.post("/api/registros", conAlmacen(async (a, req, res) => {
+    const texto = typeof req.body?.texto === "string" ? req.body.texto.trim() : "";
+    if (texto.length < 1 || texto.length > 200)
+      return error(res, 400, "texto-invalido", "Escribe un texto de 1 a 200 caracteres.");
+    res.status(201).json(await a.guardar(texto));
+  }));
+
+  for (const ruta of rutas) app.use("/api", ruta);
+
+  app.use("/api", (_req, res) => {
+    error(res, 404, "no-encontrado", "Esa ruta no existe.");
+  });
+
+  if (dirWeb) {
+    app.use(express.static(dirWeb));
+    // Rutas del lado del cliente: lo que no es /api ni un archivo recibe index.html.
+    app.use((req, res, next) => {
+      if (req.method !== "GET") return next();
+      res.sendFile(path.join(dirWeb, "index.html"));
+    });
+  }
+
+  app.use((e: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    if ((e as { type?: string })?.type === "entity.parse.failed")
+      return error(res, 400, "json-invalido", "El cuerpo de la petición no es JSON válido.");
+    console.error(e);
+    error(res, 500, "error-interno", "Algo falló de nuestro lado. Intenta de nuevo.");
+  });
+
+  return app;
+}

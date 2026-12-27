@@ -84,11 +84,11 @@ Opus-Subagents-Per-Session: 2
 Pace: auto
 Subagent-Hard-Cap: 6
 Strong-Hard-Cap: 3
-Subagents-Per-Session: 40
+Subagents-Per-Session: 60
 Subagents-Per-Machine: 8
 Subagent-Burst-Per-Minute: 6
 Max-Worktree-Agents: 6
-Blackbox: off
+Blackbox: on
 Live-URL: -
 Additive-Paths: -
 # Git-ignored files the merge gate's checkout needs, comma-separated (local.properties, web/.env). `-`: none.

@@ -21,3 +21,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1798345074 | extend ART-041 | mauro-3 | +scripts/ver-componente.ts | Why: mover componenteAPng a server/src/ia/png.ts y reutilizarlo en el script, sin duplicar el codificador PNG
 - 1798345799 | ART-052 | follow-up of ART-011 by joahan-5: El motor grabado devuelve cada escena con el id del paso que se le dio, por orden | Why: same Paths, no scope change
 - 1798345838 | plan | cristopher/cristopher | tasks added: ART-060 | Why: backlog without PR (Plan-Channel: claims)
+- 1798346205 | ART-061 | follow-up of ART-019 by cristopher-10: La prueba de la demo no se cuelga si el servidor muere | Why: same Paths, no scope change

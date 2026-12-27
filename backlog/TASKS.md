@@ -751,3 +751,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Tests:** registrar_rotas_deja_sin_pieza_al_ultimo_en_apartar, el_lugar_de_una_pieza_rota_no_se_puede_apartar, cerrar_la_lista_pasa_los_lugares_a_la_fila, sin_la_clave_del_taller_no_se_registra_nada
 - **Verify:** `npx tsx --test server/src/rutas/fila.test.ts && npx tsx --test server/src/rutas/fila.int.test.ts`
 - **Next step:** `server/src/rutas/fila.test.ts` con un almacén Fake
+
+## ART-061 · La prueba de la demo no se cuelga si el servidor muere (follow-up of ART-019)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** ART-019
+- **Follow-up of:** ART-019
+- **Paths:** server/src/integracion/
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - La prueba de la demo no se cuelga si el servidor muere
+- **Verify:** `npx tsx --test server/src/integracion/demo.int.ts`

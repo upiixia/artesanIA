@@ -96,3 +96,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1798369146 | deadline lease/ART-088/1798368694 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 - 1798369146 | deadline abandoned/ART-088.lease/1798368694 | ABANDONED | ART-088 abandoned: lease expired 7 min ago; Claim kept, nothing released.
 - 1798369800 | plan | joahan/joahan | tasks added: ART-095 | Why: backlog without PR (Plan-Channel: claims)
+- 1798370049 | allow | joahan | freeze moved: --until 2026-12-27 08:00 America/Mexico_City (epoch 1798380000): every task until then | Why: Joahan (persona responsable) lo ordeno en la sesion a las 05:15: seguir integrando arreglos y la entrega hasta las 08:00; la app ya esta publicada

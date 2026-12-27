@@ -11,3 +11,4 @@
 ## History
 - 1798376933 | CLAIMED | cristopher-48 | claim; next: Shell.tsx: ocultar la linea guia en celular; lessons shown #22 | Harness: unknown | Model: unknown
 - 1798377144 | REVIEW | cristopher-48 | done; PR https://github.com/upiixia/artesanIA/pull/92; evidence: 390x844: Apartar termina en 742 y la barra empieza en 777 (antes 877); 768 y 1280 sin cambio; smoke 412/412, e2e 3/3, design-critic SHIP 81260de · red at 6a2ca01:   name: 'AssertionError'; reviewer: - | Harness: unknown | Model: unknown
+- 1798377314 | REVIEW | cristopher-1 | review; approve; SHA 81260def3ab7cf8f1431261bf52fff18cf64c61d; reviewer cristopher-1 (checks green) | Harness: claude-code | Model: claude-opus-5-6

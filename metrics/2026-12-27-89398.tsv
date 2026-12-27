@@ -5,6 +5,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1798336323	hook-digest	-	0	-	2255	-	claude-code
 1798336419	hook-digest	-	0	-	2287	-	claude-code
 1798336707	next	-	0	-	5864	-	claude-code
@@ -554,3 +555,32 @@
 1798370397	inbox	-	0	-	1986	joahan-3	claude-code
 1798370401	claim	ART-045	0	-	15583	joahan-4	claude-code
 1798370403	inbox	-	0	-	1987	joahan-4	claude-code
+1798370421	status	ART-045	0	-	3033	joahan-4	claude-code
+1798370447	review	ART-095	0	-	10453	joahan-2	claude-code
+1798370454	review	ART-034	0	-	6917	joahan-2	claude-code
+1798370456	status	ART-034	0	-	649	joahan-2	claude-code
+1798370485	status	ART-034	0	-	2655	joahan-2	claude-code
+1798370574	plan	-	0	-	8064	joahan	claude-code
+1798370581	status	ART-034	0	-	2413	joahan-2	claude-code
+1798370596	done	ART-045	3	red-missing	17287	joahan-4	claude-code
+1798370628	done	ART-045	0	-	23154	joahan-4	claude-code
+1798370643	status	ART-037	0	-	6630	joahan-3	claude-code
+1798370695	done	ART-091	0	-	20788	joahan-7	claude-code
+1798370704	review	ART-034	0	-	14489	joahan-2	claude-code
+1798370707	status	ART-034	0	-	653	-	claude-code
+1798370742	status	ART-096	0	-	4238	joahan-1	claude-code
+1798370750	claim	ART-096	0	-	6936	joahan-1	claude-code
+1798370753	inbox	-	0	-	2884	joahan-1	claude-code
+1798370786	map	-	0	-	53	joahan-1	claude-code
+1798370786	map	-	0	-	51	joahan-1	claude-code
+1798370788	recall	ART-096	0	-	2016	joahan-1	claude-code
+1798370792	done	ART-037	3	red-missing	9712	joahan-3	claude-code
+1798370799	status	ART-037	0	-	2554	joahan-3	claude-code
+1798370799	red	ART-037	0	-	3048	joahan-3	claude-code
+1798370845	done	ART-037	0	-	37172	joahan-3	claude-code
+1798370867	merge	ART-095	0	-	120761	joahan-5	claude-code
+1798370934	done	ART-034	0	-	15221	joahan-6	claude-code
+1798370963	status	ART-095	0	-	2858	joahan-5	claude-code
+1798370965	review	ART-034	0	-	7422	joahan-2	claude-code
+1798370972	status	ART-034	0	-	2302	joahan-2	claude-code
+1798370973	review	ART-045	0	-	13665	joahan-1	claude-code

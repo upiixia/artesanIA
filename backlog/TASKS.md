@@ -1171,3 +1171,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - Una direccion profunda abre al recargar aunque el base del proxy llegue tarde
 - **Verify:** `npm run build && npx tsx --test web/src/lib/base/*.test.ts server/src/base.test.ts`
+## ART-095 · Los títulos y el nombre de la app usan una letra redonda y hogareña
+
+- **Type:** feature
+- **Priority:** P1
+- **Estimate:** 20 min
+- **Rubric / Spec:** Diseño · pedido de Joahan (persona responsable) a las 05:10
+- **Depends on:** None
+- **Paths:** web/src/tipografia.css, web/src/main.tsx
+- **Freeze-Allowed:** yes
+- **Test-First:** no (solo cambia una variable de CSS; la prueba es la captura en navegador)
+- **Acceptance:** Recipe: flow · Hero: titular de la portada. El nombre de la app y los títulos (`font-display`) se ven en Fredoka, la letra redonda de la ronda R2 v1; el texto de lectura no cambia, Los títulos caben sin desbordar a 390 y 1280
+- **Verify:** `npm run build && bash .uak/bin/design-lint`

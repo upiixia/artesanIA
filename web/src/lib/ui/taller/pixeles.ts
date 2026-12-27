@@ -146,6 +146,19 @@ export function pintarFondo(L: Lienzo) {
   L.rect(94, 25, 3, 86, P.marco);
   L.rect(41, 65, 110, 3, P.marco);
   L.rect(40, 112, 122, 4, P.madera2); // alféizar
+  // reflejo de vidrio: dos líneas claras y la sombra del marco sobre la cal, a la derecha y bajo el alféizar
+  L.rect(44, 28, 44, 2, "#fffdf2");
+  L.rect(44, 35, 22, 1, "#fffdf2");
+  L.rect(156, 20, 3, 97, P.cal2);
+  L.rect(44, 116, 116, 3, P.cal2);
+  // maceta pequeña en el alféizar, con dos hojas y el sol de la ventana detrás
+  L.rect(133, 103, 12, 2, P.terracota2);
+  L.rect(134, 105, 10, 7, P.terracota);
+  L.rect(134, 105, 3, 7, "#c9784a");
+  L.linea(139, 103, 136, 94, P.hoja2);
+  L.linea(139, 103, 143, 95, P.hoja);
+  L.elipse(135, 93, 2, 2, () => P.hoja2);
+  L.elipse(144, 94, 2, 2, () => P.hoja);
 
   // mensula de madera y repisa
   L.rect(196, 150, 280, 8, P.madera);
@@ -172,6 +185,30 @@ export function pintarFondo(L: Lienzo) {
   for (let y = 240; y < ALTO; y += 9) L.linea(0, y, ANCHO, y, P.piso2);
   for (let x = 0; x < ANCHO; x += 34) L.linea(x, 232, x - 14, ALTO, P.piso2);
   L.rect(0, 232, ANCHO, 2, P.sombra);
+
+  // tablero de herramientas en la pared: madera con agujeros, paletas y alambres colgados
+  L.rect(186, 30, 86, 62, P.madera3);
+  L.rect(188, 32, 82, 58, P.madera2);
+  for (let y = 36; y < 88; y += 8) for (let x = 192; x < 268; x += 8) L.p(x, y, P.madera3);
+  L.rect(196, 40, 3, 28, P.madera3); L.rect(194, 66, 7, 5, P.madera); // paleta de madera
+  L.rect(212, 40, 2, 24, P.metal2); L.rect(209, 62, 8, 3, P.metal); // raspador de alambre
+  L.rect(230, 38, 4, 30, P.madera3); L.rect(227, 36, 10, 6, P.madera); // mango de madera
+  L.rect(244, 42, 14, 18, P.bizcocho); L.rect(244, 42, 14, 1, P.bizcocho3); // hoja de anotaciones
+  L.rect(247, 48, 8, 1, P.azulL); L.rect(247, 52, 6, 1, P.azulL); L.rect(248, 56, 2, 2, P.terracota);
+  // planta de cola en la repisa, a la derecha, en maceta de barro
+  L.rect(444, 134, 18, 3, P.terracota2);
+  L.rect(445, 137, 16, 12, P.terracota);
+  L.rect(445, 137, 3, 12, "#c9784a");
+  L.elipse(449, 130, 3, 4, (nx) => (nx < 0 ? P.hoja2 : P.hoja));
+  L.elipse(457, 128, 3, 5, (nx) => (nx < 0 ? P.hoja2 : P.hoja3));
+  L.elipse(453, 124, 2, 3, () => P.hoja);
+  // planta en el piso, junto al horno
+  L.rect(332, 242, 12, 10, P.terracota);
+  L.rect(331, 241, 14, 2, P.terracota2);
+  L.linea(338, 241, 334, 228, P.hoja3);
+  L.linea(338, 241, 342, 230, P.hoja);
+  L.elipse(334, 228, 2, 2, () => P.hoja2);
+  L.elipse(342, 230, 2, 2, () => P.hoja2);
 
   // jarras en la repisa: dos bizcochadas atrás, la de barro crudo al frente y la azul ya pintada
   jarra(L, 246, 150, 56, ESTADOS.bizcochado);

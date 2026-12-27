@@ -6,7 +6,7 @@ import { BIBLIOTECA } from "./biblioteca";
 import { DibujosDelProceso } from "./DibujosDelProceso";
 import { procesoDeLaDireccion } from "./logica";
 
-export const titulo = "Dibujos nuevos";
+export const titulo = "Dibujos";
 export const orden = 31;
 export const enBarra = false;
 

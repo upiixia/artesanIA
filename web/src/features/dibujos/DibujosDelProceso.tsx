@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Boton } from "../../lib/ui/Button";
 import { EstadoCargando } from "../../lib/ui/Estados";
 import { EncabezadoSeccion, Superficie } from "../../lib/ui/Piezas";
@@ -25,17 +25,19 @@ export function DibujosDelProceso({ procesoId, clave, biblioteca, onClaveIncorre
   const [vuelta, setVuelta] = useState(0);
   const [turno, setTurno] = useState<{ slug: string; decision: Decision | null; error: string | null } | null>(null);
 
+  /** El proceso que ya se ve. Dura entre consultas: después de decidir, una que falle también se repite. */
+  const visto = useRef<number | null>(null);
+
   useEffect(() => {
     let vivo = true;
     let reloj: number | undefined;
-    let visto = false;
     const inicio = Date.now();
     const otraVez = () => { if (Date.now() - inicio < HASTA_MS) reloj = window.setTimeout(traer, CADA_MS); };
     const traer = async () => {
       try {
         const [proceso, como] = await Promise.all([cargarProceso(procesoId, clave), cargarComoSeDibujo(procesoId, clave)]);
         if (!vivo) return;
-        visto = true;
+        visto.current = procesoId;
         setDatos({ proceso, como });
         setError(null);
         const espera = proceso.estado === "generando" || sinDibujo(proceso.pasos, como.dibujos).length > 0;
@@ -44,7 +46,7 @@ export function DibujosDelProceso({ procesoId, clave, biblioteca, onClaveIncorre
         if (!vivo) return;
         if (esDeClave(e) && onClaveIncorrecta) onClaveIncorrecta(mensajeDe(e));
         // Con los dibujos ya a la vista, una consulta perdida no los quita: se vuelve a preguntar.
-        else if (visto) otraVez();
+        else if (visto.current === procesoId) otraVez();
         else setError(mensajeDe(e));
       }
     };
@@ -86,6 +88,7 @@ export function DibujosDelProceso({ procesoId, clave, biblioteca, onClaveIncorre
           dibujo={d}
           paso={pasoDe(proceso.pasos, d.slug)}
           componentes={componentes}
+          grabada={proceso.grabada}
           enviando={turno?.slug === d.slug ? turno.decision : null}
           ocupado={turno?.decision != null}
           error={turno?.slug === d.slug ? turno.error : null}

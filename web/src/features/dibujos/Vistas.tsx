@@ -53,6 +53,8 @@ type FilaProps = {
   paso: PasoVista | null;
   /** La biblioteca con lo aprobado: con esto se pinta la escena. */
   componentes: Biblioteca;
+  /** Lo dibujó una grabación, no un modelo ahora. */
+  grabada?: boolean;
   enviando: Decision | null;
   /** Otro dibujo se está guardando: uno a la vez. */
   ocupado?: boolean;
@@ -60,11 +62,12 @@ type FilaProps = {
   onDecidir: (d: Decision) => void;
 };
 
-export function FilaDibujo({ dibujo: d, paso, componentes, enviando, ocupado = enviando !== null, error, onDecidir }: FilaProps) {
+export function FilaDibujo({ dibujo: d, paso, componentes, grabada = false, enviando, ocupado = enviando !== null, error, onDecidir }: FilaProps) {
   const decidido = d.estado === "borrador" ? null : AVISO[d.estado];
   return (
     <Superficie className="grid gap-6 md:grid-cols-2 md:gap-8">
       <div className="flex min-w-0 flex-col gap-4">
+        {grabada && <InsigniaDato>Respuesta grabada</InsigniaDato>}
         <EncabezadoSeccion titulo={d.dibujo.descripcion} />
         <div className="flex gap-4">
           <Muestra titulo="El dibujo nuevo" componente={d.dibujo} />

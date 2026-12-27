@@ -50,6 +50,15 @@ test("aprobar_cambia_el_dibujo_sin_recargar", () => {
   assert.doesNotMatch(fila(aprobado[0]), /<button/);
 });
 
+test("un_dibujo_grabado_lo_dice_junto_al_dibujo", () => {
+  const con = (grabada: boolean) => renderToStaticMarkup(React.createElement(FilaDibujo, {
+    dibujo: nuevo("borrador"), paso: ESMALTAR, componentes: biblioteca, grabada, enviando: null, error: null, onDecidir: () => undefined,
+  }));
+  // Antes de los botones: se lee sin desplazarse y antes de decidir.
+  assert.match(con(true), /Respuesta grabada.*>Aprobar</s);
+  assert.doesNotMatch(con(false), /Respuesta grabada/);
+});
+
 test("como_se_dibujo_dice_los_numeros_contados", () => {
   const frase = (total: number, yaExistian: number, nuevos: number) => fraseComoSeDibujo({ total, yaExistian, nuevos });
   assert.equal(frase(14, 12, 2), "De 14 dibujos, 12 ya existían y 2 se hicieron para esta pieza.");

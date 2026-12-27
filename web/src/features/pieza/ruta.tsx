@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Boton } from "../../lib/ui/Button";
+import { Boton, Enlace } from "../../lib/ui/Button";
 import { EstadoCargando, EstadoError, EstadoVacio } from "../../lib/ui/Estados";
 import { Chip, EncabezadoSeccion, InsigniaDato, Superficie } from "../../lib/ui/Piezas";
 import { DisenoVista, EncabezadoVista } from "../../lib/ui/Shell";
 import { Taller } from "../../lib/ui/taller/Taller";
 import { Visor3D } from "../../lib/visor3d/Visor3D";
 import { EspacioApi, PiezaApi, nuevaLlave, pedirApi } from "./api";
-import { apartar, CLAVE_ESPACIO, leerEspacioGuardado, pasosParaMostrar, textoBoton } from "./logica";
+import { apartar, CLAVE_ESPACIO, decidirCargaGuardada, leerEspacioGuardado, pasosParaMostrar, textoBoton } from "./logica";
 
 type Datos = { pieza: PiezaApi; loteId: number | null };
 type Estado = { tipo: "cargando" } | { tipo: "listo"; datos: Datos } | { tipo: "error" } | { tipo: "sin-pieza" };
@@ -20,11 +20,14 @@ const sinCuerpo = { cuerpo: undefined, cabeceras: {} };
 async function cargarPieza(): Promise<Datos | null> {
   const guardado = leerEspacioGuardado(localStorage.getItem(CLAVE_ESPACIO));
   if (guardado) {
+    // Una caída de red lanza excepción: error con Reintentar, sin tocar lo guardado.
     const r = await pedirApi(`/api/piezas/${guardado.piezaId}`, { metodo: "GET", ...sinCuerpo });
-    if (r.status === 200) {
+    const decision = decidirCargaGuardada(r.status);
+    if (decision === "usar") {
       const pieza = r.cuerpo as PiezaApi;
       return { pieza, loteId: pieza.lote?.id ?? null };
     }
+    if (decision === "error") throw new Error("pieza-guardada");
   }
   const espacio = await pedirApi("/api/espacios", { metodo: "POST", ...sinCuerpo });
   if (espacio.status >= 300) throw new Error("espacio");
@@ -49,7 +52,12 @@ export default function LaPieza() {
   const [apodo, setApodo] = useState("");
   const [mensaje, setMensaje] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
-  // Un toque en curso bloquea los demás; la llave es la misma si el toque se reintenta tras una caída de red.
+  // Tras un éxito el botón queda bloqueado para siempre: la página se va a Mi pieza y no debe apartar otra vez.
+  const [cerrado, setCerrado] = useState(false);
+  const cerradoRef = useRef(false);
+  // Si quedó en la fila (no hay lugar todavía), su enlace a Mi pieza.
+  const [enFila, setEnFila] = useState<string | null>(null);
+  // Un toque en curso bloquea los demás; la llave se conserva en cada reintento (ver apartar en logica.ts).
   const enCurso = useRef(false);
   const llave = useRef<string | null>(null);
 
@@ -62,6 +70,11 @@ export default function LaPieza() {
 
   useEffect(cargar, []);
 
+  // Un error del apodo o del taller se lleva a la vista: la barra fija de 390 px no lo tapa.
+  useEffect(() => {
+    if (mensaje) document.getElementById("apodo-error")?.scrollIntoView({ block: "center" });
+  }, [mensaje]);
+
   if (estado.tipo === "cargando") return <EstadoCargando />;
   if (estado.tipo === "error") return <EstadoError onReintentar={cargar} />;
   if (estado.tipo === "sin-pieza") return <EstadoVacio />;
@@ -69,30 +82,39 @@ export default function LaPieza() {
   const { pieza, loteId } = estado.datos;
   const lote = pieza.lote;
   const disponibles = lote?.lugares.disponibles ?? 0;
+  // La pieza solo trae lote mientras está abierto para apartar.
   const boton = lote ? textoBoton({ disponibles }, true) : "Avísame";
   const puedeApartar = loteId !== null && boton === "Apartar";
   const pasos = pasosParaMostrar(pieza.proceso?.pasos ?? []);
 
   async function alApartar(e: FormEvent) {
     e.preventDefault();
-    if (enCurso.current || loteId === null) return;
+    if (enCurso.current || cerradoRef.current || loteId === null) return;
     enCurso.current = true;
     setEnviando(true);
     setMensaje(null);
     llave.current ??= nuevaLlave();
     try {
       const r = await apartar({ loteId, apodo, llave: llave.current, pedir: pedirApi });
-      llave.current = null;
       if (r.ok) {
-        window.location.assign(r.destino);
+        // Éxito: no se vuelve a tocar. Quien quedó en la fila ve su enlace; los demás van a Mi pieza.
+        cerradoRef.current = true;
+        setCerrado(true);
+        llave.current = null;
+        if (r.enFila) setEnFila(r.destino);
+        else window.location.assign(r.destino);
         return;
       }
+      // Un 4xx es rechazo definitivo: la llave se descarta. Un 5xx o respuesta ilegible conserva la llave.
+      if (!r.reintentable) llave.current = null;
       setMensaje(r.mensaje);
     } catch {
       setMensaje("No se envió. Vuelve a tocar Apartar.");
     } finally {
-      enCurso.current = false;
-      setEnviando(false);
+      if (!cerradoRef.current) {
+        enCurso.current = false;
+        setEnviando(false);
+      }
     }
   }
 
@@ -144,6 +166,7 @@ export default function LaPieza() {
                 autoComplete="nickname"
                 maxLength={60}
                 value={apodo}
+                disabled={cerrado}
                 aria-describedby={mensaje ? "apodo-error" : undefined}
                 onChange={(e) => {
                   setApodo(e.target.value);
@@ -151,8 +174,8 @@ export default function LaPieza() {
                 }}
                 className="min-h-[52px] min-w-[10rem] flex-1 rounded-[var(--radius-md)] border-2 border-text-2 bg-surface px-4 text-lg text-text"
               />
-              <Boton type="submit" tamano="md" disabled={enviando}>
-                {enviando ? "Apartando…" : boton}
+              <Boton type="submit" tamano="md" disabled={enviando || cerrado}>
+                {enFila ? "En la fila" : enviando || cerrado ? "Apartando…" : boton}
               </Boton>
             </div>
             {mensaje && (
@@ -167,6 +190,14 @@ export default function LaPieza() {
             <Boton type="button" variante="linea" tamano="md" disabled>
               Avísame
             </Boton>
+          </div>
+        )}
+        {enFila && (
+          <div role="status" className="flex flex-col items-start gap-3">
+            <p className="text-base text-text">Todavía no tienes lugar: quedaste en la fila. Te toca cuando alguien suelte el suyo.</p>
+            <Enlace href={enFila} variante="linea" tamano="sm">
+              Ver mi pieza
+            </Enlace>
           </div>
         )}
       </Superficie>

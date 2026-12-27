@@ -460,3 +460,17 @@ Append-only; the last section of an ID replaces its section in the backlog. Why:
 - **Tests:** sin_permiso_de_biblioteca_los_dibujos_no_salen_de_su_espacio, retirar_el_relato_oculta_el_proceso_publico, los_dos_permisos_se_guardan_por_separado
 - **Verify:** `npx tsx --test server/src/rutas/permisos.test.ts && npx tsx --test server/src/rutas/permisos.int.test.ts`
 - **Next step:** `server/src/rutas/permisos.test.ts` con almacén Fake
+
+## ART-046 · Permisos de la maestra: publicar el proceso y compartir sus dibujos (servidor)
+
+- **Type:** feature
+- **Priority:** P1
+- **Estimate:** 45 min
+- **Rubric / Spec:** C4 · `IDEA.md` §9 ética y datos
+- **Depends on:** ART-001, ART-003, ART-029, ART-032
+- **Paths:** server/src/rutas/permisos.ts, server/src/rutas/permisos.test.ts, server/src/rutas/permisos.int.test.ts, server/src/db/consultas-permisos.ts, server/src/db/migraciones/, server/src/db/consultas-espacios.ts, server/src/db/sembrar.ts
+- **Freeze-Allowed:** no
+- **Acceptance:** El servidor guarda aparte el permiso para publicar el proceso y el permiso para usar sus componentes en la biblioteca común; sin el segundo, sus dibujos se quedan en su espacio, Puede retirar el relato: el proceso deja de verse en público y los lotes en curso conservan su versión congelada, Solo con la clave del taller
+- **Tests:** sin_permiso_de_biblioteca_los_dibujos_no_salen_de_su_espacio, retirar_el_relato_oculta_el_proceso_publico, los_dos_permisos_se_guardan_por_separado
+- **Verify:** `npx tsx --test server/src/rutas/permisos.test.ts && npx tsx --test server/src/rutas/permisos.int.test.ts`
+- **Next step:** `server/src/rutas/permisos.test.ts` con almacén Fake

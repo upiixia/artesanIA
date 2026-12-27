@@ -1,7 +1,7 @@
 # STATE
 
 Phase: execution
-Updated: 1798370214
+Updated: 1798370284
 AVAILABLE: ART-047 ART-087 ART-089 ART-090 ART-092 
 CLAIMED: ART-088 ART-091 
 BLOCKED: -
@@ -14,16 +14,16 @@ ART-034 | REVIEW | joahan-6 | until 1798384614
 ART-037 | REVIEW | omar-7 | until 1798380999
 ART-045 | REVIEW | omar-5 | until 1798380926
 ART-088 | CLAIMED | omar-8 | until 1798368694 (EXPIRED: release --expired --read-summary TOKEN)
-ART-091 | CLAIMED | joahan-7 | until 1798372640
+ART-091 | CLAIMED | joahan-7 | until 1798372984
 ART-095 | REVIEW | joahan-5 | until 1798384527
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1798369139 | ART-094 | follow-up of ART-093 by joahan-3: Una direccion profunda abre al recargar aunque el base del proxy llegue tarde | Why: same Paths, no scope change
 - 1798369146 | deadline lease/ART-088/1798368694 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 - 1798369146 | deadline abandoned/ART-088.lease/1798368694 | ABANDONED | ART-088 abandoned: lease expired 7 min ago; Claim kept, nothing released.
 - 1798369800 | plan | joahan/joahan | tasks added: ART-095 | Why: backlog without PR (Plan-Channel: claims)
 - 1798370049 | allow | joahan | freeze moved: --until 2026-12-27 08:00 America/Mexico_City (epoch 1798380000): every task until then | Why: Joahan (persona responsable) lo ordeno e
+- 1798370284 | ART-091 | Espera en tiempo (no posicion) para la confirmacion; el aspecto no cambia | Why: El segundo toque cae sobre Si, aprobar al abrirse la pregunta
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.

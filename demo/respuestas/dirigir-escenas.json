@@ -1,0 +1,318 @@
+{
+  "uso": "dirigir-escenas",
+  "nota": "Escrita por el equipo a partir del ejemplo de la jarra. Falta grabarla de un modelo real.",
+  "salida": {
+    "escenas": [
+      {
+        "pasoId": "amasar",
+        "escena": {
+          "version": 1,
+          "fondo": "taller-interior",
+          "capas": [
+            {
+              "componente": "persona-de-pie",
+              "x": 44,
+              "y": 38,
+              "movimiento": {
+                "tipo": "cuadros",
+                "fps": 4
+              }
+            },
+            {
+              "componente": "mesa",
+              "x": 68,
+              "y": 66,
+              "movimiento": {
+                "tipo": "fijo"
+              }
+            },
+            {
+              "componente": "polvo",
+              "x": 84,
+              "y": 55,
+              "movimiento": {
+                "tipo": "cuadros",
+                "fps": 5
+              }
+            }
+          ],
+          "pieza": {
+            "aspecto": "materia-prima",
+            "x": 80,
+            "y": 26,
+            "copias": 1
+          },
+          "luz": "interior",
+          "faltantes": []
+        }
+      },
+      {
+        "pasoId": "tornear",
+        "escena": {
+          "version": 1,
+          "fondo": "taller-interior",
+          "capas": [
+            {
+              "componente": "persona-sentada",
+              "x": 42,
+              "y": 52,
+              "movimiento": {
+                "tipo": "cuadros",
+                "fps": 4
+              }
+            },
+            {
+              "componente": "torno",
+              "x": 70,
+              "y": 62,
+              "movimiento": {
+                "tipo": "cuadros",
+                "fps": 8
+              }
+            }
+          ],
+          "pieza": {
+            "aspecto": "silueta",
+            "x": 75,
+            "y": 23,
+            "copias": 1
+          },
+          "luz": "interior",
+          "faltantes": []
+        }
+      },
+      {
+        "pasoId": "secar",
+        "escena": {
+          "version": 1,
+          "fondo": "patio",
+          "capas": [
+            {
+              "componente": "sol-y-luna",
+              "x": 140,
+              "y": 8,
+              "movimiento": {
+                "tipo": "cuadros",
+                "fps": 1
+              }
+            },
+            {
+              "componente": "repisa",
+              "x": 50,
+              "y": 60,
+              "movimiento": {
+                "tipo": "fijo"
+              }
+            }
+          ],
+          "pieza": {
+            "aspecto": "silueta",
+            "x": 53,
+            "y": 20,
+            "copias": 2
+          },
+          "luz": "dia",
+          "faltantes": []
+        }
+      },
+      {
+        "pasoId": "primera-quema",
+        "escena": {
+          "version": 1,
+          "fondo": "patio",
+          "capas": [
+            {
+              "componente": "horno",
+              "x": 52,
+              "y": 20,
+              "movimiento": {
+                "tipo": "fijo"
+              }
+            },
+            {
+              "componente": "fuego",
+              "x": 63,
+              "y": 66,
+              "movimiento": {
+                "tipo": "cuadros",
+                "fps": 8
+              }
+            },
+            {
+              "componente": "fuego",
+              "x": 89,
+              "y": 66,
+              "movimiento": {
+                "tipo": "cuadros",
+                "fps": 8
+              }
+            },
+            {
+              "componente": "humo",
+              "x": 80,
+              "y": 0,
+              "movimiento": {
+                "tipo": "cuadros",
+                "fps": 3
+              }
+            }
+          ],
+          "pieza": {
+            "aspecto": "silueta",
+            "x": 72,
+            "y": 37,
+            "copias": 1
+          },
+          "luz": "fuego",
+          "faltantes": []
+        }
+      },
+      {
+        "pasoId": "esmaltar",
+        "escena": {
+          "version": 1,
+          "fondo": "taller-interior",
+          "capas": [
+            {
+              "componente": "persona-de-pie",
+              "x": 40,
+              "y": 38,
+              "movimiento": {
+                "tipo": "cuadros",
+                "fps": 4
+              }
+            },
+            {
+              "componente": "cubeta",
+              "x": 92,
+              "y": 74,
+              "movimiento": {
+                "tipo": "fijo"
+              }
+            },
+            {
+              "componente": "gotas",
+              "x": 94,
+              "y": 60,
+              "movimiento": {
+                "tipo": "cuadros",
+                "fps": 6
+              }
+            }
+          ],
+          "pieza": {
+            "aspecto": "sin-color",
+            "x": 86,
+            "y": 28,
+            "copias": 1
+          },
+          "luz": "interior",
+          "faltantes": [
+            {
+              "slug": "tina-de-esmalte",
+              "tipo": "objeto",
+              "descripcion": "Tina baja de madera llena de esmalte blanco",
+              "sustituto": "cubeta"
+            }
+          ]
+        }
+      },
+      {
+        "pasoId": "pintar",
+        "escena": {
+          "version": 1,
+          "fondo": "taller-interior",
+          "capas": [
+            {
+              "componente": "persona-sentada",
+              "x": 34,
+              "y": 52,
+              "movimiento": {
+                "tipo": "cuadros",
+                "fps": 4
+              }
+            },
+            {
+              "componente": "mesa",
+              "x": 62,
+              "y": 66,
+              "movimiento": {
+                "tipo": "fijo"
+              }
+            },
+            {
+              "componente": "pincel",
+              "x": 64,
+              "y": 50,
+              "movimiento": {
+                "tipo": "sube-baja",
+                "amplitud": 18,
+                "periodoMs": 3000
+              }
+            }
+          ],
+          "pieza": {
+            "aspecto": "color-real",
+            "x": 78,
+            "y": 26,
+            "copias": 1
+          },
+          "luz": "dia",
+          "faltantes": []
+        }
+      },
+      {
+        "pasoId": "segunda-quema",
+        "escena": {
+          "version": 1,
+          "fondo": "patio",
+          "capas": [
+            {
+              "componente": "horno",
+              "x": 52,
+              "y": 20,
+              "movimiento": {
+                "tipo": "fijo"
+              }
+            },
+            {
+              "componente": "fuego",
+              "x": 63,
+              "y": 66,
+              "movimiento": {
+                "tipo": "cuadros",
+                "fps": 8
+              }
+            },
+            {
+              "componente": "fuego",
+              "x": 89,
+              "y": 66,
+              "movimiento": {
+                "tipo": "cuadros",
+                "fps": 8
+              }
+            },
+            {
+              "componente": "humo",
+              "x": 80,
+              "y": 0,
+              "movimiento": {
+                "tipo": "cuadros",
+                "fps": 3
+              }
+            }
+          ],
+          "pieza": {
+            "aspecto": "color-real",
+            "x": 72,
+            "y": 37,
+            "copias": 1
+          },
+          "luz": "fuego",
+          "faltantes": []
+        }
+      }
+    ]
+  }
+}

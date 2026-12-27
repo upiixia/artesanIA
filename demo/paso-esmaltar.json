@@ -1,0 +1,25 @@
+{
+  "id": "esmaltar",
+  "titulo": "Baño de esmalte",
+  "cita": "ya quemada la meto al esmalte blanco",
+  "duracionDicha": null,
+  "reservado": false,
+  "escena": {
+    "version": 1,
+    "fondo": "taller-interior",
+    "capas": [
+      { "componente": "persona-de-pie", "x": 40, "y": 38, "movimiento": { "tipo": "cuadros", "fps": 4 } },
+      { "componente": "cubeta", "x": 92, "y": 74, "movimiento": { "tipo": "fijo" } }
+    ],
+    "pieza": { "aspecto": "sin-color", "x": 100, "y": 52, "copias": 1 },
+    "luz": "interior",
+    "faltantes": [
+      {
+        "slug": "tina-de-esmalte",
+        "tipo": "objeto",
+        "descripcion": "Tina baja de madera llena de esmalte blanco",
+        "sustituto": "cubeta"
+      }
+    ]
+  }
+}

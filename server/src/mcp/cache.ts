@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { RespuestaFuentesSchema, type EntradaFuentes, type Fuentes, type RespuestaFuentes } from "./fuentes.js";
+import { RespuestaFuentesSchema, type EntradaFuentes, type RespuestaFuentes } from "./esquemas.js";
+import type { Fuentes } from "./fuentes.js";
 
 const EntradaCacheSchema = z.object({
   valor: RespuestaFuentesSchema,
@@ -45,7 +46,11 @@ export function conCache(inner: Fuentes, almacen: AlmacenCache, reloj: () => num
 
       const respuesta = await inner.buscar(entrada);
       if (respuesta.fuentes.length > 0) {
-        await almacen.guardar(clave, respuesta, reloj()).catch(() => {});
+        try {
+          await almacen.guardar(clave, respuesta, reloj());
+        } catch {
+          // Guardar falla (incluso si lanza de forma síncrona): el resultado se devuelve igual.
+        }
       }
       return respuesta;
     },

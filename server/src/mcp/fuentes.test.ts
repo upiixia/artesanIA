@@ -220,3 +220,47 @@ test("una_entrada_de_caché_incompleta_se_ignora_y_se_consulta_de_nuevo", async 
   assert.equal(llamadasReales, 1);
   assert.equal(r.fuentes.length, 1);
 });
+
+test("un_resultado_json_sin_url_no_tumba_a_los_demas", async () => {
+  const { cliente } = clienteGrabado({
+    results: [
+      { title: "Sin enlace", content: "x" },
+      { title: "Enlace roto", url: 42, content: "x" },
+      { title: "Bueno", url: "https://example.com/bueno", content: "Texto" },
+    ],
+  });
+  const fuentes = crearFuentesTavily({ apiKey: "tvly-prueba", crearCliente: async () => cliente });
+  const r = await fuentes.buscar(entrada);
+  assert.deepEqual(
+    r.fuentes.map((f) => f.url),
+    ["https://example.com/bueno"],
+  );
+});
+
+test("guardar_que_lanza_de_forma_sincrona_no_tumba_el_flujo", async () => {
+  const { cliente } = clienteGrabado({
+    results: [{ title: "Bueno", url: "https://example.com/bueno", content: "Texto" }],
+  });
+  const almacen: AlmacenCache = {
+    leer: async () => null,
+    guardar() {
+      throw new Error("sincrono");
+    },
+  };
+  const r = await crearFuentes(
+    { TAVILY_API_KEY: "tvly-prueba" },
+    { almacen, crearCliente: async () => cliente },
+  ).buscar(entrada);
+  assert.equal(r.fuentes.length, 1);
+});
+
+test("leer_que_lanza_de_forma_sincrona_no_tumba_el_flujo", async () => {
+  const almacen: AlmacenCache = {
+    leer() {
+      throw new Error("sincrono");
+    },
+    guardar: async () => {},
+  };
+  const r = await crearFuentes({}, { almacen }).buscar(entrada);
+  assert.equal(r.grabada, true);
+});

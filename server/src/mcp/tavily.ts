@@ -6,9 +6,9 @@ import {
   FuenteSchema,
   type EntradaFuentes,
   type Fuente,
-  type Fuentes,
   type RespuestaFuentes,
-} from "./fuentes.js";
+} from "./esquemas.js";
+import type { Fuentes } from "./fuentes.js";
 
 const URL_MCP = "https://mcp.tavily.com/mcp/";
 const TIEMPO_MAXIMO_MS = 10_000;
@@ -48,11 +48,9 @@ const RespuestaMcpSchema = z.object({
   content: z.array(z.object({ type: z.literal("text"), text: z.string() })),
 });
 
-const ResultadosTavilySchema = z.object({
-  results: z
-    .array(z.object({ title: z.string(), url: z.string(), content: z.string().optional() }))
-    .default([]),
-});
+// Cada resultado se valida aparte: uno sin url o con url inválida no tumba a los demás.
+const ResultadoJsonSchema = z.object({ title: z.string(), url: z.string(), content: z.string().optional() });
+const ResultadosTavilySchema = z.object({ results: z.array(z.unknown()).default([]) });
 
 type ResultadoCrudo = { title: string; url: string; content?: string };
 
@@ -73,7 +71,12 @@ function resultadosDeTextoPlano(texto: string): ResultadoCrudo[] {
 }
 
 function resultadosDeJson(texto: string): ResultadoCrudo[] {
-  return ResultadosTavilySchema.parse(JSON.parse(texto)).results;
+  const resultados: ResultadoCrudo[] = [];
+  for (const item of ResultadosTavilySchema.parse(JSON.parse(texto)).results) {
+    const valido = ResultadoJsonSchema.safeParse(item);
+    if (valido.success) resultados.push(valido.data);
+  }
+  return resultados;
 }
 
 // Acepta JSON o texto plano. Valida cada resultado por separado: uno malo no tira a los demás.

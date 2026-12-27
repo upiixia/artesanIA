@@ -1,34 +1,15 @@
-import { z } from "zod";
 import { conCache, crearAlmacenCacheEnMemoria, type AlmacenCache } from "./cache.js";
+import type { EntradaFuentes, Fuente, RespuestaFuentes } from "./esquemas.js";
 import { crearFuentesTavily, type ClienteMcp } from "./tavily.js";
 
-// Lo único que sale del servidor hacia la búsqueda: oficio, técnica y localidad.
-// Zod descarta cualquier otro campo (nombres, relato, datos de clientes).
-export const EntradaSchema = z.object({
-  oficio: z.string().trim().min(1).max(100),
-  tecnica: z.string().trim().min(1).max(100),
-  localidad: z.string().trim().min(1).max(100),
-});
-
-export const FuenteSchema = z.object({
-  titulo: z.string().min(1).max(300),
-  // Solo http y https: un enlace javascript:, data: o file: no llega a la pantalla.
-  url: z
-    .url()
-    .max(2000)
-    .refine((u) => /^https?:\/\//i.test(u), "solo http o https"),
-  extracto: z.string().max(1000),
-});
-
-export const RespuestaFuentesSchema = z.object({
-  fuentes: z.array(FuenteSchema),
-  grabada: z.boolean(),
-});
-
-export type EntradaFuentes = z.infer<typeof EntradaSchema>;
-export type Fuente = z.infer<typeof FuenteSchema>;
-/** true en grabada: la respuesta viene de una grabación de demostración, no de una búsqueda real. */
-export type RespuestaFuentes = z.infer<typeof RespuestaFuentesSchema>;
+export {
+  EntradaSchema,
+  FuenteSchema,
+  RespuestaFuentesSchema,
+  type EntradaFuentes,
+  type Fuente,
+  type RespuestaFuentes,
+} from "./esquemas.js";
 
 export interface Fuentes {
   buscar(entrada: EntradaFuentes): Promise<RespuestaFuentes>;

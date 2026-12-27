@@ -904,3 +904,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - Los dibujos que faltan se mandan a dibujar solos y quedan como borrador
 - **Verify:** `npx tsx --test server/src/proceso/*.test.ts`
+
+## ART-073 · La pieza, el lote y Mi pieza entregan los dibujos aprobados que faltaban (follow-up of ART-004)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** ART-004
+- **Follow-up of:** ART-004
+- **Paths:** server/src/rutas/lotes.ts, server/src/rutas/mi-pieza.ts, server/src/rutas/lotes.test.ts, server/src/db/consultas-lotes.ts
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - La pieza, el lote y Mi pieza entregan los dibujos aprobados que faltaban
+- **Verify:** `npx tsx --test server/src/rutas/lotes.test.ts`

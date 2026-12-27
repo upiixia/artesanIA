@@ -1,7 +1,7 @@
 # STATE
 
 Phase: execution
-Updated: 1798352315
+Updated: 1798352349
 AVAILABLE: (19; last 12) ... ART-037 ART-042 ART-044 ART-045 ART-046 ART-047 ART-067 ART-068 ART-069 ART-070 ART-071 ART-072 
 CLAIMED: ART-005 ART-043 
 BLOCKED: -
@@ -21,11 +21,11 @@ ART-043 | CLAIMED | cristopher-16 | until 1798354587
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1798351104 | extend ART-033 | mauro-3 | +server/src/ia/proveedor.ts | Why: el uso nuevo generar-preguntas necesita una línea en crearIa y sin ella no compila
 - 1798351326 | extend ART-035 | mauro-2 | +server/src/db/consultas-lotes.ts | Why: registrarEvento crea los avisos en la misma transacción que guarda el último paso
 - 1798351883 | deadline lease/ART-005/1798351863 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 - 1798351883 | deadline abandoned/ART-005.lease/1798351863 | ABANDONED | ART-005 abandoned: lease expired 0 min ago; Claim kept, nothing released.
 - 1798352012 | ART-072 | follow-up of ART-029 by cristopher-18: Los dibujos que faltan se mandan a dibujar solos y quedan como borrador | Why: same Paths, no scope change
+- 1798352349 | ART-073 | follow-up of ART-004 by cristopher-19: La pieza, el lote y Mi pieza entregan los dibujos aprobados que faltaban | Why: same Paths, no scope change
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.

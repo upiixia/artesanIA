@@ -48,3 +48,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1798352653 | plan | cristopher/cristopher | tasks added: ART-076 ART-077 | Why: backlog without PR (Plan-Channel: claims)
 - 1798352667 | plan --amend | joahan/joahan | amended: ART-008 ART-009 ART-010 ART-025 | Why: scope or criteria fixed before review
 - 1798352677 | plan --amend | cristopher/cristopher | amended: ART-046 Paths: server/src/rutas/permisos.ts, server/src/rutas/permisos.test.ts, web/src/features/permisos/ → server/src/rutas/permisos.ts, server/src/rutas/permisos.test.ts, server/src/rutas/permisos.int.test.ts, server/src/db/consultas-permisos.ts, server/src/db/migraciones/; Verify changed; | Why: scope or criteria fixed before review
+- 1798352682 | plan --amend | cristopher/cristopher | amended: ART-036 | Why: scope or criteria fixed before review

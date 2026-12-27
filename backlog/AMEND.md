@@ -417,3 +417,17 @@ Append-only; the last section of an ID replaces its section in the backlog. Why:
 - **Tests:** sin_permiso_de_biblioteca_los_dibujos_no_salen_de_su_espacio, retirar_el_relato_oculta_el_proceso_publico, los_dos_permisos_se_guardan_por_separado
 - **Verify:** `npx tsx --test server/src/rutas/permisos.test.ts && npx tsx --test server/src/rutas/permisos.int.test.ts`
 - **Next step:** `server/src/rutas/permisos.test.ts` con almacén Fake
+## ART-036 · Segundo oficio: un tapete de lana, para probar que el motor es general
+
+- **Type:** feature
+- **Priority:** P1
+- **Estimate:** 45 min
+- **Rubric / Spec:** C5 · `IDEA.md` §3, §8 indicador 2
+- **Depends on:** ART-001, ART-024, ART-029
+- **Paths:** demo/relato-tapete.txt, demo/tapete/
+- **Freeze-Allowed:** no
+- **Acceptance:** `demo/relato-tapete.txt` con pasos que la cerámica no tiene y su respuesta grabada en `demo/tapete/`, marcada "Ejemplo ficticio", El proceso del tapete reutiliza componentes de la jarra; el porcentaje reutilizado se cuenta, no se estima, `demo/tapete/ficha.json` lleva el texto "Prueba el motor con otro oficio" para la pantalla de ART-076
+- **Tests:** el_relato_del_tapete_produce_su_propio_proceso, el_tapete_reutiliza_componentes_de_la_jarra
+- **Verify:** `npx tsx --test demo/tapete/*.test.ts`
+- **Next step:** `demo/relato-tapete.txt`
+

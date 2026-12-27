@@ -1,0 +1,368 @@
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Boton } from "../../lib/ui/Button";
+import { EstadoCargando, EstadoError, EstadoVacio } from "../../lib/ui/Estados";
+import { Chip, EncabezadoSeccion, Estadistica, InsigniaDato, Superficie } from "../../lib/ui/Piezas";
+import { DisenoVista, EncabezadoVista } from "../../lib/ui/Shell";
+import { cargarLote, enviarAccion, type LoteVista } from "./api";
+import {
+  accionDelBoton,
+  cifraDeCuentas,
+  nuevaLlave,
+  preguntaDeTiempo,
+  puedeReintentar,
+  RechazoDelTaller,
+  tocarAnular,
+  type Accion,
+} from "./logica";
+
+// P5 · Mi taller (receta lista): los lotes abiertos en columnas, el botón grande de avisar el siguiente paso.
+// La clave del taller se escribe en el campo y vive solo en la memoria de la pestaña; nunca va en la URL.
+// Los lotes llegan en la URL como ?lotes=1,2 (los ids que devuelve POST /api/espacios).
+
+/**
+ * Turno de un lote. Mientras no esté "listo" no se puede tocar nada del lote: después de un aviso
+ * se pasa por "actualizando" hasta que llega el lote nuevo, así un segundo toque no usa datos viejos.
+ */
+type Turno =
+  | { fase: "listo" }
+  | { fase: "confirmando"; accion: Accion }
+  | { fase: "enviando"; accion: Accion; llave: string }
+  | { fase: "actualizando"; accion: Accion }
+  | { fase: "error"; accion: Accion; llave: string; mensaje: string };
+
+type Carga = { tipo: "cargando" } | { tipo: "listo"; lotes: LoteVista[] } | { tipo: "error"; mensaje: string };
+
+const formatoFecha = (iso: string) => new Date(iso).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" });
+
+function lotesDeLaURL(): number[] {
+  const crudo = new URLSearchParams(window.location.search).get("lotes") ?? "";
+  return crudo.split(",").map(Number).filter((n) => Number.isSafeInteger(n) && n > 0);
+}
+
+function tituloDelPaso(lote: LoteVista, accion: Accion): string | null {
+  if (accion.tipo === "empezo") return lote.pasos[lote.punto.numero]?.titulo ?? null;
+  if (accion.tipo === "termino") return lote.pasos[lote.punto.numero - 1]?.titulo ?? null;
+  return null;
+}
+
+/** Qué aviso se va a anular: el paso y la fecha, para que la maestra sepa cuál es. */
+function avisoAAnular(lote: LoteVista, anulaId: number | undefined): string {
+  const evento = lote.historial.find((e) => e.id === anulaId);
+  if (!evento) return "el último aviso";
+  const paso = lote.pasos.find((p) => p.id === evento.pasoId)?.titulo ?? "un paso del taller";
+  const verbo = evento.tipo === "empezo" ? "Empezó" : "Terminó";
+  return `${verbo} "${paso}", ${formatoFecha(evento.ocurrioEn)}`;
+}
+
+function preguntaDelLote(lote: LoteVista, ahora: Date): string | null {
+  if (lote.punto.estado !== "en-curso" || !lote.punto.desde) return null;
+  const paso = lote.pasos[lote.punto.numero - 1];
+  if (!paso?.duracionDicha || !preguntaDeTiempo(paso.duracionDicha, lote.punto.desde, ahora)) return null;
+  return `¿Ya terminó "${paso.titulo}"? El taller dijo que tarda ${paso.duracionDicha}.`;
+}
+
+type DialogoProps = {
+  abierto: boolean;
+  titulo: string;
+  detalle: string;
+  fase: Turno["fase"];
+  mensaje?: string;
+  onConfirmar: () => void;
+  onCancelar: () => void;
+};
+
+/** Confirmación nativa y modal: se centra en la pantalla, atrapa el foco y Escape cancela (salvo mientras envía). */
+function DialogoConfirmar({ abierto, titulo, detalle, fase, mensaje, onConfirmar, onCancelar }: DialogoProps) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const enviando = fase === "enviando";
+
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (abierto && !d.open) {
+      d.showModal();
+      d.querySelector<HTMLButtonElement>("[data-cancelar]")?.focus();
+    }
+    if (!abierto && d.open) d.close();
+  }, [abierto]);
+
+  return (
+    <dialog
+      ref={ref}
+      onCancel={(e) => {
+        e.preventDefault();
+        if (!enviando) onCancelar();
+      }}
+      className="m-auto w-[min(92vw,440px)] rounded-[var(--radius-md)] bg-surface p-6 text-text backdrop:bg-dark/50"
+    >
+      <div className="flex flex-col gap-4">
+        <EncabezadoSeccion titulo={titulo} />
+        <p className="text-lg text-text-2">{detalle}</p>
+        {mensaje && <p role="alert" className="text-lg text-bad">{mensaje}</p>}
+        <div className="flex flex-wrap gap-3">
+          <Boton tamano="md" disabled={enviando} onClick={onConfirmar}>
+            {enviando ? "Avisando…" : fase === "error" ? "Reintentar" : "Sí, confirmar"}
+          </Boton>
+          <Boton data-cancelar variante="linea" tamano="md" disabled={enviando} onClick={onCancelar}>
+            Cancelar
+          </Boton>
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
+export default function MiTaller() {
+  const [clave, setClave] = useState<string | null>(null);
+  const [borrador, setBorrador] = useState("");
+  const [aviso, setAviso] = useState<string | null>(null);
+  const [ids] = useState(lotesDeLaURL);
+  const [carga, setCarga] = useState<Carga>({ tipo: "cargando" });
+  const [recargas, setRecargas] = useState(0);
+  const [turnos, setTurnos] = useState<Record<number, Turno>>({});
+  const [avisos, setAvisos] = useState<Record<number, string | null>>({});
+  const [ahora, setAhora] = useState(() => new Date());
+
+  useEffect(() => {
+    const reloj = setInterval(() => setAhora(new Date()), 60_000);
+    return () => clearInterval(reloj);
+  }, []);
+
+  useEffect(() => {
+    if (clave === null) return;
+    if (ids.length === 0) {
+      setCarga({ tipo: "listo", lotes: [] });
+      return;
+    }
+    let vigente = true;
+    // Una recarga del lote no borra lo que ya se ve: solo la primera vez muestra "cargando".
+    setCarga((previo) => (previo.tipo === "listo" ? previo : { tipo: "cargando" }));
+    Promise.all(ids.map((id) => cargarLote(id, clave)))
+      .then((lotes) => vigente && setCarga({ tipo: "listo", lotes }))
+      .catch((e: unknown) => {
+        if (!vigente) return;
+        if (e instanceof RechazoDelTaller && /clave/i.test(e.message)) {
+          setClave(null);
+          setAviso(e.message);
+          return;
+        }
+        setCarga({ tipo: "error", mensaje: e instanceof Error ? e.message : "Error" });
+      });
+    return () => {
+      vigente = false;
+    };
+  }, [clave, ids, recargas]);
+
+  function entrar(evento: FormEvent) {
+    evento.preventDefault();
+    const limpia = borrador.trim();
+    if (!limpia) return;
+    setAviso(null);
+    setClave(limpia);
+  }
+
+  function salir() {
+    setClave(null);
+    setBorrador("");
+    setCarga({ tipo: "cargando" });
+    setTurnos({});
+    setAvisos({});
+  }
+
+  function ponerTurno(id: number, turno: Turno) {
+    setTurnos((t) => ({ ...t, [id]: turno }));
+  }
+
+  /** Trae el lote de nuevo y lo cambia en la lista. El turno vuelve a "listo" solo al terminar. */
+  async function refrescar(id: number) {
+    if (clave === null) return;
+    try {
+      const nuevo = await cargarLote(id, clave);
+      setCarga((previo) => (previo.tipo === "listo" ? { tipo: "listo", lotes: previo.lotes.map((l) => (l.id === id ? nuevo : l)) } : previo));
+    } catch {
+      setAvisos((a) => ({ ...a, [id]: "No pudimos traer lo último del taller. Recarga la página antes de avisar." }));
+    } finally {
+      ponerTurno(id, { fase: "listo" });
+    }
+  }
+
+  /**
+   * Manda el aviso con una llave. Un fallo de red deja reintentar con la misma llave (el servidor no lo
+   * registra dos veces). Un rechazo del taller (paso fuera de orden, lote terminado…) no se reintenta:
+   * se muestra su mensaje y se recarga el lote para ofrecer lo que toca ahora.
+   */
+  async function confirmar(lote: LoteVista, accion: Accion, llave: string) {
+    if (clave === null) return;
+    ponerTurno(lote.id, { fase: "enviando", accion, llave });
+    try {
+      await enviarAccion(lote.id, clave, accion, llave);
+    } catch (e) {
+      const mensaje = e instanceof Error ? e.message : "No pudimos avisar. Vuelve a intentarlo.";
+      if (puedeReintentar(e)) {
+        ponerTurno(lote.id, { fase: "error", accion, llave, mensaje });
+        return;
+      }
+      setAvisos((a) => ({ ...a, [lote.id]: mensaje }));
+      ponerTurno(lote.id, { fase: "actualizando", accion });
+      await refrescar(lote.id);
+      return;
+    }
+    setAvisos((a) => ({ ...a, [lote.id]: null }));
+    ponerTurno(lote.id, { fase: "actualizando", accion });
+    await refrescar(lote.id);
+  }
+
+  function avisar(lote: LoteVista, accion: Accion) {
+    ponerTurno(lote.id, { fase: "confirmando", accion });
+  }
+
+  function tocarAnularEn(lote: LoteVista) {
+    const estado = tocarAnular({ fase: "listo" }, lote);
+    if (estado.fase === "confirmando" && estado.accion) ponerTurno(lote.id, { fase: "confirmando", accion: estado.accion });
+  }
+
+  if (clave === null) {
+    return (
+      <DisenoVista receta="lista">
+        <EncabezadoVista titulo="Mi taller" apoyo="Entra con la clave del taller para avisar cada paso." />
+        <Superficie className="flex max-w-[520px] flex-col gap-4">
+          <form onSubmit={entrar} className="flex flex-col gap-4">
+            <label className="flex flex-col gap-2 text-lg text-text">
+              Clave del taller
+              <input
+                type="password"
+                autoComplete="off"
+                value={borrador}
+                onChange={(e) => setBorrador(e.target.value)}
+                className="min-h-[52px] rounded-[var(--radius-md)] border border-line bg-bg px-4 text-lg text-text focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-accent"
+              />
+            </label>
+            <Boton type="submit" tamano="md" disabled={!borrador.trim()}>Entrar</Boton>
+          </form>
+          {aviso && <p role="alert" className="text-lg text-bad">{aviso}</p>}
+        </Superficie>
+      </DisenoVista>
+    );
+  }
+
+  return (
+    <DisenoVista receta="lista">
+      <EncabezadoVista
+        titulo="Mi taller"
+        apoyo="Avisa cada paso cuando empieza o termina. Cada aviso queda registrado y se puede anular."
+        acciones={<Boton variante="linea" tamano="sm" onClick={salir}>Salir del taller</Boton>}
+      />
+      {carga.tipo === "cargando" && <EstadoCargando />}
+      {carga.tipo === "error" && <EstadoError onReintentar={() => setRecargas((n) => n + 1)} />}
+      {carga.tipo === "listo" && carga.lotes.length === 0 && <EstadoVacio />}
+      {carga.tipo === "listo" && carga.lotes.length > 0 && (
+        <div className="grid gap-6 md:grid-cols-2">
+          {carga.lotes.map((lote) => {
+            const turno: Turno = turnos[lote.id] ?? { fase: "listo" };
+            const accion = turno.fase === "listo" ? accionDelBoton(lote) : turno.accion;
+            const pregunta = preguntaDelLote(lote, ahora);
+            const enCurso = lote.punto.estado === "en-curso";
+            const titulo =
+              accion?.tipo === "anulado"
+                ? "¿Anular el último aviso?"
+                : accion?.tipo === "empezo"
+                  ? `¿Empezó "${(accion && tituloDelPaso(lote, accion)) ?? "el siguiente paso"}"?`
+                  : `¿Terminó "${(accion && tituloDelPaso(lote, accion)) ?? "el paso en curso"}"?`;
+            const detalle =
+              accion?.tipo === "anulado"
+                ? `Se anula el aviso (${avisoAAnular(lote, accion.anulaId)}). No se borra nada: queda un aviso nuevo que lo anula.`
+                : "Revisa que sea el paso correcto antes de confirmar.";
+            const cifra = lote.cuentas ? cifraDeCuentas(lote.cuentas) : null;
+            return (
+              <Superficie key={lote.id} className="flex flex-col gap-6">
+                <div className="flex flex-col gap-3">
+                  {lote.taller.ficticio && <InsigniaDato>Ejemplo ficticio</InsigniaDato>}
+                  <EncabezadoSeccion titulo={`Lote de ${lote.pieza.nombre.toLowerCase()}`}>
+                    <p className="text-lg text-text-2">
+                      {lote.punto.estado === "lista"
+                        ? "La pieza ya está lista."
+                        : enCurso
+                          ? `En curso: paso ${lote.punto.numero} de ${lote.punto.total}, ${lote.punto.titulo ?? "sin nombre"}.`
+                          : lote.punto.numero === 0
+                            ? `Todavía no empieza. El primer paso es ${lote.pasos[0]?.titulo ?? "el primero"}.`
+                            : `Último aviso: terminó el paso ${lote.punto.numero}. Sigue el paso ${lote.punto.numero + 1}.`}
+                    </p>
+                  </EncabezadoSeccion>
+                </div>
+
+                {pregunta && <p className="rounded-[var(--radius-md)] bg-amber/25 p-4 text-lg text-text">{pregunta}</p>}
+
+                {avisos[lote.id] && <p role="alert" className="text-lg text-bad">{avisos[lote.id]}</p>}
+
+                {turno.fase === "actualizando" ? (
+                  <Boton tamano="md" disabled>Actualizando…</Boton>
+                ) : (
+                  turno.fase === "listo" &&
+                  accion && (
+                    <Boton tamano="md" onClick={() => avisar(lote, accion)}>
+                      {accion.etiqueta}
+                    </Boton>
+                  )
+                )}
+
+                <DialogoConfirmar
+                  abierto={turno.fase === "confirmando" || turno.fase === "enviando" || turno.fase === "error"}
+                  titulo={titulo}
+                  detalle={detalle}
+                  fase={turno.fase}
+                  mensaje={turno.fase === "error" ? turno.mensaje : undefined}
+                  onConfirmar={() => {
+                    if (turno.fase === "confirmando") confirmar(lote, turno.accion, nuevaLlave());
+                    if (turno.fase === "error") confirmar(lote, turno.accion, turno.llave);
+                  }}
+                  onCancelar={() => {
+                    if (turno.fase === "enviando") return;
+                    if (turno.fase === "error") {
+                      // No se sabe si el taller registró el aviso: se trae el lote antes de dejar tocar.
+                      ponerTurno(lote.id, { fase: "actualizando", accion: turno.accion });
+                      refrescar(lote.id);
+                      return;
+                    }
+                    ponerTurno(lote.id, { fase: "listo" });
+                  }}
+                />
+
+                <ol className="flex flex-col gap-2" aria-label={`Pasos del lote de ${lote.pieza.nombre.toLowerCase()}`}>
+                  {lote.pasos.map((paso, i) => {
+                    const hecho = enCurso ? i < lote.punto.numero - 1 : i < lote.punto.numero;
+                    const actual = enCurso && i === lote.punto.numero - 1;
+                    return (
+                      <li key={i} className={`flex items-center justify-between gap-3 text-lg ${hecho || actual ? "text-text" : "text-text-2"}`}>
+                        <span>{paso.titulo ?? "Un paso que el taller prefiere guardar"}</span>
+                        <span className="shrink-0 whitespace-nowrap">
+                          <Chip tono={hecho ? "ok" : actual ? "ambar" : "neutro"}>{hecho ? "Listo" : actual ? "En curso" : "Falta"}</Chip>
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ol>
+
+                <div className="flex flex-wrap gap-8">
+                  <Estadistica valor={lote.lugares.apartados} etiqueta={`personas esperan su pieza (de ${lote.lugares.paraApartar})`} />
+                  {cifra && <Estadistica valor={cifra.valor} etiqueta={cifra.etiqueta} />}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3 text-base text-text-2">
+                  <span>{lote.ultimaNoticia ? `Última noticia: ${formatoFecha(lote.ultimaNoticia)}` : "Todavía no hay avisos."}</span>
+                  <Boton
+                    variante="linea"
+                    tamano="sm"
+                    disabled={turno.fase !== "listo" || !lote.historial.some((e) => e.tipo !== "anulado" && !e.anulado)}
+                    onClick={() => tocarAnularEn(lote)}
+                  >
+                    Anular el último aviso
+                  </Boton>
+                </div>
+              </Superficie>
+            );
+          })}
+        </div>
+      )}
+    </DisenoVista>
+  );
+}

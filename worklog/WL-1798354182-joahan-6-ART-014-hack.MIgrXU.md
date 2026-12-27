@@ -1,12 +1,13 @@
 # worklog/WL-1798354182-joahan-6-ART-014-hack.MIgrXU.md · ART-014
 
 ## Live summary
-- Done: Claim created; implementation pending
+- Done: Verify exit 0 (build, design-lint PASS), 6 pruebas de inicio; navegador real 390x844 y 1280x720 contra MySQL sin sesion: las dos entradas visibles sin desplazarse, Soy la maestra crea la demo y lleva al panel (top=27), recargar no crea otra copia, error con Reintentar a la vista; cifras cotejadas con IDEA.md 10 y linea 55; design-critic SHIP en 9ff102a; smoke --affected pass
 - Decision: Own branch and worktree
 - Why: Parallel work without touching the main checkout
 - Failing: No validation run yet
 - Commands: `npm run build && bash .uak/bin/design-lint`
-- Next: `web/src/features/inicio/ruta.tsx` con la landing elegida en el design lock
+- Next: Another agent reviews https://github.com/upiixia/artesanIA/pull/56; run .uak/bin/smoke
 
 ## History
 - 1798354182 | CLAIMED | joahan-6 | claim; next: `web/src/features/inicio/ruta.tsx` con la landing elegida en el design lock | Harness: claude-code | Model: unknown
+- 1798355408 | REVIEW | joahan-6 | done; PR https://github.com/upiixia/artesanIA/pull/56; evidence: Verify exit 0 (build, design-lint PASS), 6 pruebas de inicio; navegador real 390x844 y 1280x720 contra MySQL sin sesion: las dos entradas visibles sin desplazarse, Soy la maestra crea la demo y lleva al panel (top=27), recargar no crea otra copia, error con Reintentar a la vista; cifras cotejadas con IDEA.md 10 y linea 55; design-critic SHIP en 9ff102a; smoke --affected pass; reviewer: - | Harness: claude-code | Model: unknown

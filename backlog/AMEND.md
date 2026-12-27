@@ -176,3 +176,25 @@ Append-only; the last section of an ID replaces its section in the backlog. Why:
 - **Verify:** `npx tsx --test server/src/db/migrar.int.test.ts`
 - **Next step:** `server/src/db/migraciones/001-tablas.sql` desde la tabla de §6.3
 
+## ART-048 · Conectar Claude como proveedor de IA (motor real, prompts con version y modelos) (follow-up of ART-011)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** ART-011, ART-049
+- **Follow-up of:** ART-011
+- **Paths:** server/src/ia/interfaces.ts, server/src/ia/fakes.ts, server/src/ia/fakes.test.ts, server/src/ia/modelos.ts, server/src/ia/proveedor.ts, server/src/ia/claude.ts, server/src/ia/claude.test.ts, server/src/ia/prompts/, scripts/probar-ia.ts, demo/respuestas/
+- **Freeze-Allowed:** no
+- **Acceptance:** Con IA_API_KEY y sin DEMO_MODE=1 contestan los modelos de Claude, Cada uso manda su prompt con versión y su esquema, y la salida se valida igual que antes, La voz sigue con su respuesta grabada y se marca como grabada, Las pruebas no llaman a la red
+- **Tests:** cada_uso_pide_a_claude_con_su_prompt_y_su_esquema, un_uso_sin_modelo_contesta_grabado_y_lo_dice, un_dibujo_mal_medido_llega_con_su_error_exacto, si_claude_se_niega_o_se_corta_no_se_inventa_nada, con_llave_y_sin_demo_mode_contesta_claude
+- **Verify:** `npx tsx --test server/src/ia/claude.test.ts server/src/ia/fakes.test.ts`
+
+## ART-049 · Agregar el SDK oficial de Claude (@anthropic-ai/sdk) a las dependencias (follow-up of ART-001)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** ART-001
+- **Follow-up of:** ART-001
+- **Paths:** package.json, package-lock.json
+- **Freeze-Allowed:** no
+- **Acceptance:** @anthropic-ai/sdk queda en dependencies y la app compila y arranca igual
+- **Verify:** `npm run build && npx tsx --test server/src/app.test.ts`

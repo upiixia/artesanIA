@@ -66,7 +66,7 @@ export async function sembrar(pool: Pool, espacioId: number): Promise<Sembrado> 
     const claveMaestro = nuevaClave();
     const tallerId = await insertar("talleres", { ...taller, espacio_id: espacioId, clave_maestro: claveMaestro });
     const piezaId = await insertar("piezas", { ...pieza, taller_id: tallerId });
-    const procesoId = await insertar("procesos", { pieza_id: piezaId, version: proceso.version, relato, estado: proceso.estado });
+    const procesoId = await insertar("procesos", { pieza_id: piezaId, version: proceso.version, relato, estado: proceso.estado, permiso_publicar: 1 });
     for (const [i, p] of pasos.entries()) {
       await insertar("pasos", {
         proceso_id: procesoId, orden: i + 1, slug: p.id, titulo: p.titulo, cita: p.cita,

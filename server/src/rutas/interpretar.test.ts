@@ -122,3 +122,22 @@ test("interpretar_tiene_un_limite_de_peticiones", async (t) => {
   assert.deepEqual(estados, [...Array(10).fill(200), 429]);
   assert.equal(typeof rutaPorDefecto({ pool: null }), "function"); // la forma que carga index.ts
 });
+
+test("la_ruta_dice_grabada_aunque_la_grabacion_no_sirva", async () => {
+  const { almacen } = almacenDePrueba();
+  const ia: ReconocedorDePaso = { async reconocerPaso() { throw new ErrorDeIa("no-valida", "detalle"); } };
+  for (const grabada of [true, false]) {
+    const servidor = crearApp({ almacen: null, dirWeb: null, rutas: [rutaInterpretar({ almacen, ia, grabada })] }).listen(0, "127.0.0.1");
+    await new Promise((listo) => servidor.once("listening", listo));
+    try {
+      const r = await fetch(`http://127.0.0.1:${(servidor.address() as AddressInfo).port}/api/lotes/1/interpretar`, {
+        method: "POST", headers: { "content-type": "application/json", "x-clave-maestro": CLAVE }, body: JSON.stringify({ texto: "ya quedó" }),
+      });
+      assert.equal(r.status, 200);
+      const json = await r.json();
+      assert.deepEqual([json.propuesta, json.grabada], [null, grabada]);
+    } finally {
+      servidor.close();
+    }
+  }
+});

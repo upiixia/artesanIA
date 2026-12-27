@@ -62,3 +62,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1798355475 | ART-077 | sin cambio | Why: P1: dos botones rellenos
 - 1798355627 | ART-068 | enlace guardado lleva ?de=<piezaId> para saber si el taller es de ejemplo | Why: mi-pieza.ts queda fuera de Paths
 - 1798355676 | ART-077 | sin unir: lo une una persona | Why: orden del coordinador
+- 1798356072 | allow | cristopher | freeze moved: --until 2026-12-27 07:30 America/Mexico_City (epoch 1798378200): every task until then | Why: Solo correcciones y cierre durante la noche

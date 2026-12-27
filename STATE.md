@@ -1,7 +1,7 @@
 # STATE
 
 Phase: execution
-Updated: 1798356026
+Updated: 1798356072
 AVAILABLE: ART-034 ART-037 ART-044 ART-045 ART-047 ART-078 
 CLAIMED: ART-030 ART-069 ART-070 ART-076 
 BLOCKED: -
@@ -24,11 +24,11 @@ ART-077 | REVIEW | cris-terminal-2 | until 1798370076
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1798355170 | ART-073 | piezas.ts fuera de Paths: no se toca | Why: Paths
 - 1798355217 | ART-077 | enBarra=false; se abre en /permisos/<id>; retirar siempre confirma | Why: barra ya llena; publicar:false retira todas las versiones
 - 1798355475 | ART-077 | sin cambio | Why: P1: dos botones rellenos
 - 1798355627 | ART-068 | enlace guardado lleva ?de=<piezaId> para saber si el taller es de ejemplo | Why: mi-pieza.ts queda fuera de Paths
 - 1798355676 | ART-077 | sin unir: lo une una persona | Why: orden del coordinador
+- 1798356072 | allow | cristopher | freeze moved: --until 2026-12-27 07:30 America/Mexico_City (epoch 1798378200): every task until then | Why: Solo correcciones y cierre durante l
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.

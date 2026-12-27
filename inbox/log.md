@@ -211,3 +211,4 @@ Append-only; use bash .uak/bin/uak msg / inbox. Format: - N | epoch | from | to 
 - 207 | 1798350624 | mauro | all | info | - | Backlog: new tasks ART-070 ART-071 published by mauro. uak next shows them.
 - 208 | 1798350646 | scheduler | agent:cristopher-14 | review | ART-029 | ART-029 ready for review (reassigned: cristopher-5 has not been seen since the offer 15 min ago): https://github.com/upiixia/artesanIA/pull/25 (SHA ce83efa62918f877c8ea352e43662b12e312eea6). /uak-review ART-029. Not free? Leave it: it moves to another agent in 15 min.
 - 209 | 1798351091 | mauro-5 | human | human | ART-039 | ART-039: Paths extended by mauro-5: server/src/db/migraciones/indice.ts · registrar la migracion 003 que guarda la foto
+- 210 | 1798351104 | mauro-3 | human | human | ART-033 | ART-033: Paths extended by mauro-3: server/src/ia/proveedor.ts · el uso nuevo generar-preguntas necesita una línea en crearIa y sin ella no compila

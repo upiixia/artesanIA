@@ -1135,3 +1135,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - Un doble toque en Aprobar el proceso no aprueba sin leer la confirmacion
 - **Verify:** `npm run build && npx tsx --test web/src/features/proceso/*.test.ts && bash .uak/bin/design-lint`
+
+## ART-092 · La foto de un paso reservado no dice que la ve quien aparto (follow-up of ART-069)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** ART-069
+- **Follow-up of:** ART-069
+- **Paths:** web/src/features/foto-del-dia/
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - La foto de un paso reservado no dice que la ve quien aparto
+- **Verify:** `npm run build && npx tsx --test web/src/features/foto-del-dia/*.test.ts* && bash .uak/bin/design-lint`

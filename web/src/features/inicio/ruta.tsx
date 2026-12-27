@@ -232,7 +232,7 @@ export default function Inicio() {
               aria-label="Ver la jarra"
               onClick={() => ejecutar("jarra")}
               disabled={ocupado}
-              className="flex min-h-[72px] flex-col gap-1 rounded-[var(--radius-md)] bg-accent px-4 py-3 text-left text-accent-ink hover:brightness-110 disabled:opacity-60"
+              className="flex min-h-[72px] flex-col gap-1 rounded-[var(--radius-md)] bg-accent px-4 py-3 text-left text-accent-ink hover:brightness-110 focus-visible:outline-amber disabled:opacity-60"
             >
               <span className="text-xl font-semibold">{estado.tipo === "preparando" && estado.para === "jarra" ? "Preparando…" : "Ver la jarra"}</span>
               <span className="text-base">Soy clienta: aparto una y la sigo.</span>
@@ -242,7 +242,7 @@ export default function Inicio() {
               aria-label="Soy la maestra (demostración)"
               onClick={() => ejecutar("maestra")}
               disabled={ocupado}
-              className="flex min-h-[72px] flex-col gap-1 rounded-[var(--radius-md)] bg-surface px-4 py-3 text-left text-text hover:shadow-[inset_0_0_0_3px_var(--color-amber)] disabled:opacity-60"
+              className="flex min-h-[72px] flex-col gap-1 rounded-[var(--radius-md)] bg-surface px-4 py-3 text-left text-text hover:shadow-[inset_0_0_0_3px_var(--color-amber)] focus-visible:outline-amber disabled:opacity-60"
             >
               <span className="text-xl font-semibold">{estado.tipo === "preparando" && estado.para === "maestra" ? "Preparando la demostración…" : "Soy la maestra (demostración)"}</span>
               <span className="text-base text-text-2">Llevo el horno y aviso cada paso.</span>

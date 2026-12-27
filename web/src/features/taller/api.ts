@@ -1,3 +1,4 @@
+import type { FotoDeAviso } from "../foto-del-dia/logica";
 import { ErrorDeRed, pedidoDeEvento, RechazoDelTaller, type Accion, type Cuentas, type Lote } from "./logica";
 
 /** Lo que GET /api/lotes/:id devuelve con la clave del taller. */
@@ -35,4 +36,11 @@ export async function enviarAccion(id: number, clave: string, accion: Accion, ll
   const { url, init } = pedidoDeEvento(id, clave, accion, llave);
   const r = await pedir(url, init);
   if (!r.ok) throw await rechazo(r);
+}
+
+/** Las fotos del lote. Con la clave del taller salen también las de pasos reservados. */
+export async function cargarFotos(id: number, clave: string): Promise<FotoDeAviso[]> {
+  const r = await pedir(`/api/lotes/${id}/fotos`, { headers: { "x-clave-maestro": clave }, cache: "no-store" });
+  if (!r.ok) throw await rechazo(r);
+  return ((await r.json()) as { fotos: FotoDeAviso[] }).fotos;
 }

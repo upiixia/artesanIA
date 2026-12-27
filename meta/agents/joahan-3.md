@@ -1,13 +1,13 @@
 # joahan-3
 Agent: joahan-3
 Started: 1798339417
-Events: 9
-Events-Since-Checkpoint: 9
+Events: 10
+Events-Since-Checkpoint: 10
 Checkpoints: 0
 Sessions: 3
 Last-Checkpoint: 0
 Human: integra-prueba
 Last-Session: joahan-3-1798356548
-Updated: 1798356562
+Updated: 1798357387
 Machine: 89398
-Machine-Seen: 1798356562
+Machine-Seen: 1798357387

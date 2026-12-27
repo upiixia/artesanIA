@@ -344,3 +344,63 @@ Append-only; the last section of an ID replaces its section in the backlog. Why:
 - **Verify:** `npm run build && npx tsx --test server/src/rutas/avisos.test.ts && npx tsx --test server/src/rutas/avisos.int.test.ts`
 - **Next step:** `server/src/rutas/avisos.test.ts` con almacén Fake
 
+## ART-008 · P3 Mi pieza: la escena del paso actual, en vivo
+
+- **Type:** feature
+- **Priority:** P0
+- **Estimate:** 60 min
+- **Rubric / Spec:** C1 · `IDEA.md` §4 pasos 3 y 4, §5.6
+- **Depends on:** ART-001, ART-004, ART-020
+- **Uses contract:** ART-024
+- **Paths:** web/src/features/mi-pieza/
+- **Freeze-Allowed:** no
+- **Acceptance:** Recipe: detail · Hero: la escena del paso actual en movimiento, "Paso 3 de 7 · Secando a la sombra", desde cuándo, quién lo confirmó, la frase de la maestra, la línea completa de pasos y los avisos, Consulta cada 3 segundos solo con la pestaña visible; al confirmar el taller, la escena cambia sin recargar en menos de 5 segundos (A2), Sin avisos dice "Última noticia: hace N días" y no avanza (A3). Estados vacío, cargando, error y "Ejemplo ficticio", En 390x844 y 1280x720 la escena se ve sin desplazarse; con movimiento reducido, cuadro fijo y botones (A18)
+- **Tests:** muestra_paso_3_de_7_secando_a_la_sombra, cambia_de_escena_cuando_el_taller_confirma_un_paso, sin_avisos_dice_de_cuando_es_la_ultima_noticia
+- **Verify:** `npm run build && npx tsx --test web/src/features/mi-pieza/*.test.ts && bash .uak/bin/design-lint`
+- **Next step:** `web/src/features/mi-pieza/ruta.tsx` desde la pantalla bloqueada de P3
+
+## ART-009 · P4 El lote: el horno con 40 lugares que se llenan en vivo
+
+- **Type:** feature
+- **Priority:** P0
+- **Estimate:** 60 min
+- **Rubric / Spec:** C1 · `IDEA.md` §4 paso 2, §5.8
+- **Depends on:** ART-001, ART-004, ART-020
+- **Uses contract:** ART-018, ART-021
+- **Paths:** web/src/features/lote/
+- **Freeze-Allowed:** no
+- **Acceptance:** Recipe: map + panel · Hero: el horno con 40 lugares, Distingue apartados, guardados y libres; cada lugar apartado lleva el dibujo de la pieza a 15 pixeles, Un apartado hecho en otro equipo aparece en menos de 5 segundos sin recargar (A1). Se ve completo en 1280x720 para proyectar, Estados vacío, cargando, error y "Ejemplo ficticio"
+- **Tests:** el_horno_muestra_apartados_guardados_y_libres, un_apartado_nuevo_ocupa_el_siguiente_lugar, con_el_lote_lleno_no_quedan_libres
+- **Verify:** `npm run build && npx tsx --test web/src/features/lote/*.test.ts && bash .uak/bin/design-lint`
+- **Next step:** `web/src/features/lote/ruta.tsx` desde la pantalla bloqueada de P4
+
+## ART-010 · P2 La pieza: precio, medida, cómo se hace y Apartar
+
+- **Type:** feature
+- **Priority:** P0
+- **Estimate:** 60 min
+- **Rubric / Spec:** C1 · `IDEA.md` §4 paso 2
+- **Depends on:** ART-001, ART-017, ART-018
+- **Uses contract:** ART-027
+- **Paths:** web/src/features/pieza/
+- **Freeze-Allowed:** no
+- **Acceptance:** Recipe: detail · Hero: la jarra en 3D que gira (el visor llega con ART-027; mientras, su lugar reservado), Precio, medida, cómo se hace (los pasos con su frase) y lugares libres, Botón principal: "Apartar" (pide solo un apodo y lleva a Mi pieza) o "Avísame" cuando no hay lugares (A1), La respuesta de red no trae costo ni lo que le queda a la maestra (A15). Estados vacío, cargando, error y "Ejemplo ficticio"
+- **Tests:** apartar_pide_un_apodo_y_lleva_a_mi_pieza, sin_lugares_libres_el_boton_dice_avisame, muestra_los_pasos_con_la_frase_de_la_maestra
+- **Verify:** `npm run build && npx tsx --test web/src/features/pieza/*.test.ts && bash .uak/bin/design-lint`
+- **Next step:** `web/src/features/pieza/ruta.tsx` desde la pantalla bloqueada de P2
+
+## ART-025 · P5 Mi taller: el botón que avanza, anular y las cuentas
+
+- **Type:** feature
+- **Priority:** P0
+- **Estimate:** 60 min
+- **Rubric / Spec:** C1 · `IDEA.md` §4 pasos 4 y 5, §5.6, §5.8
+- **Depends on:** ART-001, ART-004
+- **Uses contract:** ART-026
+- **Paths:** web/src/features/taller/
+- **Freeze-Allowed:** no
+- **Acceptance:** Recipe: flow · Hero: el botón "Empezar siguiente paso", Confirmar registra el evento; "Anular" lo deshace con otro evento (A4). Entra con la clave de maestro de la visita, Lotes abiertos, cuántas personas esperan cada pieza y las cuentas: con 6 dice que el lote ya se paga, con 5 no, con 14 dice 1,600 libres (A5), Pasado el tiempo que dijo, pregunta "¿Ya terminó de secar?". Estados vacío, cargando, error y "Ejemplo ficticio"
+- **Tests:** empezar_el_siguiente_paso_registra_un_evento, anular_pide_confirmacion_y_registra_otro_evento, con_6_apartadas_dice_que_el_lote_ya_se_paga
+- **Verify:** `npm run build && npx tsx --test web/src/features/taller/*.test.ts && bash .uak/bin/design-lint`
+- **Next step:** `web/src/features/taller/ruta.tsx` contra `POST /api/lotes/:id/eventos`
+

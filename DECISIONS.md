@@ -46,3 +46,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1798352352 | ART-074 | follow-up of ART-013 by cristopher-20: DEMO_MODE con espacios tampoco usa la red al buscar fuentes | Why: same Paths, no scope change
 - 1798352354 | ART-075 | follow-up of ART-066 by cristopher-21: La revision de datos privados cubre confirmar, cancelar, abrir y reiniciar la copia | Why: same Paths, no scope change
 - 1798352653 | plan | cristopher/cristopher | tasks added: ART-076 ART-077 | Why: backlog without PR (Plan-Channel: claims)
+- 1798352667 | plan --amend | joahan/joahan | amended: ART-008 ART-009 ART-010 ART-025 | Why: scope or criteria fixed before review

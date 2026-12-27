@@ -15,12 +15,32 @@ function carpetaRespuestas(): string {
   }
 }
 
+const leerGrabada = async (uso: string) =>
+  JSON.parse(await readFile(path.join(carpetaRespuestas(), `${uso}.json`), "utf8")).salida;
+
+/**
+ * La grabación nombra los pasos a su manera y cada proceso a la suya. Si el proceso trae la misma cantidad
+ * de pasos que la grabación, cada id grabado se cambia por el del paso que ocupa su mismo lugar.
+ * Con otra cantidad no se adivina: la respuesta sale tal cual y el proveedor la rechaza.
+ */
+async function conLosIdsDados(uso: string, entrada: unknown, salida: unknown): Promise<unknown> {
+  if (uso !== "dirigir-escenas" && uso !== "reconocer-paso") return salida;
+  const dados = (entrada as { pasos?: { id: string }[] }).pasos?.map((p) => p.id) ?? [];
+  const escenas: { pasoId: string }[] = uso === "dirigir-escenas"
+    ? (salida as { escenas: { pasoId: string }[] }).escenas
+    : (await leerGrabada("dirigir-escenas")).escenas;
+  const grabados = escenas.map((e) => e.pasoId);
+  if (grabados.length !== dados.length) return salida;
+  const propio = (id: string | null) => (id === null ? null : dados[grabados.indexOf(id)] ?? id);
+  if (uso === "reconocer-paso") return { ...(salida as object), pasoId: propio((salida as { pasoId: string | null }).pasoId) };
+  return { ...(salida as object), escenas: escenas.map((e) => ({ ...e, pasoId: propio(e.pasoId) })) };
+}
+
 /** Contesta siempre lo mismo por uso: la respuesta de `demo/respuestas/<uso>.json`. No usa la red. */
 export const crearMotorGrabado = (): Motor => ({
   grabado: true,
   modelo: () => MODELO_GRABADO,
-  async llamar(uso) {
-    const { salida } = JSON.parse(await readFile(path.join(carpetaRespuestas(), `${uso}.json`), "utf8"));
-    return { salida, tokens: null };
+  async llamar(uso, entrada) {
+    return { salida: await conLosIdsDados(uso, entrada, await leerGrabada(uso)), tokens: null };
   },
 });

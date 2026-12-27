@@ -147,6 +147,25 @@ function useFotos(loteId: number): FotoDeAviso[] {
   return fotos;
 }
 
+/** La foto del taller del paso visto. Si la imagen no carga, no se muestra: el dibujo basta. */
+function FotoDelTaller({ foto, paso, clase }: { foto: FotoDeAviso | null; paso: string; clase: string }) {
+  const src = useSrcDeFoto(foto);
+  const [rota, setRota] = useState<string | null>(null);
+  if (!foto || src === null || src === rota) return null;
+  const fecha = fechaDeFoto(foto.fecha);
+  return (
+    <figure className={`w-full max-w-[352px] gap-2 ${clase}`}>
+      <img
+        src={src}
+        alt={`Foto del taller del paso ${paso}, ${fecha}`}
+        onError={() => setRota(src)}
+        className="h-auto w-full rounded-[var(--radius-lg)]"
+      />
+      <figcaption className="text-base text-text-2">Foto del taller, {fecha}</figcaption>
+    </figure>
+  );
+}
+
 function PiezaMiPieza({ pieza, apodo, avisame }: { pieza: PiezaVista; apodo: string; avisame: ReactNode }) {
   const [elegido, setElegido] = useState<number | null>(null);
   useEffect(() => setElegido(null), [pieza.paso.numero]);
@@ -170,7 +189,6 @@ function PiezaMiPieza({ pieza, apodo, avisame }: { pieza: PiezaVista; apodo: str
       ancla.current?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
 
-  const fotoSrc = useSrcDeFoto(foto);
   const queEs = (
     <>
       {pieza.ficticio && <InsigniaDato>Ejemplo ficticio</InsigniaDato>}
@@ -196,12 +214,7 @@ function PiezaMiPieza({ pieza, apodo, avisame }: { pieza: PiezaVista; apodo: str
           <SinDibujo texto={visto.texto} />
         )}
         {avisame}
-        {fotoSrc && foto && (
-          <figure className="flex w-full max-w-[352px] flex-col gap-2 self-start">
-            <img src={fotoSrc} alt={`Foto del taller del paso ${visto.texto}, ${fechaDeFoto(foto.fecha)}`} className="h-auto w-full rounded-[var(--radius-lg)]" />
-            <figcaption className="text-base text-text-2">Foto del taller, {fechaDeFoto(foto.fecha)}</figcaption>
-          </figure>
-        )}
+        <FotoDelTaller foto={foto} paso={visto.texto} clase="hidden md:flex md:flex-col self-start" />
       </div>
 
       <Superficie className="flex flex-col gap-5">
@@ -211,6 +224,7 @@ function PiezaMiPieza({ pieza, apodo, avisame }: { pieza: PiezaVista; apodo: str
             <p className="text-base text-text-2">{pieza.confirmo}, {pieza.desde}.</p>
           )}
           {visto.cita && <p className="text-lg text-text [overflow-wrap:anywhere]">“{visto.cita}”</p>}
+          <FotoDelTaller foto={foto} paso={visto.texto} clase="flex flex-col md:hidden" />
         </div>
         {navegables.length > 1 && (
           <div className="grid grid-cols-2 gap-2">

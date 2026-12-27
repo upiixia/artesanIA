@@ -1,12 +1,13 @@
 # worklog/WL-1798344084-cristopher-6-ART-028-hack.T6glRR.md · ART-028
 
 ## Live summary
-- Done: Claim created; implementation pending
+- Done: cola.test.ts 6/6, tsc 0, smoke PRODUCT_PASS. cola.int.ts NO corrida: sin MySQL aqui · red at ef7e1ff:     Expected values to be strictly deep-equal: · red at ef7e1ff:     Expected values to be strictly deep-equal:
 - Decision: Own branch and worktree
 - Why: Parallel work without touching the main checkout
 - Failing: No validation run yet
 - Commands: `npx tsx --test server/src/trabajos/*.test.ts && npx tsx --test server/src/trabajos/cola.int.ts`
-- Next: pruebas primero
+- Next: Another agent reviews https://github.com/upiixia/artesanIA/pull/21; run .uak/bin/smoke
 
 ## History
 - 1798344084 | CLAIMED | cristopher-6 | claim; next: pruebas primero | Harness: unknown | Model: unknown
+- 1798344604 | REVIEW | cristopher-6 | done; PR https://github.com/upiixia/artesanIA/pull/21; evidence: cola.test.ts 6/6, tsc 0, smoke PRODUCT_PASS. cola.int.ts NO corrida: sin MySQL aqui · red at ef7e1ff:     Expected values to be strictly deep-equal: · red at ef7e1ff:     Expected values to be strictly deep-equal:; reviewer: - | Harness: unknown | Model: unknown

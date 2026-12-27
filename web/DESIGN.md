@@ -76,3 +76,11 @@ Anillo de foco en cobalto (`--color-accent`, 3px, offset 3px): contraste mayor d
 - Tres tarjetas de beneficios iguales · todas las etiquetas con el mismo peso · `demo:`, `undefined` o IDs crudos en pantalla
 - Rosa, degradados, cenefas de adorno, folleto de turismo, tienda de souvenirs, plantilla con textura de papel
 - Texto encima del centro de la escena · más de ~60 palabras en el hero
+
+## Cómo entra una pantalla a la app
+
+- Cada pantalla vive en `web/src/features/<carpeta>/ruta.tsx` con su componente como `export default`. Nadie edita `web/src/App.tsx`.
+- Su dirección es `/<carpeta>/...`; lo que sigue en la dirección (por ejemplo la clave en `/mi-pieza/<clave>`) lo lee la propia pantalla de `window.location`.
+- Carpetas y lo que sustituyen: `pieza` (La pieza, sustituye la bloqueada `la-pieza`), `mi-pieza` (Mi pieza), `lote` (El lote, sustituye `el-lote`), `taller` (Mi taller), `proceso` (Crear proceso), `inicio` (Inicio).
+- `ruta.tsx` puede exportar además `titulo` (texto en la barra), `orden` (número) y `enBarra = false` para no salir en la barra.
+- Para ir de una pantalla a otra: un enlace normal a `/<carpeta>/...`.

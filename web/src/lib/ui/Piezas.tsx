@@ -16,7 +16,7 @@ const tonos: Record<Tono, string> = {
 
 /** Estado en palabras y color: nunca solo color. Texto de 16 px o más. */
 export function Chip({ tono = "neutro", children }: { tono?: Tono; children: ReactNode }) {
-  return <span className={`inline-flex items-center rounded-full border px-3 py-1 text-base font-semibold ${tonos[tono]}`}>{children}</span>;
+  return <span className={`inline-flex items-center self-start rounded-full border px-3 py-1 text-base font-semibold ${tonos[tono]}`}>{children}</span>;
 }
 
 /** Número grande con su etiqueta. Cifras tabulares. */
@@ -55,5 +55,5 @@ export function EncabezadoSeccion({ titulo, children }: { titulo: string; childr
 
 /** Dato de origen: marca lo que es ficticio o de prueba. */
 export function InsigniaDato({ children }: { children: ReactNode }) {
-  return <span className="inline-flex items-center rounded-sm bg-wood px-2 py-1 text-base text-text">{children}</span>;
+  return <span className="inline-flex items-center self-start rounded-sm bg-wood px-2 py-1 text-base text-text">{children}</span>;
 }

@@ -1,0 +1,12 @@
+# mauro-5
+Agent: mauro-5
+Started: 1798347136
+Events: 1
+Events-Since-Checkpoint: 1
+Checkpoints: 0
+Sessions: 1
+Last-Checkpoint: 0
+Last-Session: stable
+Updated: 1798347136
+Machine: 33019
+Machine-Seen: 1798347136

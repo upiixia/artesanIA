@@ -9,3 +9,5 @@ Why: a reversible option after 15 min keeps work moving.
 - 1798339649 | ART-005 | ALTO antes de gastar: rondas A+B estiman 705k tokens (A 356k, B 349k) vs tope de 480k | Why: el brief pide detenerse si las dos rondas cuestan bastante mas de 480k
 - 1798341748 | ART-047 | follow-up of ART-001 by joahan-1: npm start corre las migraciones al arrancar si hay base de datos | Why: same Paths, no scope change
 - 1798342291 | plan --amend | joahan/joahan | amended: ART-003 Paths: server/src/db/migraciones/, server/src/db/migrar.ts, server/src/db/migrar.int.test.ts, scripts/migrar.ts → server/src/db/migraciones/, server/src/db/migrar.ts, server/src/db/migrar.int.test.ts, scripts/migrar.ts, server/src/index.ts; | Why: scope or criteria fixed before review
+- 1798342399 | deadline lease/ART-005/1798342349 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
+- 1798342399 | deadline abandoned/ART-005.lease/1798342349 | ABANDONED | ART-005 abandoned: lease expired 0 min ago; Claim kept, nothing released.

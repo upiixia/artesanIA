@@ -11,7 +11,7 @@ export type SubirFotoProps = {
   /** La que ya tiene ese aviso, si tiene. */
   actual?: FotoDeAviso | null;
   paso?: string;
-  /** Un paso reservado todavía no lo ve el público. */
+  /** El público nunca ve un paso reservado. */
   reservado?: boolean;
   onGuardada?: (foto: FotoDeAviso) => void;
 };

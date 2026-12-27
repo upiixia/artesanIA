@@ -97,10 +97,10 @@ test("subir_foto_ofrece_un_solo_boton_principal_en_cada_momento", () => {
 
 test("la_foto_de_un_paso_reservado_no_dice_que_la_ve_quien_aparto", () => {
   assert.equal(textoDeQuienLaVe(false), "La foto que ve quien apartó.");
-  assert.equal(textoDeQuienLaVe(true), "Todavía no la ve el público: se verá cuando el paso se abra.");
+  assert.equal(textoDeQuienLaVe(true), "Solo tú la ves: este paso está reservado.");
   const base = { actualSrc: "blob:3", previaSrc: null, enviando: false, error: null, guardada: false, onElegir: () => undefined, onGuardar: () => undefined };
   const reservado = renderToStaticMarkup(React.createElement(VistaSubirFoto, { ...base, reservado: true }));
-  assert.match(reservado, /se verá cuando el paso se abra/);
+  assert.match(reservado, /Solo tú la ves/);
   assert.doesNotMatch(reservado, /quien apartó/);
   assert.match(renderToStaticMarkup(React.createElement(VistaSubirFoto, base)), /La foto que ve quien apartó\./);
 });

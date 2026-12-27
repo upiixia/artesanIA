@@ -8,7 +8,7 @@ export type VistaSubirFotoProps = {
   /** La que se acaba de elegir y todavía no se guarda. */
   previaSrc: string | null;
   paso?: string;
-  /** Un paso reservado: su foto todavía no la ve el público. */
+  /** Un paso reservado: su foto no la ve el público. */
   reservado?: boolean;
   enviando: boolean;
   error: string | null;

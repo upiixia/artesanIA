@@ -1,12 +1,13 @@
 # worklog/WL-1798352780-joahan-3-ART-025-hack.95uYYb.md · ART-025
 
 ## Live summary
-- Done: Claim created; implementation pending
+- Done: Verify exit 0 (build, 7 pruebas del taller, design-lint PASS); navegador real 390x844 y 1280x720 contra MySQL: clave equivocada, avanzar, anular, cuentas iguales a la API, dialogos dentro de la ventana; design-critic SHIP en d80dc38; smoke --affected pass · red at 9893951:     Expected values to be strictly deep-equal:
 - Decision: Own branch and worktree
 - Why: Parallel work without touching the main checkout
 - Failing: No validation run yet
 - Commands: `npm run build && npx tsx --test web/src/features/taller/*.test.ts && bash .uak/bin/design-lint`
-- Next: `web/src/features/taller/ruta.tsx` contra `POST /api/lotes/:id/eventos`
+- Next: Another agent reviews https://github.com/upiixia/artesanIA/pull/50; run .uak/bin/smoke
 
 ## History
 - 1798352780 | CLAIMED | joahan-3 | claim; next: `web/src/features/taller/ruta.tsx` contra `POST /api/lotes/:id/eventos` | Harness: claude-code | Model: unknown
+- 1798353940 | REVIEW | joahan-3 | done; PR https://github.com/upiixia/artesanIA/pull/50; evidence: Verify exit 0 (build, 7 pruebas del taller, design-lint PASS); navegador real 390x844 y 1280x720 contra MySQL: clave equivocada, avanzar, anular, cuentas iguales a la API, dialogos dentro de la ventana; design-critic SHIP en d80dc38; smoke --affected pass · red at 9893951:     Expected values to be strictly deep-equal:; reviewer: - | Harness: claude-code | Model: unknown

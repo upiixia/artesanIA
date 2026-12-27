@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { crearMotorClaude } from "./claude.js";
 import { crearMotorGrabado } from "./fakes.js";
 import {
   ErrorDeIa, SALIDAS, type Entradas, type Ia, type Motor, type Registrar, type Respuesta, type Salida, type Uso,
@@ -6,17 +7,16 @@ import {
 
 export const TIEMPO_MAXIMO_MS = 30_000;
 
-/** Crea el motor real con la llave. null mientras no haya proveedor elegido (ver modelos.ts). */
+/** Crea el motor real con la llave. */
 export type CrearMotorReal = (llave: string) => Motor;
-const MOTOR_REAL: CrearMotorReal | null = null;
 
 /** El real solo con llave y sin DEMO_MODE=1; en cualquier otro caso, las respuestas grabadas. */
 export function elegirMotor(
   variables: Record<string, string | undefined>,
-  crearReal: CrearMotorReal | null = MOTOR_REAL,
+  crearReal: CrearMotorReal | null = crearMotorClaude,
 ): Motor {
   const llave = variables.IA_API_KEY?.trim();
-  return llave && crearReal && variables.DEMO_MODE !== "1" ? crearReal(llave) : crearMotorGrabado();
+  return llave && crearReal && variables.DEMO_MODE?.trim() !== "1" ? crearReal(llave) : crearMotorGrabado();
 }
 
 export const registrarEnMysql =
@@ -27,16 +27,20 @@ export const registrarEnMysql =
     ]);
   };
 
-/** Lo que el esquema no cubre: la respuesta solo puede hablar de los pasos que se le dieron. */
-function pasosAjenos<U extends Uso>(uso: U, entrada: Entradas[U], datos: Salida<U>): string[] {
-  const dados = "pasos" in entrada ? new Set(entrada.pasos.map((p) => p.id)) : null;
-  if (uso === "reconocer-paso") {
-    const { pasoId } = datos as Salida<"reconocer-paso">;
-    return pasoId === null || dados!.has(pasoId) ? [] : [pasoId];
-  }
-  if (uso === "dirigir-escenas")
-    return (datos as Salida<"dirigir-escenas">).escenas.map((e) => e.pasoId).filter((id) => !dados!.has(id));
-  return [];
+/** Lo que el esquema no cubre: solo los pasos que se le dieron y, al dirigir, una escena para cada uno. */
+function queFallaConLosPasos<U extends Uso>(uso: U, entrada: Entradas[U], datos: Salida<U>): string | null {
+  if (!("pasos" in entrada)) return null;
+  const dados = entrada.pasos.map((p) => p.id);
+  const dirige = uso === "dirigir-escenas";
+  const dichos = dirige
+    ? (datos as Salida<"dirigir-escenas">).escenas.map((e) => e.pasoId)
+    : [(datos as Salida<"reconocer-paso">).pasoId].filter((id) => id !== null);
+  const ajenos = dichos.filter((id) => !dados.includes(id));
+  if (ajenos.length) return `Pasos que no están en la lista: ${ajenos.join(", ")}`;
+  if (!dirige) return null;
+  const faltan = dados.filter((id) => !dichos.includes(id));
+  if (faltan.length) return `Falta la escena de: ${faltan.join(", ")}`;
+  return dichos.length > dados.length ? "Hay pasos con más de una escena" : null;
 }
 
 export type OpcionesIa = { motor: Motor; registrar?: Registrar; tiempoMaximoMs?: number };
@@ -57,13 +61,14 @@ export function crearIa({ motor, registrar, tiempoMaximoMs = TIEMPO_MAXIMO_MS }:
       });
       const r = await Promise.race([motor.llamar(uso, entrada, corte.signal), vencido]);
       tokens = r.tokens;
+      if (r.error) throw r.error;
       const v = SALIDAS[uso].safeParse(r.salida);
       if (!v.success) throw new ErrorDeIa("no-valida", z.prettifyError(v.error));
       const datos = v.data as Salida<U>;
-      const ajenos = pasosAjenos(uso, entrada, datos);
-      if (ajenos.length) throw new ErrorDeIa("no-valida", `Pasos que no están en la lista: ${ajenos.join(", ")}`);
+      const falla = queFallaConLosPasos(uso, entrada, datos);
+      if (falla) throw new ErrorDeIa("no-valida", falla);
       valido = true;
-      return { datos, grabada: motor.grabado };
+      return { datos, grabada: r.grabada ?? motor.grabado };
     } catch (e) {
       if (e instanceof ErrorDeIa) throw e;
       // El detalle del proveedor queda como causa, para el registro del servidor: nunca en el mensaje.

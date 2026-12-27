@@ -1,20 +1,20 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type MouseEvent, type ReactNode } from "react";
 // Relato de ejemplo del repo (demo/), el mismo del taller ficticio.
 import relatoDeEjemplo from "../../../../demo/relato-jarra.txt?raw";
 import type { Componente } from "../../lib/motor/dibujar";
-import { Escena } from "../../lib/motor/Escena";
 import { Boton, Enlace } from "../../lib/ui/Button";
-import { EstadoCargando } from "../../lib/ui/Estados";
+import { EstadoCargando, EstadoError } from "../../lib/ui/Estados";
 import { Chip, EncabezadoSeccion, InsigniaDato, Superficie } from "../../lib/ui/Piezas";
 import { DisenoVista, EncabezadoVista } from "../../lib/ui/Shell";
 import { Grabadora } from "../../lib/voz/Grabadora";
 import { crearApi, ErrorDelTaller, type CambiosPaso, type PiezaDelTaller } from "./api";
 import {
-  CADA_CONSULTA_MS, escribirDireccion, leerDireccion, MAXIMO_PASOS, MINIMO_PASOS, puedeAprobar, tocarAprobacion,
+  CADA_CONSULTA_MS, escribirDireccion, leerDireccion, MAXIMO_PASOS, MINIMO_PASOS, puedeAprobar, resumirPreguntas,
+  tocarAprobacion,
   type Aprobacion, type Paso, type Toque, type VistaProceso,
 } from "./logica";
 import { COMPONENTES, ESCENA_DE_ESPERA, PIEZA_MUESTRA } from "./recursos";
-import { Campo, CAMPO, ConfirmarAprobacion, ElegirFrase, ListaDePasos, type AccionesPaso } from "./vistas";
+import { Campo, CAMPO, ConfirmarAprobacion, Cuadro, ElegirFrase, ErrorAqui, ListaDePasos, type AccionesPaso } from "./vistas";
 
 // P6 · Crear proceso (receta flujo): contar, separar, revisar y aprobar. Un botón principal por paso.
 // La clave del taller vive solo en la memoria de la pestaña; en la dirección van la pieza y el proceso.
@@ -47,6 +47,33 @@ function Aviso({ children }: { children: ReactNode }) {
   return children ? <p role="alert" className="text-lg text-bad">{children}</p> : null;
 }
 
+/** El título de la vista, a 40 px también en computadora: lo que importa son los pasos. */
+function Cabecera({ titulo, apoyo, acciones }: { titulo: string; apoyo?: string; acciones?: ReactNode }) {
+  return (
+    <div className="md:[&_h1]:text-[40px]"> {/* design-lint: ok · paso 40 de la escala; EncabezadoVista no lo ofrece en md */}
+      <EncabezadoVista titulo={titulo} apoyo={apoyo} acciones={acciones} />
+    </div>
+  );
+}
+
+function EscenaDelTaller({ grande = false }: { grande?: boolean }) {
+  return (
+    <Cuadro escena={ESCENA_DE_ESPERA} componentes={COMPONENTES} pieza={PIEZA_MUESTRA} grande={grande}
+      texto="Dibujo de muestra: una persona levanta una pieza en el torno, dentro del taller" />
+  );
+}
+
+/** Ir a otra pantalla sin recargar, con el mismo aviso que ya escucha App: la clave en memoria no se pierde. */
+function irSinRecargar(e: MouseEvent<HTMLAnchorElement>) {
+  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  window.history.pushState(null, "", e.currentTarget.getAttribute("href"));
+  window.dispatchEvent(new PopStateEvent("popstate"));
+  window.scrollTo(0, 0);
+}
+
+const ENLACE = "flex min-h-12 items-center text-lg font-semibold text-accent underline";
+
 /** Entrada: la clave del taller, o una copia de la demo para probar. */
 function Entrada({ hayPieza, aviso, alEntrar, alEjemplo, ocupado }: {
   hayPieza: boolean; aviso: string | null; alEntrar: (clave: string) => void; alEjemplo: () => void; ocupado: boolean;
@@ -54,36 +81,40 @@ function Entrada({ hayPieza, aviso, alEntrar, alEjemplo, ocupado }: {
   const [clave, setClave] = useState("");
   const textoEjemplo = ocupado ? "Preparando el ejemplo…" : "Probar con un ejemplo ficticio";
   return (
-    <div className="flex flex-col gap-6">
-      <EncabezadoVista titulo="Crear proceso" apoyo="Cuenta cómo haces tu pieza y la separamos en pasos, cada uno con su dibujo." />
-      <Aviso>{aviso}</Aviso>
-      {hayPieza ? (
-        <Superficie className="flex max-w-[520px] flex-col gap-4">
-          <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); if (clave.trim()) alEntrar(clave.trim()); }}>
-            <Campo etiqueta="Clave del taller">
-              {(id) => (
-                <input id={id} type="password" autoComplete="off" className={`${CAMPO} min-h-12`} value={clave}
-                  onChange={(e) => setClave(e.target.value)} />
-              )}
-            </Campo>
-            <Boton type="submit" disabled={!clave.trim()}>Entrar</Boton>
-          </form>
-          <Boton variante="linea" tamano="sm" disabled={ocupado} onClick={alEjemplo}>{textoEjemplo}</Boton>
-        </Superficie>
-      ) : (
-        <div className="flex max-w-[60ch] flex-col items-start gap-4">
-          <p className="text-lg text-text-2">
-            Todavía no hay una pieza elegida. Abre esta pantalla desde el enlace de tu pieza o prueba con el taller de ejemplo.
-          </p>
-          <Boton disabled={ocupado} onClick={alEjemplo}>{textoEjemplo}</Boton>
-        </div>
-      )}
-    </div>
+    <DisenoVista receta="panel">
+      <div className="flex flex-col gap-6">
+        <Cabecera titulo="Crear proceso" apoyo="Cuenta cómo haces tu pieza y la separamos en pasos, cada uno con su dibujo." />
+        {hayPieza ? (
+          <Superficie className="flex max-w-[520px] flex-col gap-4">
+            <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); if (clave.trim()) alEntrar(clave.trim()); }}>
+              <Campo etiqueta="Clave del taller">
+                {(id) => (
+                  <input id={id} type="password" autoComplete="off" className={`${CAMPO} min-h-12`} value={clave}
+                    onChange={(e) => setClave(e.target.value)} />
+                )}
+              </Campo>
+              <Aviso>{aviso}</Aviso>
+              <Boton type="submit" disabled={!clave.trim()}>Entrar</Boton>
+            </form>
+            <Boton variante="linea" tamano="sm" disabled={ocupado} onClick={alEjemplo}>{textoEjemplo}</Boton>
+          </Superficie>
+        ) : (
+          <div className="flex max-w-[60ch] flex-col items-start gap-4">
+            <p className="text-lg text-text-2">
+              Todavía no hay una pieza elegida. Abre esta pantalla desde el enlace de tu pieza o prueba con el taller de ejemplo.
+            </p>
+            <Aviso>{aviso}</Aviso>
+            <Boton disabled={ocupado} onClick={alEjemplo}>{textoEjemplo}</Boton>
+          </div>
+        )}
+      </div>
+      <EscenaDelTaller />
+    </DisenoVista>
   );
 }
 
-function AgregarPaso({ relato, principal, alAgregar }: {
-  relato: string; principal: boolean; alAgregar: (cuerpo: { titulo: string; cita: string }) => Promise<boolean>;
+function AgregarPaso({ relato, principal, error, alAgregar }: {
+  relato: string; principal: boolean; error: string | null; alAgregar: (cuerpo: { titulo: string; cita: string }) => Promise<boolean>;
 }) {
   const [nombre, setNombre] = useState("");
   const [cita, setCita] = useState("");
@@ -103,6 +134,7 @@ function AgregarPaso({ relato, principal, alAgregar }: {
         )}
       </Campo>
       <ElegirFrase relato={relato} valor={cita} alElegir={setCita} />
+      <ErrorAqui mensaje={error} />
       <Boton type="submit" variante={principal ? "principal" : "linea"} className="self-start">Agregar paso</Boton>
     </form>
   );
@@ -119,6 +151,8 @@ export default function CrearProceso() {
   const [ocupado, setOcupado] = useState(false);
   const [aprobacion, setAprobacion] = useState<Aprobacion>("listo");
   const [errorAprobar, setErrorAprobar] = useState<string | null>(null);
+  /** Dónde se hizo el último cambio (un paso o "agregar"): ahí se dice si falló. */
+  const [lugar, setLugar] = useState("");
   const [recargas, setRecargas] = useState(0);
   const [componentes, setComponentes] = useState<ReadonlyMap<string, Componente>>(COMPONENTES);
   // Un cambio a la vez: un doble toque no manda dos.
@@ -260,26 +294,32 @@ export default function CrearProceso() {
       });
     };
     return (
-      <form onSubmit={separar} className="flex max-w-[800px] flex-col gap-6">
-        <EncabezadoVista titulo="Cuenta tu proceso" apoyo="Dilo como se lo contarías a quien empieza en el taller, en el orden en que lo haces." />
-        <Avance en={1} />
-        {etiquetas}
-        {/* La grabadora es compartida y no trae estilo propio: aquí se le da el del taller. */}
-        <div className="text-lg [&_button]:rounded-[var(--radius-md)] [&_button]:border-2 [&_button]:border-accent [&_button]:font-semibold [&_button]:text-accent [&_label]:mb-2 [&_label]:block [&_label]:font-semibold [&_textarea]:rounded-[var(--radius-sm)] [&_textarea]:border [&_textarea]:border-text-2 [&_textarea]:bg-surface [&_textarea]:p-4">
-          <Grabadora etiqueta="¿Cómo haces tu pieza?" texto={relato} alCambiarTexto={setRelato} />
-        </div>
-        {piezaId === null && <Aviso>Falta la pieza. Abre esta pantalla desde el enlace de tu pieza.</Aviso>}
-        <Aviso>{aviso}</Aviso>
-        <div className="flex flex-wrap gap-3">
-          <Boton type="submit" disabled={ocupado || piezaId === null || !relato.trim()}>
+      <DisenoVista receta="panel">
+        <form onSubmit={separar} className="flex flex-col gap-4">
+          <Cabecera titulo="Cuenta tu proceso" />
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
+            <Avance en={1} />
+            {etiquetas}
+          </div>
+          <p className="text-lg text-text-2">Dilo como se lo contarías a quien empieza en el taller, en orden.</p>
+          {ejemplo && !relato.trim() && (
+            <Boton type="button" variante="linea" tamano="sm" className="self-start" onClick={() => setRelato(relatoDeEjemplo.trim())}>
+              Usar el relato de ejemplo
+            </Boton>
+          )}
+          {/* La grabadora es compartida y no trae estilo propio: aquí se le da el del taller, con cuatro renglones. */}
+          <div className="text-lg [&_button]:rounded-[var(--radius-md)] [&_button]:border-2 [&_button]:border-accent [&_button]:font-semibold [&_button]:text-accent [&_label]:mb-2 [&_label]:block [&_label]:font-semibold [&_textarea]:h-32 [&_textarea]:rounded-[var(--radius-sm)] [&_textarea]:border [&_textarea]:border-text-2 [&_textarea]:bg-surface [&_textarea]:p-4">
+            <Grabadora etiqueta="¿Cómo haces tu pieza?" texto={relato} alCambiarTexto={setRelato} />
+          </div>
+          {piezaId === null && <Aviso>Falta la pieza. Abre esta pantalla desde el enlace de tu pieza.</Aviso>}
+          <Aviso>{aviso}</Aviso>
+          <Boton type="submit" className="self-start" disabled={ocupado || piezaId === null || !relato.trim()}>
             {ocupado ? "Enviando…" : "Separar en pasos"}
           </Boton>
-          {ejemplo && !relato.trim() && (
-            <Boton type="button" variante="linea" onClick={() => setRelato(relatoDeEjemplo.trim())}>Usar el relato de ejemplo</Boton>
-          )}
-        </div>
-        {salir}
-      </form>
+          {salir}
+        </form>
+        <EscenaDelTaller />
+      </DisenoVista>
     );
   }
 
@@ -291,33 +331,31 @@ export default function CrearProceso() {
   };
 
   if (!proceso) {
+    if (!aviso) return <EstadoCargando />;
     return (
-      <div className="flex flex-col items-start gap-4">
-        {aviso ? (
-          <>
-            <EncabezadoSeccion titulo="No pudimos traer tu proceso" />
-            <Aviso>{aviso}</Aviso>
-            <Boton onClick={() => { setAviso(null); setRecargas((n) => n + 1); }}>Reintentar</Boton>
-            <Boton variante="linea" onClick={otro}>Contar un proceso nuevo</Boton>
-          </>
-        ) : <EstadoCargando />}
-      </div>
+      <DisenoVista receta="panel">
+        <div className="flex flex-col items-start gap-4">
+          <EstadoError onReintentar={() => { setAviso(null); setRecargas((n) => n + 1); }} />
+          <Aviso>{aviso}</Aviso>
+          <Boton variante="linea" onClick={otro}>Contar un proceso nuevo</Boton>
+        </div>
+        <EscenaDelTaller />
+      </DisenoVista>
     );
   }
 
   // 2 · Separar: la espera se ve útil.
   if (proceso.estado === "generando") {
     return (
-      <div className="flex flex-col gap-6">
-        <EncabezadoVista titulo="Separando tus pasos" />
-        <Avance en={2} />
-        {etiquetas}
+      <div className="flex flex-col gap-3">
+        <Cabecera titulo="Separando tus pasos" />
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
+          <Avance en={2} />
+          {etiquetas}
+        </div>
         <DisenoVista receta="flujo">
           <div className="flex flex-col gap-4">
-            <div className="w-full max-w-xl overflow-hidden rounded-[var(--radius-md)] bg-dark p-2">
-              <Escena escena={ESCENA_DE_ESPERA} componentes={COMPONENTES} pieza={PIEZA_MUESTRA}
-                texto="Dibujo de muestra: una persona levanta una pieza en el torno, dentro del taller" />
-            </div>
+            <EscenaDelTaller grande />
             <p role="status" className="text-lg text-text">
               Se está dibujando la escena de cada paso. Mientras, ves un dibujo de muestra: el taller, una persona y el torno.
             </p>
@@ -336,22 +374,23 @@ export default function CrearProceso() {
   // 3 y 4 · Revisar y aprobar
   const aprobado = proceso.estado === "aprobado";
   const pasos = proceso.pasos;
-  const cambiar = (pedido: () => Promise<VistaProceso>, dicho: string) =>
+  const cambiar = (en: string, pedido: () => Promise<VistaProceso>, dicho: string) =>
     hacer(async () => {
+      setLugar(en);
       setAnuncio("");
       setProceso(await pedido());
       setAnuncio(dicho);
     });
   const acciones: AccionesPaso = {
-    mover: (p: Paso, destino) => void cambiar(() => api.cambiar(clave, proceso.id, p.id, { orden: destino }),
+    mover: (p: Paso, destino) => void cambiar(p.id, () => api.cambiar(clave, proceso.id, p.id, { orden: destino }),
       `«${p.titulo}» quedó en el lugar ${destino + 1}.`),
-    reservar: (p) => void cambiar(() => api.cambiar(clave, proceso.id, p.id, { reservado: !p.reservado }),
+    reservar: (p) => void cambiar(p.id, () => api.cambiar(clave, proceso.id, p.id, { reservado: !p.reservado }),
       p.reservado ? `«${p.titulo}» se muestra a clientes.` : `«${p.titulo}» queda guardado para el taller.`),
-    quitar: (p) => void cambiar(() => api.cambiar(clave, proceso.id, p.id, { quitar: true }), `Se quitó «${p.titulo}».`),
-    corregir: (p, cambios: CambiosPaso) => cambiar(() => api.cambiar(clave, proceso.id, p.id, cambios), "Paso corregido."),
+    quitar: (p) => void cambiar(p.id, () => api.cambiar(clave, proceso.id, p.id, { quitar: true }), `Se quitó «${p.titulo}».`),
+    corregir: (p, cambios: CambiosPaso) => cambiar(p.id, () => api.cambiar(clave, proceso.id, p.id, cambios), "Paso corregido."),
   };
   const agregar = (cuerpo: { titulo: string; cita: string }) =>
-    cambiar(() => api.agregar(clave, proceso.id, cuerpo), `Se agregó «${cuerpo.titulo}».`);
+    cambiar("agregar", () => api.agregar(clave, proceso.id, cuerpo), `Se agregó «${cuerpo.titulo}».`);
 
   async function alAprobar(toque: Toque) {
     const sigue = tocarAprobacion(aprobacion, toque);
@@ -368,80 +407,77 @@ export default function CrearProceso() {
     }
   }
 
-  const pendientes = proceso.preguntas.filter((q) => q.estado === "pendiente");
+  const { nota, otras } = resumirPreguntas(proceso.preguntas);
+  const errorAgregar = lugar === "agregar" ? aviso : null;
+  const botonAprobar = puedeAprobar(proceso) && (
+    <Boton className="w-full md:w-auto" disabled={ocupado} onClick={() => void alAprobar("aprobar")}>Aprobar el proceso</Boton>
+  );
+  const enlace = (ruta: string, texto: string) => (
+    <a className={ENLACE} href={`/${ruta}/${proceso.id}${window.location.search}`} onClick={irSinRecargar}>{texto}</a>
+  );
 
   return (
-    <div className="flex flex-col gap-6">
-      <EncabezadoVista
+    <div className="flex flex-col gap-2">
+      <Cabecera
         titulo={aprobado ? "Proceso aprobado" : "Revisa tus pasos"}
-        apoyo={aprobado
-          ? "Ya no se edita. Los lotes que abras seguirán estos pasos."
-          : "Corrige, ordena o quita lo que haga falta."}
+        acciones={aprobado
+          ? <Enlace href="/taller" onClick={irSinRecargar}>Ir a Mi taller</Enlace>
+          : botonAprobar && <div className="hidden md:block">{botonAprobar}</div>}
       />
-      <Avance en={aprobado ? 4 : 3} />
-      {etiquetas}
+      <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
+        <Avance en={aprobado ? 4 : 3} />
+        {etiquetas}
+      </div>
       <p role="status" className="sr-only">{anuncio}</p>
-      <DisenoVista receta="flujo">
-        <div className="flex flex-col">
-          {pasos.length === 0 && (
-            <p className="border-t border-line pt-6 text-lg text-text">
-              No salieron pasos de tu relato. Agrégalos a mano: ponle nombre a cada uno y elige su frase.
-            </p>
-          )}
-          <ListaDePasos pasos={pasos} editable={!aprobado} acciones={acciones} componentes={componentes}
-            pieza={PIEZA_MUESTRA} relato={proceso.relato} />
-          {pasos.length > 0 && <p className="border-t border-line py-3 text-base text-text-2">La pieza que se ve en las escenas es un dibujo de muestra.</p>}
-          {!aprobado && pasos.length < MAXIMO_PASOS && (
-            pasos.length < MINIMO_PASOS ? (
-              <AgregarPaso relato={proceso.relato} principal alAgregar={agregar} />
-            ) : (
-              <details className="border-t border-line pt-2">
-                <summary className="flex min-h-12 cursor-pointer items-center text-lg font-semibold text-accent">¿Falta un paso? Agrégalo</summary>
-                <AgregarPaso relato={proceso.relato} principal={false} alAgregar={agregar} />
-              </details>
-            )
-          )}
-        </div>
-        <aside className="flex flex-col gap-4 self-start md:sticky md:top-6">
-          <details className="border-t border-line pt-2">
-            <summary className="flex min-h-12 cursor-pointer items-center text-lg font-semibold text-accent">Leer tu relato completo</summary>
-            <p className="pt-2 text-lg break-words text-text-2">{proceso.relato}</p>
-          </details>
-          {!aprobado && pasos.length < MINIMO_PASOS && (
-            <p className="text-lg text-text-2">Con {MINIMO_PASOS} pasos o más puedes aprobar el proceso.</p>
-          )}
-          {/* Los dibujos y las preguntas tienen su pantalla: ahí se pide otra vez la clave. */}
-          {pasos.length > 0 && (
-            <Enlace variante="linea" href={`/dibujos/${proceso.id}${window.location.search}`}>Cómo se dibujó</Enlace>
-          )}
-          {pendientes.length > 0 && (
-            <section aria-label="Preguntas sobre tu oficio" className="flex flex-col gap-3">
-              <EncabezadoSeccion titulo="Preguntas para ti" />
-              <ul className="flex flex-col gap-2 text-lg text-text-2">
-                {pendientes.map((q) => <li key={q.id}>{q.texto}</li>)}
-              </ul>
-              <Enlace variante="linea" href={`/preguntas/${proceso.id}${window.location.search}`}>Contestar preguntas</Enlace>
-            </section>
-          )}
-          {aprobado && (
-            <div className="flex flex-col gap-3">
-              <Enlace href="/taller">Ir a Mi taller</Enlace>
-              <Boton variante="linea" onClick={otro}>Contar un proceso nuevo</Boton>
-            </div>
-          )}
-          {salir}
-        </aside>
-      </DisenoVista>
-      {(aviso || puedeAprobar(proceso)) && (
-        <div className="sticky bottom-16 flex flex-col gap-2 border-t border-line bg-bg py-3 md:bottom-0">
-          <Aviso>{aviso}</Aviso>
-          {puedeAprobar(proceso) && (
-            <Boton className="w-full md:w-auto md:self-start" disabled={ocupado} onClick={() => void alAprobar("aprobar")}>
-              Aprobar el proceso
-            </Boton>
-          )}
-        </div>
-      )}
+      <div className="flex flex-col">
+        {pasos.length === 0 && (
+          <p className="border-t border-line pt-4 text-lg text-text">
+            {nota ?? "No salieron pasos de tu relato. Agrégalos a mano."} Ponle nombre a cada uno y elige su frase.
+          </p>
+        )}
+        <ListaDePasos pasos={pasos} editable={!aprobado} acciones={acciones} componentes={componentes}
+          pieza={PIEZA_MUESTRA} relato={proceso.relato} error={aviso ? { paso: lugar, mensaje: aviso } : null} />
+        {pasos.length > 0 && nota && !aprobado && <p className="border-t border-line py-3 text-lg text-text">{nota}</p>}
+        {pasos.length > 0 && <p className="border-t border-line py-3 text-base text-text-2">La pieza que se ve en las escenas es un dibujo de muestra.</p>}
+        {!aprobado && pasos.length < MAXIMO_PASOS && (
+          pasos.length < MINIMO_PASOS ? (
+            <AgregarPaso relato={proceso.relato} principal error={errorAgregar} alAgregar={agregar} />
+          ) : (
+            <details className="border-t border-line pt-2">
+              <summary className="flex min-h-12 scroll-mb-24 cursor-pointer items-center text-lg font-semibold text-accent">¿Falta un paso? Agrégalo</summary>
+              <AgregarPaso relato={proceso.relato} principal={false} error={errorAgregar} alAgregar={agregar} />
+            </details>
+          )
+        )}
+        {!aprobado && pasos.length < MINIMO_PASOS && (
+          <p className="pt-3 text-lg text-text-2">Con {MINIMO_PASOS} pasos o más puedes aprobar el proceso.</p>
+        )}
+      </div>
+      {!aprobado && botonAprobar && <div className="md:hidden">{botonAprobar}</div>}
+      <div className="flex max-w-[800px] flex-col items-start gap-2 border-t border-line pt-3">
+        <details className="w-full">
+          <summary className="flex min-h-12 cursor-pointer items-center text-lg font-semibold text-accent">Leer tu relato completo</summary>
+          <p className="pt-2 text-lg break-words text-text-2">{proceso.relato}</p>
+        </details>
+        {/* Los dibujos y las preguntas tienen su pantalla, que pide la clave por su cuenta. */}
+        {pasos.length > 0 && enlace("dibujos", "Cómo se dibujó")}
+        {otras.length > 0 && (
+          <section aria-label="Preguntas sobre tu oficio" className="flex flex-col items-start gap-2 pt-3">
+            <EncabezadoSeccion titulo="Preguntas para ti" />
+            <ul className="flex flex-col gap-2 text-lg text-text-2">
+              {otras.map((q) => <li key={q.id}>{q.texto}</li>)}
+            </ul>
+            {enlace("preguntas", "Contestar preguntas")}
+          </section>
+        )}
+        {aprobado && (
+          <>
+            <p className="text-lg text-text-2">Ya no se edita. Tus próximos lotes siguen estos pasos.</p>
+            <Boton variante="linea" onClick={otro}>Contar un proceso nuevo</Boton>
+          </>
+        )}
+        {salir}
+      </div>
       <ConfirmarAprobacion fase={aprobacion} error={errorAprobar} alTocar={(t) => void alAprobar(t)} />
     </div>
   );

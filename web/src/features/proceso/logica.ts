@@ -64,3 +64,16 @@ export function escribirDireccion(busqueda: string, datos: { pieza: number | nul
 /** Lo que una escena todavía no tiene dibujado: se ve el sustituto. */
 export const sinDibujo = (paso: Paso, dibujados: { has(slug: string): boolean }): string[] =>
   paso.escena.faltantes.filter((f) => !dibujados.has(f.slug)).map((f) => f.descripcion);
+
+/** El servidor guarda una pregunta por cada paso cuya frase no estaba en el relato: se cuentan en una sola nota. */
+const SIN_FRASE = /^No encontramos en el relato la frase/;
+
+export function resumirPreguntas(preguntas: Pregunta[]) {
+  const pendientes = preguntas.filter((q) => q.estado === "pendiente");
+  const otras = pendientes.filter((q) => !SIN_FRASE.test(q.texto));
+  const n = pendientes.length - otras.length;
+  const nota = n === 0 ? null
+    : n === 1 ? "No encontramos la frase de 1 paso: agrégalo a mano."
+    : `No encontramos la frase de ${n} pasos: agrégalos a mano.`;
+  return { nota, otras };
+}

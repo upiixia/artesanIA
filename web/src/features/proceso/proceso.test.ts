@@ -10,7 +10,7 @@ import { crearIa } from "../../../../server/src/ia/proveedor.js";
 import { CLAVE_PRUEBA, crearAlmacenMemoria } from "../../../../server/src/proceso/almacen-memoria.js";
 import { rutaProcesos } from "../../../../server/src/rutas/procesos.js";
 import { crearApi } from "./api";
-import { AVISO_RESERVADO, frases, leerDireccion, puedeAprobar, tocarAprobacion, type Paso, type VistaProceso } from "./logica";
+import { AVISO_RESERVADO, frases, leerDireccion, puedeAprobar, resumirPreguntas, tocarAprobacion, type Paso, type VistaProceso } from "./logica";
 import { ConfirmarAprobacion, ListaDePasos, type AccionesPaso } from "./vistas";
 
 // Los componentes del kit compilan con JSX clásico fuera de Vite: necesitan React a la vista.
@@ -88,4 +88,22 @@ test("aprobar_pide_confirmacion_y_congela_el_proceso", async () => {
 test("la_direccion_solo_acepta_numeros_de_pieza_y_de_proceso", () => {
   assert.deepEqual(leerDireccion("?pieza=3&proceso=12"), { pieza: 3, proceso: 12 });
   assert.deepEqual(leerDireccion("?pieza=abc&proceso=-1"), { pieza: null, proceso: null });
+});
+
+test("los_pasos_sin_frase_se_dicen_en_una_sola_nota", () => {
+  const pregunta = (id: number, texto: string) => ({ id, texto, estado: "pendiente" as const });
+  const sinFrase = 'No encontramos en el relato la frase para "Amasar". ¿Qué se hace en ese paso? Corrígelo o quítalo.';
+  const r = resumirPreguntas([pregunta(1, sinFrase), pregunta(2, sinFrase), pregunta(3, "¿Quemas dos veces?")]);
+  assert.equal(r.nota, "No encontramos la frase de 2 pasos: agrégalos a mano.");
+  assert.deepEqual(r.otras.map((q) => q.id), [3]);
+  assert.equal(resumirPreguntas([pregunta(1, sinFrase)]).nota, "No encontramos la frase de 1 paso: agrégalo a mano.");
+  assert.equal(resumirPreguntas([]).nota, null);
+});
+
+test("cada_paso_deja_a_la_vista_solo_corregir", () => {
+  const html = pintarLista([paso(0, "Amasar el barro", "Primero amaso el barro")]);
+  const [aLaVista, plegado] = html.split("<details");
+  assert.match(aLaVista, />Corregir</);
+  assert.ok(!/>(Subir|Bajar|Quitar|Guardar en secreto)</.test(aLaVista), "lo demás va plegado");
+  for (const texto of ["Cambiar paso", "Subir", "Bajar", "Quitar", "Guardar en secreto"]) assert.ok(plegado.includes(`>${texto}<`), texto);
 });

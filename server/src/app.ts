@@ -24,6 +24,17 @@ export const esArchivoDeRuta = (nombre: string) =>
 const error = (res: Response, estado: number, codigo: string, mensaje: string) =>
   res.status(estado).json({ error: { codigo, mensaje } });
 
+/**
+ * Un error de MySQL trae la consulta con sus valores, y ahí van apodos y claves privadas:
+ * de esos solo se guarda qué fue y dónde.
+ */
+function paraElRegistro(e: unknown): unknown {
+  const { code, errno, sql, sqlMessage } = (e ?? {}) as { code?: string; errno?: number; sql?: unknown; sqlMessage?: unknown };
+  if (sql === undefined && sqlMessage === undefined) return e;
+  const donde = String((e as Error).stack ?? "").split("\n").filter((linea) => /^\s+at /.test(linea));
+  return [`Error de MySQL ${code ?? "sin código"} (${errno ?? "sin número"})`, ...donde].join("\n");
+}
+
 export function crearApp({ almacen, dirWeb, rutas = [] }: Opciones): Express {
   const app = express();
   app.disable("x-powered-by");
@@ -74,7 +85,7 @@ export function crearApp({ almacen, dirWeb, rutas = [] }: Opciones): Express {
       return error(res, 400, "json-invalido", "El cuerpo de la petición no es JSON válido.");
     if (tipo === "entity.too.large")
       return error(res, 413, "cuerpo-demasiado-grande", "Lo que enviaste pesa demasiado. El máximo es 100 KB.");
-    console.error(e);
+    console.error(paraElRegistro(e));
     error(res, 500, "error-interno", "Algo falló de nuestro lado. Intenta de nuevo.");
   });
 

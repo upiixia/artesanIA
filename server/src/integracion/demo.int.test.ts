@@ -7,6 +7,7 @@ import { createServer, type AddressInfo } from "node:net";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import mysql, { type Pool } from "mysql2/promise";
+import { apagar, sigueVivo } from "./apagar.js";
 
 const url = process.env.DATABASE_URL;
 assert.ok(url, "Falta DATABASE_URL: esta prueba corre contra MySQL real.");
@@ -38,17 +39,13 @@ before(async () => {
   api = `http://127.0.0.1:${puerto}/api`;
   for (let i = 0; ; i++) {
     if (await fetch(`${api}/salud`).then((r) => r.ok, () => false)) break;
-    assert.ok(i < 150 && servidor.exitCode === null, `El servidor no arrancó:\n${salida}`);
+    assert.ok(i < 150 && sigueVivo(servidor), `El servidor no arrancó:\n${salida}`);
     await new Promise((r) => setTimeout(r, 100));
   }
 });
 
 after(async () => {
-  if (servidor && servidor.exitCode === null) {
-    const cerro = new Promise((r) => servidor.once("exit", r));
-    servidor.kill();
-    await cerro;
-  }
+  await apagar(servidor);
   await raiz?.query(`DROP DATABASE IF EXISTS \`${base}\``);
   await raiz?.end();
 });

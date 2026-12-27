@@ -30,12 +30,12 @@ export const vistasDelRol = (rol: Rol): string[] => [...ROLES[rol].vistas];
 /** El rol que dice una dirección ("/mi-pieza/abc" → clienta). La raíz o una vista compartida no eligen rol. */
 export const rolDeLaDireccion = (ruta: string): Rol | undefined => rolDeVista(ruta.split("/")[1] ?? "");
 
-/** Una línea por vista: qué puede hacer ahí quien entra con ese rol y cuál es el siguiente paso. */
+/** Una línea por vista: qué puede hacer ahí quien entra con ese rol. Dice solo lo que vale en cualquier estado (cargando, error, bloqueada). */
 export const GUIA: Record<string, string> = {
-  pieza: "Aquí ves la pieza y apartas una con tu apodo. Siguiente paso: pulsa Apartar.",
-  "mi-pieza": "Aquí sigues tu pieza paso a paso. Siguiente paso: mira en qué va o pide el aviso del horno.",
-  lote: "Aquí ves el lote de esta quema y cuántos lugares quedan. Siguiente paso: elige una pieza para apartar.",
-  taller: "Aquí avanzas los pasos del lote con un toque. Siguiente paso: confirma lo que pasó en el taller.",
-  proceso: "Aquí cuentas cómo haces tu pieza y la separamos en pasos. Siguiente paso: revisa los pasos y guárdalos.",
-  permisos: "Aquí das o quitas permisos. Siguiente paso: marca lo que quieras; si no tocas nada, todo sigue igual.",
+  pieza: "Puedes ver la pieza y apartar una con tu apodo.",
+  "mi-pieza": "Aquí se sigue una pieza apartada, paso a paso, con la dirección que te dio el taller.",
+  lote: "Aquí se ve el lote de esta quema y cuántos lugares quedan.",
+  taller: "Aquí la maestra avanza los pasos del lote con la clave del taller.",
+  proceso: "Aquí se cuenta cómo se hace una pieza y se separa en pasos.",
+  permisos: "Aquí se dan o se quitan permisos; si no tocas nada, todo se queda como está.",
 };

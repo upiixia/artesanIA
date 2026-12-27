@@ -56,3 +56,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1798353235 | ART-079 | follow-up of ART-039 by cristopher-24: La maestra puede quitar la foto de un aviso | Why: same Paths, no scope change
 - 1798353238 | ART-080 | follow-up of ART-026 by cristopher-25: Una respuesta grabada siempre se dice grabada al interpretar un aviso | Why: same Paths, no scope change
 - 1798354118 | plan --amend | joahan/joahan | amended: ART-014 | Why: scope or criteria fixed before review
+- 1798355131 | ART-068 | enBarra=false; se llega por /avisos/<clave> o /avisos?pieza=<id> | Why: la barra ya tiene sus 6 vistas

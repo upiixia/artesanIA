@@ -11,7 +11,7 @@ const tina: DibujoComponente = JSON.parse(
 );
 const TINA: Encargo = {
   slug: "tina-de-esmalte", tipo: "objeto", descripcion: "Tina baja de madera llena de esmalte blanco", sustituto: "cubeta",
-  etiquetas: ["ceramica", "esmaltar"], ancho: 20, alto: 11,
+  etiquetas: ["ceramica", "esmaltar", "liquido", "tina"], ancho: 20, alto: 11,
 };
 
 /** Galería en memoria con las reglas de la tabla `componentes`. */
@@ -59,9 +59,9 @@ test("un_componente_mal_medido_se_rechaza_y_queda_el_sustituto", async () => {
 });
 
 test("se_reintenta_una_vez_con_el_error_exacto", async () => {
-  const { g, borradores } = galeria([{ ...tina, slug: "a" }, { ...tina, slug: "b" }, { ...tina, slug: "c" }]);
+  const { g, borradores } = galeria(["a", "b", "c"].map((slug) => ({ ...tina, slug, etiquetas: ["otra"] })));
   const { ia, recibidas } = iaCon("El cuadro 0 no mide 20x11", tina);
-  const r = await crearIlustrador({ ia, galeria: g, topeDiario: 50 }).ilustrar({ ...TINA, etiquetas: ["otra"] });
+  const r = await crearIlustrador({ ia, galeria: g, topeDiario: 50 }).ilustrar(TINA);
   assert.deepEqual(r, { estado: "borrador", componente: tina, grabada: false }); // nunca aprobado solo
   assert.deepEqual(borradores, [tina]);
   assert.deepEqual(recibidas.map((e) => e.errorAnterior), [undefined, "El cuadro 0 no mide 20x11"]);
@@ -150,4 +150,60 @@ test("la_ia_no_dibuja_la_pieza_ni_simbolos_ni_rostros", async () => {
   // Mencionar la pieza no es dibujarla.
   const base = { ...TINA, descripcion: "Tina donde se baña la jarra" };
   assert.equal((await ilustrador.ilustrar(base, { pieza: "Jarra azul" })).estado, "borrador");
+});
+
+test("las_etiquetas_del_encargo_se_guardan_y_evitan_un_segundo_dibujo", async () => {
+  // La IA pone las etiquetas que quiere; se guardan las que se pidieron, sin repetir.
+  const pedidas = ["banar", "tina-baja", "banar"];
+  const { g, borradores } = galeria();
+  const { ia, recibidas } = iaCon(tina);
+  const ilustrador = crearIlustrador({ ia, galeria: g, topeDiario: 50 });
+  await ilustrador.ilustrar({ ...TINA, etiquetas: pedidas });
+  assert.deepEqual(borradores[0].etiquetas, ["banar", "tina-baja"]);
+  const blanca = { ...TINA, slug: "tina-blanca", etiquetas: ["tina-baja", "banar"] };
+  assert.equal((await ilustrador.ilustrar(blanca)).estado, "reutilizado");
+  assert.equal(recibidas.length, 1);
+
+  // Sin etiquetas pedidas quedan las de la IA: el contrato exige al menos una.
+  const sin = galeria();
+  await crearIlustrador({ ia: iaCon(tina).ia, galeria: sin.g, topeDiario: 50 }).ilustrar({ ...TINA, etiquetas: [] });
+  assert.deepEqual(sin.borradores, [tina]);
+
+  // Pedidos a la vez con otro nombre y las mismas etiquetas, también si esperan turno: uno solo.
+  const eco: Entradas["dibujar-componente"][] = [];
+  const lenta: Ilustrador = {
+    async dibujarComponente(e) {
+      eco.push(e);
+      await new Promise((r) => setTimeout(r, 5));
+      return { datos: { ...tina, slug: e.slug }, grabada: false };
+    },
+  };
+  const varios = crearIlustrador({ ia: lenta, galeria: galeria().g, topeDiario: 50 });
+  const de = (slug: string, etiqueta: string) => varios.ilustrar({ ...TINA, slug, etiquetas: [etiqueta] });
+  const rs = await Promise.all([de("a", "x"), de("b", "y"), de("c", "z"), de("d", "z")]);
+  assert.deepEqual(rs.map((r) => r.estado), ["borrador", "borrador", "borrador", "reutilizado"]);
+  assert.deepEqual(eco.map((e) => e.slug), ["a", "b", "c"]);
+});
+
+test("la_pieza_se_reconoce_aunque_se_escriba_de_otra_forma", async () => {
+  const { ia, recibidas } = iaCon(tina);
+  const ilustrador = crearIlustrador({ ia, galeria: galeria().g, topeDiario: 50 });
+  for (const descripcion of [
+    "La jarra azul terminada", "Jarras azules del taller", "Una hermosa jarra azul", "Dos jarras recién pintadas",
+    "La pieza del maestro terminada", "Piezas listas para vender", "El diseño de flores de la maestra", "Mesa con la jarra azul encima",
+  ]) {
+    const r = await ilustrador.ilustrar({ ...TINA, slug: "algo", descripcion }, { pieza: "Jarra azul" });
+    assert.ok(r.estado === "fallido" && /no dibuja/.test(r.error), descripcion);
+  }
+  assert.equal(recibidas.length, 0);
+  for (const [i, descripcion] of ["Tina donde se baña la jarra", "Trapo azul para limpiar", "Tabla para apoyar piezas"].entries()) {
+    const encargo = { ...TINA, descripcion, slug: `cosa-${i}`, etiquetas: [`cosa-${i}`] };
+    await ilustrador.ilustrar(encargo, { pieza: "Jarra azul" });
+    assert.ok(recibidas.some((e) => e.descripcion === descripcion), descripcion);
+  }
+});
+
+test("un_tope_diario_mal_escrito_no_quita_el_limite", () => {
+  for (const topeDiario of [Number.NaN, -1, 1.5, Number.POSITIVE_INFINITY])
+    assert.throws(() => crearIlustrador({ ia: iaCon(tina).ia, galeria: galeria().g, topeDiario }), /TOPE_GENERACIONES_DIA/);
 });

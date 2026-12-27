@@ -5,7 +5,10 @@ export const FALTANTES_POR_PROCESO = 6;
 export const DIBUJOS_A_LA_VEZ = 2;
 const INTENTOS = 2;
 
-/** Lo que falta dibujar, con las etiquetas de su paso y el tamaño exacto que debe medir. */
+/**
+ * Lo que falta dibujar y el tamaño exacto que debe medir. Las etiquetas dicen qué es el objeto, no en qué paso sale:
+ * dos encargos del mismo tipo con las mismas etiquetas son el mismo dibujo.
+ */
 export type Encargo = Faltante & { etiquetas: string[]; ancho: number; alto: number };
 
 /** Lo que se necesita de la tabla `componentes` y de `llamadas_ia`. */
@@ -36,20 +39,33 @@ const palabras = (texto: string) =>
 const NO_SE_DIBUJA = new Set([
   "rostro", "rostros", "cara", "caras", "retrato", "retratos", "simbolo", "simbolos", "iconografia", "emblema",
   "emblemas", "escudo", "escudos", "logotipo", "logotipos", "logo", "logos", "greca", "grecas", "glifo", "glifos",
+  "diseno", "disenos",
 ]);
+
+const SIN_PESO = new Set([
+  "el", "la", "los", "las", "un", "una", "unos", "unas", "mi", "su", "sus", "esta", "este", "dos", "tres", "varias", "varios",
+]);
+const mismaPalabra = (a: string, b: string) => a === b || [`${a}s`, `${a}es`].includes(b) || [`${b}s`, `${b}es`].includes(a);
 
 /** La pieza y sus diseños tienen dueño; los símbolos y los rostros tampoco los inventa la IA. */
 function prohibido({ slug, descripcion }: Encargo, pieza: string): boolean {
-  if ([...palabras(slug), ...palabras(descripcion)].some((p) => NO_SE_DIBUJA.has(p))) return true;
-  // La primera palabra dice qué es: "jarra-azul" es la pieza; "tina donde se baña la jarra", no.
-  const objeto = palabras(pieza)[0];
-  return objeto !== undefined && (palabras(slug)[0] === objeto || palabras(descripcion)[0] === objeto);
+  const dePieza = palabras(pieza);
+  return [palabras(slug), palabras(descripcion)].some((texto) => {
+    if (texto.some((p) => NO_SE_DIBUJA.has(p))) return true;
+    // La primera palabra con peso dice qué es: "la jarra azul" es la pieza; "tina donde se baña la jarra", no.
+    const objeto = texto.find((p) => !SIN_PESO.has(p));
+    if (objeto && [dePieza[0], "pieza"].some((p) => p && mismaPalabra(p, objeto))) return true;
+    // Con su nombre completo se está dibujando, aunque sea dentro de otra cosa.
+    return dePieza.length > 1 && dePieza.every((p) => texto.some((t) => mismaPalabra(p, t)));
+  });
 }
 
-const mismasEtiquetas = (a: string[], b: string[]) => {
-  const en = new Set(a);
-  return en.size > 0 && en.size === new Set(b).size && b.every((e) => en.has(e));
-};
+type Identidad = Pick<DibujoComponente, "slug" | "tipo" | "etiquetas">;
+function esElMismo(a: Identidad, b: Identidad): boolean {
+  if (a.slug === b.slug) return true;
+  const en = new Set(a.etiquetas);
+  return a.tipo === b.tipo && en.size > 0 && en.size === new Set(b.etiquetas).size && b.etiquetas.every((e) => en.has(e));
+}
 
 function queFalla(c: DibujoComponente, e: Encargo): string | null {
   if (c.slug !== e.slug) return `El slug debe ser "${e.slug}", no "${c.slug}"`;
@@ -83,8 +99,10 @@ export type OpcionesIlustrador = {
 };
 
 export function crearIlustrador({ ia, galeria, topeDiario }: OpcionesIlustrador) {
+  if (!Number.isInteger(topeDiario) || topeDiario < 0)
+    throw new Error("TOPE_GENERACIONES_DIA debe ser un número entero, 0 o más");
   const enTurno = crearTurnos(DIBUJOS_A_LA_VEZ);
-  const dibujando = new Map<string, Promise<Resultado>>();
+  const dibujando = new Map<Encargo, Promise<Resultado>>();
   let enCurso = 0;
 
   async function dibujar(encargo: Encargo): Promise<Resultado> {
@@ -102,8 +120,11 @@ export function crearIlustrador({ ia, galeria, topeDiario }: OpcionesIlustrador)
         const r = await ia.dibujarComponente(error ? { ...pedido, errorAnterior: error } : pedido);
         const falla = queFalla(r.datos, encargo);
         if (!falla) {
-          await galeria.guardarBorrador(r.datos);
-          return { estado: "borrador", componente: r.datos, grabada: r.grabada };
+          // Las etiquetas las decide el encargo, no la IA: con ellas se encuentra el dibujo la próxima vez.
+          const etiquetas = encargo.etiquetas.length ? [...new Set(encargo.etiquetas)] : r.datos.etiquetas;
+          const componente = { ...r.datos, etiquetas };
+          await galeria.guardarBorrador(componente);
+          return { estado: "borrador", componente, grabada: r.grabada };
         }
         error = falla;
       } catch (e) {
@@ -117,9 +138,7 @@ export function crearIlustrador({ ia, galeria, topeDiario }: OpcionesIlustrador)
   }
 
   async function buscarODibujar(encargo: Encargo): Promise<Resultado> {
-    const yaExiste = (await galeria.existentes()).find(
-      (c) => c.slug === encargo.slug || (c.tipo === encargo.tipo && mismasEtiquetas(c.etiquetas, encargo.etiquetas)),
-    );
+    const yaExiste = (await galeria.existentes()).find((c) => esElMismo(c, encargo));
     return yaExiste ? { estado: "reutilizado", componente: yaExiste } : enTurno(() => dibujar(encargo));
   }
 
@@ -128,15 +147,15 @@ export function crearIlustrador({ ia, galeria, topeDiario }: OpcionesIlustrador)
       return { estado: "fallido", sustituto: encargo.sustituto, error: "La IA no dibuja la pieza, símbolos ni rostros" };
 
     // Quien pide el mismo dibujo espera al que ya lo está haciendo.
-    const otro = dibujando.get(encargo.slug);
+    const otro = [...dibujando].find(([e]) => esElMismo(e, encargo))?.[1];
     if (otro) {
       const r = await otro;
       return r.estado === "fallido"
         ? { ...r, sustituto: encargo.sustituto }
         : { estado: "reutilizado", componente: r.componente };
     }
-    const trabajo = buscarODibujar(encargo).finally(() => dibujando.delete(encargo.slug));
-    dibujando.set(encargo.slug, trabajo);
+    const trabajo = buscarODibujar(encargo).finally(() => dibujando.delete(encargo));
+    dibujando.set(encargo, trabajo);
     return trabajo;
   }
 

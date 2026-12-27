@@ -1,13 +1,13 @@
 # joahan-4
 Agent: joahan-4
 Started: 1798339620
-Events: 9
-Events-Since-Checkpoint: 4
+Events: 10
+Events-Since-Checkpoint: 5
 Checkpoints: 3
 Sessions: 3
 Last-Checkpoint: 1798349163
 Human: integra-prueba
 Last-Session: joahan-4-1798356547
-Updated: 1798356548
+Updated: 1798357531
 Machine: 89398
-Machine-Seen: 1798356548
+Machine-Seen: 1798357531

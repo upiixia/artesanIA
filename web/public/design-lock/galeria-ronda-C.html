@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArtesanIA · Design lock · ronda C</title>
+<style>
+:root{--c0:#16181d;--c1:#3c4250;--c2:#7a2a1c;--c3:#9a4d2e;--c4:#d9cfbd;--c5:#f4f1ea;--c6:#fff;}
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,"Segoe UI",sans-serif;background:var(--c5);color:var(--c0);font-size:16px;line-height:1.5;padding:32px}
+  h1{font-size:28px;margin-bottom:6px}
+  .lead{max-width:80ch;margin-bottom:24px;color:var(--c1)}
+  .card{background:var(--c6);border:1px solid var(--c4);padding:16px;margin-bottom:24px}
+  .card h2{font-size:20px;margin-bottom:4px}
+  .card p{margin-bottom:6px}
+  .meta{color:var(--c3);font-weight:600;font-size:15px}
+  .shots{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:12px;align-items:start;margin-top:12px}
+  .shots img{width:100%;height:auto;display:block;border:1px solid var(--c4)}
+  .shots .mob img{width:150px}
+  .fails{color:var(--c2)}
+</style>
+</head>
+<body>
+<h1>Design lock · ArtesanIA · ronda C (base R2 con B4 y B3)</h1>
+<p class="lead">Cuatro composiciones que juntan las cuatro ideas elegidas: el "3/7" grande con los pasos (A2), la jarra 3D que gira (A4), el celular con Mi pieza (B3) y la escena de taller en pixeles (B4 y A3). Contenido real: los siete pasos de demo/proceso-jarra.json, paso 3 "Secando a la sombra", la jarra en barro crudo a la sombra y el horno apagado. Capturas en 1280x720 y 390x844.</p>
+
+<div class="card">
+  <h2>C1 · El 3/7 en cartel y la repisa a la sombra</h2>
+  <p class="meta">Fondo oscuro · Archivo + Source Serif 4 · escena en pixeles (canvas entero, 4x) · jarra de 1.7x del perfil de torno</p>
+  <p>Idea: "3/7" gigante a la izquierda, la escena de la repisa con la jarra secando a la derecha, y debajo los siete pasos reales con el tres encendido.</p>
+  <p>Material: barro crudo, madera de la repisa, sombra del patio, sol. El giro del torno se ve como una franja de luz que se mueve por la jarra.</p>
+  <p>Pendiente: la jarra es pequeña respecto a la escena; sigue siendo más un cuadro que una pieza grande en repisa.</p>
+  <div class="shots"><img src="C1-1280.png" alt="C1 en 1280"><div class="mob"><img src="C1-390.png" alt="C1 en 390"></div></div>
+</div>
+
+<div class="card">
+  <h2>C2 · La jarra 3D que gira con el scroll y se pinta de azul</h2>
+  <p class="meta">Fondo claro · Saira Condensed + Hind · three.js real (lathe, material con barniz, entorno de estudio)</p>
+  <p>Idea: la jarra en el torno a la izquierda gira mientras bajas la lista de los siete pasos con sus citas. El barro pasa de crudo a azul cobalto cuando llega el paso de pintar.</p>
+  <p>Material: barro crudo, esmalte con barniz, pincel azul, disco del torno de metal.</p>
+  <p class="fails">Pendiente: la captura de 1280 muestra la jarra cortada en el borde y el disco del torno con un gris plano; en 390 el rendering de WebGL por software de la captura va a pocos cuadros (no es el teléfono real).</p>
+  <div class="shots"><img src="C2-1280.png" alt="C2 en 1280"><div class="mob"><img src="C2-390.png" alt="C2 en 390"></div></div>
+</div>
+
+<div class="card">
+  <h2>C3 · El celular con Mi pieza sobre la mesa</h2>
+  <p class="meta">Fondo oscuro · Chivo + Work Sans · pantalla real de Mi pieza en canvas 3x (288x216)</p>
+  <p>Idea: el teléfono es el protagonista a la derecha. Muestra la escena del paso actual, "Paso 3 de 7 · Secando a la sombra", desde el 12 de diciembre y "lo confirmó el taller". Siete segmentos marcan el avance.</p>
+  <p>Material: mesa de madera, jarra de barro crudo en la repisa, sol del patio.</p>
+  <p class="fails">Pendiente: la escena dentro del celular es chica y la mesa de madera apenas se lee; la jarra en crudo contradice el nombre "Jarra azul" de la pantalla (ver nota abajo).</p>
+  <div class="shots"><img src="C3-1280.png" alt="C3 en 1280"><div class="mob"><img src="C3-390.png" alt="C3 en 390"></div></div>
+</div>
+
+<div class="card">
+  <h2>C4 · Fotograma del taller con el horno apagado</h2>
+  <p class="meta">Fondo oscuro · DM Serif Display + Albert Sans · escena en pixeles 1.7x, horno frío como paso futuro</p>
+  <p>Idea: un encuadre de cámara fija con marcas de esquina. La jarra secando a la sombra a la izquierda y, a la derecha, el horno de leña apagado, esperando la primera quema. Polvo del taller flotando. El texto va en un recuadro abajo a la izquierda, sin tapar la escena.</p>
+  <p>Material: repisa de madera, barro crudo, ladrillo del horno frío, polvo del taller. Los pasos van en la sección de abajo como pies de foto.</p>
+  <div class="shots"><img src="C4-1280.png" alt="C4 en 1280"><div class="mob"><img src="C4-390.png" alt="C4 en 390"></div></div>
+</div>
+
+<p class="meta">Nota: en el proceso la jarra se pinta de azul en el paso 6. En el paso 3 (el que se muestra) está en barro crudo. El brief llama "jarra azul" al producto; hay que decidir si la pantalla dice "Jarra azul" (como ahora) o "Tu jarra" para no contradecir la escena.</p>
+</body>
+</html>

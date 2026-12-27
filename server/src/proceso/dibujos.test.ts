@@ -64,7 +64,7 @@ function taller(motor: Motor = crearMotorGrabado()) {
 
 /** La pantalla real: manda el relato y consulta hasta que ya no falta nada o se acaba el tiempo. */
 async function pantalla(t: TestContext, deps: Parameters<typeof rutaProcesos>[0]) {
-  const servidor = crearApp({ almacen: null, dirWeb: null, rutas: [rutaProcesos(deps)] }).listen(0, "127.0.0.1");
+  const servidor = crearApp({ almacen: null, dirWeb: null, rutas: [rutaProcesos(deps)] }).listen(0);
   await new Promise((listo) => servidor.once("listening", listo));
   t.after(() => new Promise((listo) => servidor.close(listo)));
   const base = `http://127.0.0.1:${(servidor.address() as AddressInfo).port}/api/procesos`;

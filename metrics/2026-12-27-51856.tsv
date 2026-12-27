@@ -1,5 +1,6 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1798339117	hook-digest	-	0	-	3000	-	claude-code
 1798339131	status	-	0	-	2000	init	claude-code
 1798339138	status	-	0	-	0	init	claude-code
@@ -1865,3 +1866,34 @@
 1798374807	review	ART-088	0	-	5000	cristopher-5	claude-code
 1798374812	status	ART-088	0	-	2000	-	claude-code
 1798374810	review	ART-088	3	review-locked	8000	cristopher-1	claude-code
+1798374814	status	ART-088	0	-	2000	cristopher-1	claude-code
+1798374821	status	-	0	-	4000	-	claude-code
+1798374820	review	ART-088	0	-	5000	cristopher-5	claude-code
+1798374826	review	ART-089	3	review-locked	4000	cristopher-5	claude-code
+1798374826	review	ART-092	0	-	13000	cristopher-1	claude-code
+1798374830	status	ART-089	0	-	3000	-	claude-code
+1798374815	hook-digest	-	0	-	19000	-	claude-code
+1798374837	status	ART-092	0	-	2000	cristopher-1	claude-code
+1798374838	status	ART-088	0	-	1000	-	claude-code
+1798374840	status	ART-100	0	-	2000	-	claude-code
+1798374844	status	-	0	-	1000	-	claude-code
+1798374847	status	ART-092	0	-	2000	cristopher-1	claude-code
+1798374849	status	-	0	-	7000	-	claude-code
+1798374861	done	ART-099	2	error	0	cris-terminal-8	claude-code
+1798374865	review	ART-088	0	-	5000	cristopher-5	claude-code
+1798374872	review	ART-089	0	-	11000	cris-terminal-9	claude-code
+1798374876	status	ART-088	0	-	1000	-	claude-code
+1798374877	merge	ART-100	0	-	81000	cristopher-45	claude-code
+1798374880	review	ART-088	3	review-locked	4000	cris-terminal-9	claude-code
+1798374885	status	ART-088	0	-	3000	cris-terminal-9	claude-code
+1798374886	status	ART-088	0	-	2000	-	claude-code
+1798374888	status	ART-088	0	-	3000	cris-terminal-9	claude-code
+1798374874	done	ART-099	0	-	18000	cris-terminal-8	claude-code
+1798374893	review	ART-096	0	-	3000	cris-terminal-8	claude-code
+1798374897	status	ART-096	0	-	3000	cris-terminal-9	claude-code
+1798374901	status	ART-100	0	-	1000	cris-terminal-9	claude-code
+1798374902	status	ART-088	0	-	1000	cris-terminal-9	claude-code
+1798374906	status	-	0	-	1000	-	claude-code
+1798374908	status	ART-047	0	-	1000	cris-terminal-9	claude-code
+1798374910	status	ART-088	0	-	1000	cris-terminal-9	claude-code
+1798374920	review	ART-092	0	-	5000	cristopher-1	claude-code

@@ -117,3 +117,9 @@ test("las_cabeceras_llevan_la_clave_y_la_llave", () => {
   assert.equal(c["idempotency-key"], "llave");
   assert.equal(c["content-type"], "application/json");
 });
+
+test("como_dos_semanas_cuenta_como_dos_semanas", () => {
+  assert.equal(minutosDeDuracion("como dos semanas"), 2 * 7 * 24 * 60);
+  assert.equal(minutosDeDuracion("Unas tres horas"), 3 * 60);
+  assert.equal(preguntaDeTiempo("como dos semanas", "2026-12-12T10:00:00.000Z", new Date("2026-12-28T10:00:00.000Z")), true);
+});

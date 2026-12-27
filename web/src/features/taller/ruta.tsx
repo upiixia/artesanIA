@@ -1,10 +1,10 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Boton } from "../../lib/ui/Button";
 import { EstadoCargando, EstadoError, EstadoVacio } from "../../lib/ui/Estados";
 import { Chip, EncabezadoSeccion, Estadistica, InsigniaDato, Superficie } from "../../lib/ui/Piezas";
 import { DisenoVista, EncabezadoVista } from "../../lib/ui/Shell";
 import { cargarLote, enviarAccion, ErrorDelTaller, type LoteVista } from "./api";
-import { accionDelBoton, nuevaLlave, preguntaDeTiempo, textoCuentas, tocarAnular, type Accion } from "./logica";
+import { accionDelBoton, nuevaLlave, pesos, preguntaDeTiempo, tocarAnular, type Accion } from "./logica";
 
 // P5 · Mi taller (receta lista): los lotes abiertos en columnas, el botón grande de avisar el siguiente paso.
 // La clave del taller se escribe en el campo y vive solo en la memoria de la pestaña; nunca va en la URL.
@@ -26,10 +26,19 @@ function lotesDeLaURL(): number[] {
   return crudo.split(",").map(Number).filter((n) => Number.isSafeInteger(n) && n > 0);
 }
 
-function tituloDelAviso(lote: LoteVista, accion: Accion): string | null {
+function tituloDelPaso(lote: LoteVista, accion: Accion): string | null {
   if (accion.tipo === "empezo") return lote.pasos[lote.punto.numero]?.titulo ?? null;
   if (accion.tipo === "termino") return lote.pasos[lote.punto.numero - 1]?.titulo ?? null;
   return null;
+}
+
+/** Qué aviso se va a anular: el paso y la fecha, para que la maestra sepa cuál es. */
+function avisoAAnular(lote: LoteVista, anulaId: number | undefined): string {
+  const evento = lote.historial.find((e) => e.id === anulaId);
+  if (!evento) return "el último aviso";
+  const paso = lote.pasos.find((p) => p.id === evento.pasoId)?.titulo ?? "un paso del taller";
+  const verbo = evento.tipo === "empezo" ? "Empezó" : "Terminó";
+  return `${verbo} "${paso}", ${formatoFecha(evento.ocurrioEn)}`;
 }
 
 function preguntaDelLote(lote: LoteVista, ahora: Date): string | null {
@@ -37,6 +46,57 @@ function preguntaDelLote(lote: LoteVista, ahora: Date): string | null {
   const paso = lote.pasos[lote.punto.numero - 1];
   if (!paso?.duracionDicha || !preguntaDeTiempo(paso.duracionDicha, lote.punto.desde, ahora)) return null;
   return `¿Ya terminó "${paso.titulo}"? El taller dijo que tarda ${paso.duracionDicha}.`;
+}
+
+type DialogoProps = {
+  abierto: boolean;
+  titulo: string;
+  detalle: string;
+  fase: Turno["fase"];
+  mensaje?: string;
+  onConfirmar: () => void;
+  onCancelar: () => void;
+};
+
+/** Confirmación nativa y modal: se centra en la pantalla, atrapa el foco y Escape cancela (salvo mientras envía). */
+function DialogoConfirmar({ abierto, titulo, detalle, fase, mensaje, onConfirmar, onCancelar }: DialogoProps) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const enviando = fase === "enviando";
+
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (abierto && !d.open) {
+      d.showModal();
+      d.querySelector<HTMLButtonElement>("[data-cancelar]")?.focus();
+    }
+    if (!abierto && d.open) d.close();
+  }, [abierto]);
+
+  return (
+    <dialog
+      ref={ref}
+      onCancel={(e) => {
+        e.preventDefault();
+        if (!enviando) onCancelar();
+      }}
+      className="m-auto w-[min(92vw,440px)] rounded-[var(--radius-md)] bg-surface p-6 text-text backdrop:bg-dark/50"
+    >
+      <div className="flex flex-col gap-4">
+        <EncabezadoSeccion titulo={titulo} />
+        <p className="text-lg text-text-2">{detalle}</p>
+        {mensaje && <p role="alert" className="text-lg text-bad">{mensaje}</p>}
+        <div className="flex flex-wrap gap-3">
+          <Boton tamano="md" disabled={enviando} onClick={onConfirmar}>
+            {enviando ? "Avisando…" : fase === "error" ? "Reintentar" : "Sí, confirmar"}
+          </Boton>
+          <Boton data-cancelar variante="linea" tamano="md" disabled={enviando} onClick={onCancelar}>
+            Cancelar
+          </Boton>
+        </div>
+      </div>
+    </dialog>
+  );
 }
 
 export default function MiTaller() {
@@ -85,6 +145,13 @@ export default function MiTaller() {
     if (!limpia) return;
     setAviso(null);
     setClave(limpia);
+  }
+
+  function salir() {
+    setClave(null);
+    setBorrador("");
+    setCarga({ tipo: "cargando" });
+    setTurnos({});
   }
 
   function ponerTurno(id: number, turno: Turno) {
@@ -143,7 +210,7 @@ export default function MiTaller() {
       <EncabezadoVista
         titulo="Mi taller"
         apoyo="Avisa cada paso cuando empieza o termina. Cada aviso queda registrado y se puede anular."
-        acciones={<Boton variante="linea" tamano="sm" onClick={() => setClave(null)}>Salir del taller</Boton>}
+        acciones={<Boton variante="linea" tamano="sm" onClick={salir}>Salir del taller</Boton>}
       />
       {carga.tipo === "cargando" && <EstadoCargando />}
       {carga.tipo === "error" && <EstadoError onReintentar={() => setRecargas((n) => n + 1)} />}
@@ -152,9 +219,19 @@ export default function MiTaller() {
         <div className="grid gap-6 md:grid-cols-2">
           {carga.lotes.map((lote) => {
             const turno = turnos[lote.id] ?? { fase: "listo" as const };
-            const accion = accionDelBoton(lote);
+            const accion = turno.fase === "listo" ? accionDelBoton(lote) : turno.accion;
             const pregunta = preguntaDelLote(lote, ahora);
             const enCurso = lote.punto.estado === "en-curso";
+            const titulo =
+              accion?.tipo === "anulado"
+                ? "¿Anular el último aviso?"
+                : accion?.tipo === "empezo"
+                  ? `¿Empezó "${tituloDelPaso(lote, accion) ?? "el siguiente paso"}"?`
+                  : `¿Terminó "${(accion && tituloDelPaso(lote, accion)) ?? "el paso en curso"}"?`;
+            const detalle =
+              accion?.tipo === "anulado"
+                ? `Se anula el aviso (${avisoAAnular(lote, accion.anulaId)}). No se borra nada: queda un aviso nuevo que lo anula.`
+                : "Revisa que sea el paso correcto antes de confirmar.";
             return (
               <Superficie key={lote.id} className="flex flex-col gap-6">
                 <div className="flex flex-col gap-3">
@@ -175,40 +252,25 @@ export default function MiTaller() {
                 {pregunta && <p className="rounded-[var(--radius-md)] bg-amber/25 p-4 text-lg text-text">{pregunta}</p>}
 
                 {turno.fase === "listo" && accion && (
-                  <Boton variante={accion.tipo === "termino" ? "ambar" : "principal"} tamano="md" onClick={() => avisar(lote, accion)}>
+                  <Boton tamano="md" onClick={() => avisar(lote, accion)}>
                     {accion.etiqueta}
                   </Boton>
                 )}
 
-                {(turno.fase === "confirmando" || turno.fase === "enviando" || turno.fase === "error") && (
-                  <div role="alertdialog" aria-label="Confirmar el aviso" className="flex flex-col gap-4 rounded-[var(--radius-md)] border border-line bg-bg p-5">
-                    <EncabezadoSeccion
-                      titulo={
-                        turno.accion.tipo === "anulado"
-                          ? "¿Anular el último aviso?"
-                          : turno.accion.tipo === "empezo"
-                            ? `¿Empezó "${tituloDelAviso(lote, turno.accion) ?? "el siguiente paso"}"?`
-                            : `¿Terminó "${tituloDelAviso(lote, turno.accion) ?? "el paso en curso"}"?`
-                      }
-                    />
-                    {turno.accion.tipo === "anulado" && (
-                      <p className="text-lg text-text-2">No se borra nada: queda un aviso nuevo que lo anula.</p>
-                    )}
-                    {turno.fase === "error" && <p role="alert" className="text-lg text-bad">{turno.mensaje}</p>}
-                    <div className="flex flex-wrap gap-3">
-                      <Boton
-                        tamano="md"
-                        disabled={turno.fase === "enviando"}
-                        onClick={() => (turno.fase === "error" ? confirmar(lote, turno.accion, turno.llave) : confirmar(lote, turno.accion, nuevaLlave()))}
-                      >
-                        {turno.fase === "enviando" ? "Avisando…" : turno.fase === "error" ? "Reintentar" : "Sí, confirmar"}
-                      </Boton>
-                      <Boton variante="linea" tamano="md" disabled={turno.fase === "enviando"} onClick={() => ponerTurno(lote.id, { fase: "listo" })}>
-                        Cancelar
-                      </Boton>
-                    </div>
-                  </div>
-                )}
+                <DialogoConfirmar
+                  abierto={turno.fase !== "listo"}
+                  titulo={titulo}
+                  detalle={detalle}
+                  fase={turno.fase}
+                  mensaje={turno.fase === "error" ? turno.mensaje : undefined}
+                  onConfirmar={() => {
+                    if (turno.fase === "listo") return;
+                    confirmar(lote, turno.accion, turno.fase === "error" ? turno.llave : nuevaLlave());
+                  }}
+                  onCancelar={() => {
+                    if (turno.fase !== "enviando") ponerTurno(lote.id, { fase: "listo" });
+                  }}
+                />
 
                 <ol className="flex flex-col gap-2" aria-label={`Pasos del lote de ${lote.pieza.nombre.toLowerCase()}`}>
                   {lote.pasos.map((paso, i) => {
@@ -217,7 +279,9 @@ export default function MiTaller() {
                     return (
                       <li key={i} className={`flex items-center justify-between gap-3 text-lg ${hecho || actual ? "text-text" : "text-text-2"}`}>
                         <span>{paso.titulo ?? "Un paso que el taller prefiere guardar"}</span>
-                        <Chip tono={hecho ? "ok" : actual ? "ambar" : "neutro"}>{hecho ? "Listo" : actual ? "En curso" : "Falta"}</Chip>
+                        <span className="shrink-0 whitespace-nowrap">
+                          <Chip tono={hecho ? "ok" : actual ? "ambar" : "neutro"}>{hecho ? "Listo" : actual ? "En curso" : "Falta"}</Chip>
+                        </span>
                       </li>
                     );
                   })}
@@ -225,9 +289,13 @@ export default function MiTaller() {
 
                 <div className="flex flex-wrap gap-8">
                   <Estadistica valor={lote.lugares.apartados} etiqueta={`personas esperan su pieza (de ${lote.lugares.paraApartar})`} />
-                  {lote.cuentas && <Estadistica valor={lote.cuentas.apartadas} etiqueta="piezas apartadas en cuentas" />}
+                  {lote.cuentas && (
+                    <Estadistica
+                      valor={pesos(Math.abs(lote.cuentas.libre))}
+                      etiqueta={lote.cuentas.sePaga ? "pesos libres: el lote ya se paga" : "pesos que faltan para que se pague el lote"}
+                    />
+                  )}
                 </div>
-                {lote.cuentas && <p className="text-lg text-text">{textoCuentas(lote.cuentas)}</p>}
 
                 <div className="flex flex-wrap items-center gap-3 text-base text-text-2">
                   <span>{lote.ultimaNoticia ? `Última noticia: ${formatoFecha(lote.ultimaNoticia)}` : "Todavía no hay avisos."}</span>

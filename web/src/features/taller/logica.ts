@@ -76,7 +76,7 @@ export function tocarAnular(_estado: EstadoAnular, l: Lote): EstadoAnular {
   return { fase: "confirmando", accion: { tipo: "anulado", anulaId: id, etiqueta: "Anular el último aviso" } };
 }
 
-function pesos(n: number): string {
+export function pesos(n: number): string {
   const digitos = String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   return `${n < 0 ? "-" : ""}${digitos}`;
 }
@@ -95,7 +95,9 @@ const MINUTOS: Record<string, number> = { hora: 60, dia: 1440, semana: 10080, me
 
 /** "dos semanas" → minutos. Null si el taller lo dijo de otra forma: entonces no se pregunta nada. */
 export function minutosDeDuracion(texto: string): number | null {
-  const m = texto.trim().toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").match(/^(\d+|[a-z]+)\s+(hora|dia|semana|mes)s?$/);
+  // El taller dice "como dos semanas" o "unas horas": las muletillas de al inicio no cambian la cuenta.
+  const limpio = texto.trim().toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/^((como|unas|unos|mas o menos|aproximadamente|casi)\s+)+/, "");
+  const m = limpio.match(/^(\d+|[a-z]+)\s+(hora|dia|semana|mes)s?$/);
   if (!m) return null;
   const n = /^\d+$/.test(m[1]) ? Number(m[1]) : NUMEROS[m[1]];
   return n === undefined ? null : n * MINUTOS[m[2]];

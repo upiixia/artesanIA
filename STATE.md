@@ -1,7 +1,7 @@
 # STATE
 
 Phase: execution
-Updated: 1798343492
+Updated: 1798343597
 AVAILABLE: (30; last 12) ... ART-036 ART-037 ART-039 ART-040 ART-041 ART-042 ART-043 ART-044 ART-045 ART-046 ART-047 ART-049 
 CLAIMED: ART-005 ART-048 
 BLOCKED: -
@@ -13,15 +13,15 @@ Claims (first 24; status --task ID shows detail):
 ART-003 | REVIEW | joahan-1 | until 1798356758
 ART-005 | CLAIMED | joahan-4 | until 1798345450
 ART-013 | REVIEW | joahan-3 | until 1798353966
-ART-048 | CLAIMED | cristopher-2 | until 1798346058
+ART-048 | CLAIMED | cristopher-2 | until 1798346297
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1798342399 | deadline lease/ART-005/1798342349 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 - 1798342399 | deadline abandoned/ART-005.lease/1798342349 | ABANDONED | ART-005 abandoned: lease expired 0 min ago; Claim kept, nothing released.
 - 1798342750 | ART-005 | ALTO: Joahan elige mirando la galeria | Why: el brief pide elegir mirando capturas antes de la ronda C
 - 1798343194 | ART-048 | follow-up of ART-011 by cristopher-2: Conectar Claude como proveedor de IA (motor real, prompts con version y modelos) | Why: same Paths, no scope change
 - 1798343351 | ART-049 | follow-up of ART-001 by cristopher-3: Agregar el SDK oficial de Claude (@anthropic-ai/sdk) a las dependencias | Why: same Paths, no scope change
+- 1798343597 | ART-048 | una sola llamada create con esquema; crearIa valida | Why: conserva tokens y error exacto
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.

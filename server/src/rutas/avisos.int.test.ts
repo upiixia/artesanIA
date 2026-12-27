@@ -117,3 +117,48 @@ test("perder_o_ganar_lugar_deja_un_aviso", async () => {
   assert.equal((await d.avisos(carmen)).length, 2);
   assert.deepEqual(await d.avisos(d.clientes[1].clavePrivada), []);
 });
+
+test("anular_el_fin_de_un_lote_no_toca_los_avisos_de_otro_lote_de_la_misma_pieza", async () => {
+  const d = await demo();
+  const [lupita, otra] = d.clientes;
+  // Otro lote de la misma pieza. Lupita está en los dos; la otra persona, solo en el segundo.
+  const [b] = await pool.query<ResultSetHeader>(
+    `INSERT INTO lotes (taller_id, pieza_id, proceso_id, lugares, guardados_puesto, guardados_rotura, costo, paso_limite)
+     SELECT taller_id, pieza_id, proceso_id, lugares, guardados_puesto, guardados_rotura, costo, paso_limite FROM lotes WHERE id = ?`, [d.loteId]);
+  await pool.query("DELETE FROM apartados WHERE lote_id = ? AND cliente_id = ?", [d.loteId, otra.id]);
+  await pool.query("INSERT INTO apartados (lote_id, cliente_id, turno, estado) VALUES ?", [[[b.insertId, lupita.id, 1, "apartado"], [b.insertId, otra.id, 2, "apartado"]]]);
+  await d.enLaUltimaQuema();
+  await pool.query("INSERT INTO eventos_paso (lote_id, paso_id, tipo, ocurrio_en) VALUES (?, 'segunda-quema', 'empezo', '2026-12-20 10:00:00')", [b.insertId]);
+  const enB = (tipo: string) => pedir(`lotes/${b.insertId}/eventos`, { tipo }, { "x-clave-maestro": d.claveMaestro });
+
+  await d.avisar("termino");
+  // Quien pide después del primer lote recibe su aviso con el segundo.
+  const { clave: beto } = (await pedir("avisos-pedidos", { piezaId: d.piezaId, apodo: "Beto" })).cuerpo;
+  assert.equal((await enB("termino")).estado, 201);
+  assert.equal((await d.avisos(lupita.clavePrivada)).length, 2);
+
+  await d.avisar("anulado");
+  assert.deepEqual(await d.avisos(lupita.clavePrivada), ["Tu jarra está lista"]);
+  assert.deepEqual(await d.avisos(otra.clavePrivada), ["Tu jarra está lista"]);
+  assert.equal((await d.avisos(beto)).length, 1);
+  assert.deepEqual(await pedidos(d.piezaId), ["avisado"]);
+
+  await enB("anulado");
+  assert.deepEqual([await d.avisos(lupita.clavePrivada), await d.avisos(otra.clavePrivada), await d.avisos(beto)], [[], [], []]);
+  assert.deepEqual(await pedidos(d.piezaId), ["pendiente"]);
+});
+
+test("quien_sube_porque_otra_persona_cancela_recibe_un_aviso", async () => {
+  const d = await demo();
+  await pool.query("UPDATE lotes SET lugares = 10 WHERE id = ?", [d.loteId]);
+  const { clave: dora } = (await pedir("apartados", { loteId: d.loteId, apodo: "Dora" })).cuerpo;
+  const [[suyo]] = await pool.query<RowDataPacket[]>("SELECT id FROM apartados WHERE lote_id = ? AND cliente_id = ?", [d.loteId, d.clientes[0].id]);
+  const cancelar = () => fetch(`${api}apartados/${suyo.id}`, { method: "DELETE", headers: { "x-clave-cliente": d.clientes[0].clavePrivada } });
+  assert.equal((await cancelar()).status, 200);
+  assert.equal((await d.avisos(dora)).length, 1);
+  assert.match((await d.avisos(dora))[0], /Ya tienes lugar/);
+  // Cancelar otra vez no repite el aviso, y a quien canceló por su gusto no se le avisa.
+  await cancelar();
+  assert.equal((await d.avisos(dora)).length, 1);
+  assert.deepEqual(await d.avisos(d.clientes[0].clavePrivada), []);
+});

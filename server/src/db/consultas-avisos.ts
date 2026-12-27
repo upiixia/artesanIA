@@ -19,6 +19,12 @@ async function guardar(c: PoolConnection, piezaId: number, avisos: AvisoNuevo[])
     await c.query("INSERT INTO avisos (cliente_id, texto, pieza_id) VALUES ?", [avisos.map((a) => [a.clienteId, a.texto, piezaId])]);
 }
 
+/**
+ * Los avisos que creó el fin de un lote llevan la hora exacta de ese evento, al milisegundo: así se retiran solo
+ * los suyos, sin tocar los de otro lote de la misma pieza.
+ */
+const DEL_EVENTO = "creado_en = (SELECT registrado_en FROM eventos_paso WHERE id = ?)";
+
 /** Dentro de la transacción que registra `nuevo`, con el lote bloqueado: el avance y sus avisos se guardan juntos o ninguno. */
 export async function avisarEvento(c: PoolConnection, lote: DatosLote, nuevo: EventoPaso): Promise<void> {
   const { id: piezaId, nombre } = lote.pieza;
@@ -31,18 +37,19 @@ export async function avisarEvento(c: PoolConnection, lote: DatosLote, nuevo: Ev
       ...lote, rotas: lote.rotas ?? 0,
       apartados: apartados.map((a): Lugar => ({ id: a.id, clienteId: a.cliente_id, turno: a.turno, estado: a.estado })),
     }, pedidos.map((p) => p.cliente_id));
-    await guardar(c, piezaId, [...listas, ...sinDueno]);
+    for (const a of [...listas, ...sinDueno])
+      await c.query("INSERT INTO avisos (cliente_id, texto, pieza_id, creado_en) SELECT ?, ?, ?, registrado_en FROM eventos_paso WHERE id = ?",
+        [a.clienteId, a.texto, piezaId, nuevo.id]);
     if (sinDueno.length)
       await c.query("UPDATE avisos_pedidos SET estado = 'avisado' WHERE pieza_id = ? AND cliente_id IN (?)", [piezaId, sinDueno.map((a) => a.clienteId)]);
   }
   if (accion === "retirar") {
-    // Solo los que creó el aviso anulado, y a quienes habían pedido se les vuelve a deber el suyo.
-    const desde = "creado_en >= (SELECT registrado_en FROM eventos_paso WHERE id = ?)";
+    // Solo los que creó el evento anulado, y a quienes habían pedido se les vuelve a deber el suyo.
     await c.query(
       `UPDATE avisos_pedidos SET estado = 'pendiente' WHERE pieza_id = ? AND estado = 'avisado'
-          AND cliente_id IN (SELECT cliente_id FROM avisos WHERE pieza_id = ? AND texto = ? AND ${desde})`,
+          AND cliente_id IN (SELECT cliente_id FROM avisos WHERE pieza_id = ? AND texto = ? AND ${DEL_EVENTO})`,
       [piezaId, piezaId, textoSinDueno(nombre), nuevo.anulaId]);
-    await c.query(`DELETE FROM avisos WHERE pieza_id = ? AND texto IN (?, ?) AND ${desde}`,
+    await c.query(`DELETE FROM avisos WHERE pieza_id = ? AND texto IN (?, ?) AND ${DEL_EVENTO}`,
       [piezaId, textoLista(nombre), textoSinDueno(nombre), nuevo.anulaId]);
   }
 }

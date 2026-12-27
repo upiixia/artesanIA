@@ -1279,3 +1279,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - Portada mas creativa y clara: la escena del taller como protagonista, los dos caminos (clienta y maestra) evidentes, y la historia de la pieza contada paso a paso con los dibujos del taller
 - **Verify:** `npm run build && npx tsx --test web/src/features/inicio/*.test.ts && bash .uak/bin/design-lint && bash .uak/bin/uak lint`
+
+## ART-104 · Portada mas creativa y clara (features/inicio): la escena del taller como protagonista, los dos caminos (clienta y maestra) evidentes, y la historia de la pieza contada paso a paso con los dibujos del taller (follow-up of ART-014)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** ART-014
+- **Follow-up of:** ART-014
+- **Paths:** web/src/features/inicio/
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - Portada mas creativa y clara (features/inicio): la escena del taller como protagonista, los dos caminos (clienta y maestra) evidentes, y la historia de la pieza contada paso a paso con los dibujos del taller
+- **Verify:** `npm run build && bash .uak/bin/design-lint`

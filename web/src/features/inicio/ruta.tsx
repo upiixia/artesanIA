@@ -3,6 +3,7 @@ import { Boton } from "../../lib/ui/Button";
 import { EstadoError } from "../../lib/ui/Estados";
 import { EncabezadoSeccion, Estadistica, InsigniaDato, Superficie } from "../../lib/ui/Piezas";
 import { Taller } from "../../lib/ui/taller/Taller";
+import { Viaje } from "./Viaje";
 import {
   CLAVE_DEMO,
   CLAVE_PIEZA,
@@ -134,12 +135,6 @@ function Demostracion({ demo, aviso }: { demo: Demo; aviso: boolean }) {
   );
 }
 
-const PASOS_COMO_FUNCIONA = [
-  { titulo: "Aparta tu jarra", texto: "Eliges la pieza antes de que exista y pones tu apodo. Así la maestra sabe para quién la hace." },
-  { titulo: "Entra a ver en qué va", texto: "Tu pieza tiene sus pasos: amasar, secar, quemar, pintar. Entras con tu clave cualquier día." },
-  { titulo: "La maestra avanza con un toque", texto: "Cuando mete las jarras al horno, tu pieza cambia de paso en tu celular." },
-];
-
 const CIFRAS = [
   {
     valor: "18.9 %",
@@ -226,39 +221,40 @@ export default function Inicio() {
 
   return (
     <div className="flex flex-col gap-16">
-      {/* Primera vista: titular y los dos botones en una franja, y debajo la escena entera (2x, sin recortar objetos). */}
-      <section className="flex flex-col gap-4 md:-mt-4 md:gap-4">
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-8">
-          <div className="flex flex-col gap-2">
-            <h1 className="font-display text-titular leading-tight text-text">{"Mira cómo nace tu\u00A0pieza."}</h1>
-            <p className="text-lg text-text-2">Aparta una jarra antes de que exista y mira en qué punto va.</p>
-          </div>
-          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap md:shrink-0">
-            <Boton onClick={() => ejecutar("jarra")} disabled={ocupado} className="whitespace-nowrap">
-              {estado.tipo === "preparando" && estado.para === "jarra" ? "Preparando…" : "Ver la jarra"}
-            </Boton>
-            <Boton
-              variante="linea"
+      {/* Primera vista: el taller de noche con el horno encendido; a un lado los dos caminos, al otro la escena entera. */}
+      <section className="grid gap-6 rounded-[var(--radius-lg)] bg-dark p-4 md:-mt-4 md:grid-cols-[360px_minmax(0,1fr)] md:items-center md:gap-8 md:p-6">
+        <div className="flex flex-col gap-4">
+          <h1 className="font-display text-titular leading-tight text-surface">{"Mira cómo nace tu\u00A0pieza."}</h1>
+          <p className="text-lg text-clay">Del barro al horno, paso a paso, contado por quien la hace.</p>
+          <div className="flex flex-col gap-3">
+            <button
+              type="button"
+              aria-label="Ver la jarra"
+              onClick={() => ejecutar("jarra")}
+              disabled={ocupado}
+              className="flex min-h-[72px] flex-col gap-1 rounded-[var(--radius-md)] bg-accent px-4 py-3 text-left text-accent-ink hover:brightness-110 disabled:opacity-60"
+            >
+              <span className="text-xl font-semibold">{estado.tipo === "preparando" && estado.para === "jarra" ? "Preparando…" : "Ver la jarra"}</span>
+              <span className="text-base">Soy clienta: aparto una y la sigo.</span>
+            </button>
+            <button
+              type="button"
+              aria-label="Soy la maestra (demostración)"
               onClick={() => ejecutar("maestra")}
               disabled={ocupado}
-              className="text-center disabled:shadow-[inset_0_0_0_2px_var(--color-line)]"
+              className="flex min-h-[72px] flex-col gap-1 rounded-[var(--radius-md)] bg-surface px-4 py-3 text-left text-text hover:shadow-[inset_0_0_0_3px_var(--color-amber)] disabled:opacity-60"
             >
-              {estado.tipo === "preparando" && estado.para === "maestra" ? "Preparando la demostración…" : "Soy la maestra (demostración)"}
-            </Boton>
+              <span className="text-xl font-semibold">{estado.tipo === "preparando" && estado.para === "maestra" ? "Preparando la demostración…" : "Soy la maestra (demostración)"}</span>
+              <span className="text-base text-text-2">Llevo el horno y aviso cada paso.</span>
+            </button>
           </div>
         </div>
 
-        <figure className="flex flex-col gap-3 md:mx-auto md:w-full md:max-w-[960px]">
-          <div className="overflow-hidden rounded-[var(--radius-lg)] border border-line">
-            <Taller
-              fx={240}
-              fy={143}
-              ventana={460}
-              ratio={0.5292}
-              etiqueta="Una jarra azul secando a la sombra en el taller de demostración Barro Vivo, paso 3 de 7"
-            />
+        <figure className="flex min-w-0 flex-col gap-2">
+          <div className="overflow-hidden rounded-[var(--radius-md)]">
+            <Taller etiqueta="Una jarra azul secando a la sombra en el taller de demostración Barro Vivo, paso 3 de 7" />
           </div>
-          <figcaption className="text-base text-text-2">Ejemplo ficticio · Jarra azul, Taller Barro Vivo, paso 3 de 7: secando a la sombra.</figcaption>
+          <figcaption className="text-base text-clay">Ejemplo ficticio · Jarra azul, Taller Barro Vivo.</figcaption>
         </figure>
       </section>
 
@@ -274,16 +270,10 @@ export default function Inicio() {
       )}
 
       <section className="flex flex-col gap-8">
-        <EncabezadoSeccion titulo="Cómo funciona" />
-        <ol className="grid gap-8 md:grid-cols-3">
-          {PASOS_COMO_FUNCIONA.map((p, i) => (
-            <li key={p.titulo} className="flex flex-col gap-3 border-t border-line pt-6">
-              <span className="font-display text-xl leading-none text-accent tabular-nums">{i + 1}</span>
-              <h3 className="text-xl font-semibold text-text">{p.titulo}</h3>
-              <p className="text-lg text-text-2">{p.texto}</p>
-            </li>
-          ))}
-        </ol>
+        <EncabezadoSeccion titulo="De barro a jarra">
+          <p className="text-lg text-text-2">Siete pasos que hoy nadie ve. Toca uno y mira cambiar la pieza.</p>
+        </EncabezadoSeccion>
+        <Viaje />
       </section>
 
       <section className="flex flex-col gap-8">

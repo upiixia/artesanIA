@@ -1,7 +1,7 @@
 # worklog/WL-1798344060-cristopher-4-ART-018-hack.CleoT3.md · ART-018
 
 ## Live summary
-- Done: apartados.test.ts 8/8, tsc 0, smoke PRODUCT_PASS. apartados.int.ts NO corrida: sin MySQL aqui · red at ef7e1ff:     Expected values to be strictly equal:
+- Done: Verify completo contra MySQL 8.4: apartados.test.ts 8/8 y apartados.int.ts 5/5, tsc 0, smoke PRODUCT_PASS · red at ef7e1ff:     Expected values to be strictly equal:
 - Decision: Own branch and worktree
 - Why: Parallel work without touching the main checkout
 - Failing: No validation run yet
@@ -11,3 +11,4 @@
 ## History
 - 1798344060 | CLAIMED | cristopher-4 | claim; next: pruebas primero | Harness: unknown | Model: unknown
 - 1798344598 | REVIEW | cristopher-4 | done; PR https://github.com/upiixia/artesanIA/pull/22; evidence: apartados.test.ts 8/8, tsc 0, smoke PRODUCT_PASS. apartados.int.ts NO corrida: sin MySQL aqui · red at ef7e1ff:     Expected values to be strictly equal:; reviewer: - | Harness: unknown | Model: unknown
+- 1798344770 | REVIEW | cristopher-4 | done; PR https://github.com/upiixia/artesanIA/pull/22; evidence: Verify completo contra MySQL 8.4: apartados.test.ts 8/8 y apartados.int.ts 5/5, tsc 0, smoke PRODUCT_PASS · red at ef7e1ff:     Expected values to be strictly equal:; reviewer: - | Harness: unknown | Model: unknown

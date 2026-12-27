@@ -8,6 +8,7 @@ import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import mysql, { type Pool } from "mysql2/promise";
 import { apagar, sigueVivo } from "./apagar.js";
+import { dondeSale } from "./privados.js";
 
 const url = process.env.DATABASE_URL;
 assert.ok(url, "Falta DATABASE_URL: esta prueba corre contra MySQL real.");
@@ -154,6 +155,30 @@ test("con_6_se_paga_con_5_no_y_con_14_quedan_1600", async () => {
   assert.deepEqual(dos.map((r) => r.json.apartado.estado).sort(), ["apartado", "en-fila"]);
   const { lugares } = await demo.lote();
   assert.deepEqual([lugares.apartados, lugares.disponibles], [32, 0]);
+});
+
+test("ninguna_respuesta_publica_trae_un_dato_privado_con_otro_nombre", async () => {
+  const demo = await abrirDemo();
+  // Números que no salen en ningún otro lado: si aparecen, es que se escaparon.
+  const [costo, libre] = [987654, 43219];
+  await raiz.query(`UPDATE \`${base}\`.lotes SET costo = ? WHERE id = ?`, [costo, demo.loteId]);
+  await raiz.query(`UPDATE \`${base}\`.piezas SET libre_por_pieza = ? WHERE id = ?`, [libre, demo.piezaId]);
+  const deLaMaestra = await demo.cuentas();
+  assert.deepEqual([deLaMaestra.costo, deLaMaestra.librePorPieza], [costo, libre]);
+
+  const ana = await demo.apartar("Ana");
+  assert.equal((await demo.avisar("empezo")).estado, 201);
+  const vistas = {
+    apartar: ana,
+    lote: await pedir("GET", `/lotes/${demo.loteId}`),
+    pieza: await pedir("GET", `/piezas/${demo.piezaId}`),
+    miPieza: await pedir("GET", `/mi-pieza/${ana.json.clave}`),
+    sinClave: await pedir("POST", `/lotes/${demo.loteId}/eventos`, { cuerpo: { tipo: "empezo" } }),
+  };
+  // Tampoco lo que se calcula con ellos, ni la clave del taller.
+  const loQueLleva = [2, 3].map((n) => n * libre - costo);
+  const privados = [costo, libre, ...loQueLleva, demo.comoMaestra["x-clave-maestro"]];
+  for (const [vista, r] of Object.entries(vistas)) assert.deepEqual(dondeSale(r.json, privados), [], vista);
 });
 
 // Va al final: revisa todo lo que contestó el servidor en las pruebas anteriores.

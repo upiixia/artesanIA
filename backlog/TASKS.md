@@ -991,3 +991,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - La maestra puede quitar la foto de un aviso
 - **Verify:** `npm run build && npx tsx --test server/src/rutas/fotos.test.ts`
+
+## ART-080 · Una respuesta grabada siempre se dice grabada al interpretar un aviso (follow-up of ART-026)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** ART-026
+- **Follow-up of:** ART-026
+- **Paths:** server/src/rutas/interpretar.ts, server/src/rutas/interpretar.test.ts, server/src/ia/reconocer-paso.ts, server/src/ia/reconocer-paso.test.ts
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - Una respuesta grabada siempre se dice grabada al interpretar un aviso
+- **Verify:** `npm run build && npx tsx --test server/src/ia/reconocer-paso.test.ts server/src/rutas/interpretar.test.ts`

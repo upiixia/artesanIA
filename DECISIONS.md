@@ -87,3 +87,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1798365427 | deadline lease/ART-088/1798364678 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 - 1798365427 | deadline abandoned/ART-088.lease/1798364678 | ABANDONED | ART-088 abandoned: lease expired 12 min ago; Claim kept, nothing released.
 - 1798365469 | extend ART-045 | omar-5 | +server/src/proceso/almacen-mysql.ts | Why: conservar la voz al volver a aprobar, con su prueba en MySQL
+- 1798366051 | ART-089 | follow-up of ART-086 by omar-5: Mi taller deja publicar la voz de cada paso (monta PublicarVoz, despues de ART-045) | Why: same Paths, no scope change

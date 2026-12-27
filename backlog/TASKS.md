@@ -1099,3 +1099,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - Mi pieza ensena la foto del dia y deja pedir avisos en el navegador
 - **Verify:** `npm run build && npx tsx --test web/src/features/mi-pieza/*.test.ts && bash .uak/bin/design-lint`
+
+## ART-089 · Mi taller deja publicar la voz de cada paso (monta PublicarVoz, despues de ART-045) (follow-up of ART-086)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** ART-086
+- **Follow-up of:** ART-086
+- **Paths:** web/src/features/taller/
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - Mi taller deja publicar la voz de cada paso (monta PublicarVoz, despues de ART-045)
+- **Verify:** `npm run build && npx tsx --test web/src/features/taller/*.test.ts && bash .uak/bin/design-lint`

@@ -1,12 +1,13 @@
 # worklog/WL-1798376933-cristopher-48-ART-102-hack.6cXNzZ.md · ART-102
 
 ## Live summary
-- Done: Claim created; implementation pending
+- Done: 390x844: Apartar termina en 742 y la barra empieza en 777 (antes 877); 768 y 1280 sin cambio; smoke 412/412, e2e 3/3, design-critic SHIP 81260de · red at 6a2ca01:   name: 'AssertionError'
 - Decision: Own branch and worktree
 - Why: Parallel work without touching the main checkout
 - Failing: No validation run yet
 - Commands: `test -s web/DESIGN.md && ls web/public/design-lock/screens/*-1280.png && bash .uak/bin/uak lint`
-- Next: Shell.tsx: ocultar la linea guia en celular
+- Next: Another agent reviews https://github.com/upiixia/artesanIA/pull/92; run .uak/bin/smoke
 
 ## History
 - 1798376933 | CLAIMED | cristopher-48 | claim; next: Shell.tsx: ocultar la linea guia en celular; lessons shown #22 | Harness: unknown | Model: unknown
+- 1798377144 | REVIEW | cristopher-48 | done; PR https://github.com/upiixia/artesanIA/pull/92; evidence: 390x844: Apartar termina en 742 y la barra empieza en 777 (antes 877); 768 y 1280 sin cambio; smoke 412/412, e2e 3/3, design-critic SHIP 81260de · red at 6a2ca01:   name: 'AssertionError'; reviewer: - | Harness: unknown | Model: unknown

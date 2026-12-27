@@ -22,7 +22,7 @@ export function FotoDelPaso({ dibujo, foto, paso, clave }: FotoDelPasoProps) {
   const fecha = hayFoto ? fechaDeFoto(foto.fecha) : "";
   return (
     <div className="@container">
-      <div className={hayFoto ? "grid gap-8 @3xl:grid-cols-[minmax(0,1fr)_352px] @3xl:items-start" : ""}>
+      <div className={hayFoto ? "grid gap-8 @3xl:grid-cols-[auto_352px] @3xl:items-start @3xl:justify-start" : ""}>
         {hayFoto && (
           <figure className="flex min-w-0 flex-col gap-3">
             <img
@@ -36,8 +36,10 @@ export function FotoDelPaso({ dibujo, foto, paso, clave }: FotoDelPasoProps) {
           </figure>
         )}
         <figure className="flex min-w-0 flex-col gap-3">
-          {/* El dibujo mide 176 de ancho: solo se amplía 1, 2 o 4 veces, para que sus pixeles queden parejos. */}
-          <div className={`w-[176px] overflow-hidden rounded-[var(--radius-lg)] @[352px]:w-[352px] ${hayFoto ? "" : "@[704px]:w-[704px]"}`}>{/* design-lint: ok, múltiplos enteros del dibujo en px (aquí 1 rem son 18 px) */}{dibujo}</div>
+          {/* El dibujo mide 176 de ancho y se ve a 2x (a 4x si sobra lugar). En un teléfono angosto no se achica: se recortan los lados. */}
+          <div className={`flex w-full justify-center overflow-hidden rounded-[var(--radius-lg)] @[352px]:w-[352px] ${hayFoto ? "" : "@[704px]:w-[704px]"}`}>{/* design-lint: ok, múltiplos enteros del dibujo en px (aquí 1 rem son 18 px) */}
+            <div className={`w-[352px] shrink-0 ${hayFoto ? "" : "@[704px]:w-[704px]"}`}>{dibujo}</div>{/* design-lint: ok, mismo motivo */}
+          </div>
           <figcaption className="text-base text-text-2">Dibujo del paso</figcaption>
         </figure>
       </div>

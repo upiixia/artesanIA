@@ -111,3 +111,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1798374323 | ART-099 | follow-up of ART-010 by cris-terminal-1: La pieza crea dos copias de la demo en la primera visita (dos POST /api/espacios) y aparta en la que responde al final: crear una sola (compartir la promesa en curso); e2e/recorrido.py falla por esto en la URL publica | Why: same Paths, no scope change
 - 1798374402 | ART-100 | follow-up of ART-009 by cristopher-45: La jarra azul sigue azul en El lote aunque cambie el color de los botones | Why: same Paths, no scope change
 - 1798374571 | allow | cristopher | freeze moved: --until 2026-12-27 08:30 America/Mexico_City (epoch 1798381800): every task until then | Why: video y arreglos de la demo
+- 1798374600 | deadline freeze/moved.7/1798381800 | FREEZE_MOVED | Freeze moved by cristopher until 2026-12-27 14:30 UTC (epoch 1798381800): every task may be claimed and merged until then; after it the freeze holds again.

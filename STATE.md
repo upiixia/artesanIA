@@ -1,7 +1,7 @@
 # STATE
 
 Phase: feature freeze; authorized fixes, rehearsal and submission only
-Updated: 1798370746
+Updated: 1798370808
 AVAILABLE: ART-047 ART-087 ART-089 ART-090 ART-092 
 CLAIMED: ART-088 ART-096 
 BLOCKED: -
@@ -11,7 +11,7 @@ CANCELLED: -
 
 Claims (first 24; status --task ID shows detail):
 ART-034 | REVIEW | joahan-6 | until 1798384614
-ART-037 | REVIEW | joahan-3 | until 1798384789
+ART-037 | REVIEW | joahan-3 | until 1798385208
 ART-045 | REVIEW | joahan-4 | until 1798385004
 ART-088 | CLAIMED | omar-8 | until 1798368694 (EXPIRED: release --expired --read-summary TOKEN)
 ART-091 | REVIEW | joahan-7 | until 1798385074

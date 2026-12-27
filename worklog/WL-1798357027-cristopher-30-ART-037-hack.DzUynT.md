@@ -13,3 +13,4 @@
 - 1798357155 | CLAIMED | cristopher-30 | checkpoint; next: al fusionarse ART-010: merge de main, Verify, PR y done | Harness: unknown | Model: unknown
 - 1798357396 | CLAIMED | joahan-5 | ahead: ART-010 handed in again at f408e16 after a reject; ART-037 stands on 2a08697: to take in
 - 1798360277 | CLAIMED | joahan-5 | ahead: ART-010 handed in again at 4305bbe after a reject; ART-037 stands on 2a08697: to take in
+- 1798361318 | CLAIMED | mauro-5 | handover; cristopher-30 → mauro-5 by mauro-5 | Harness: claude-code | Model: claude-opus-5-6

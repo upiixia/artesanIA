@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import type { Pool, ResultSetHeader, RowDataPacket } from "mysql2/promise";
+import { NO_SE_APARTAN } from "./consultas-fila.js";
 
 export type Espacio = { id: number; clave: string; creadoEn: Date };
 /** Lo que abre la copia de una visita. Son claves privadas: solo se le dan a quien la creó. */
@@ -19,7 +20,7 @@ export type DatosPieza = {
   foto: string | null; glb: string | null; etiquetaModelo: string | null;
   estado: "borrador" | "publicada" | "retirada";
   taller: { nombre: string; oficio: string; localidad: string; ficticio: boolean };
-  /** La última versión aprobada. */
+  /** La última versión aprobada que el taller dio permiso de publicar. */
   proceso: { id: number; version: number; pasos: PasoDePieza[] } | null;
   /** El lote abierto más reciente. */
   lote: { id: number; lugares: number; guardados: number; ocupados: number; costo: number; pasoLimite: string | null } | null;
@@ -95,12 +96,12 @@ export function almacenEspaciosMysql(pool: Pool, sembrar: Sembrar): AlmacenEspac
            FROM piezas p JOIN talleres t ON t.id = p.taller_id WHERE p.id = ?`, [id]);
       if (!p) return null;
       const [proceso] = await buscar(
-        "SELECT id, version FROM procesos WHERE pieza_id = ? AND estado = 'aprobado' ORDER BY version DESC LIMIT 1", [id]);
+        "SELECT id, version FROM procesos WHERE pieza_id = ? AND estado = 'aprobado' AND permiso_publicar = 1 ORDER BY version DESC LIMIT 1", [id]);
       const pasos = proceso
         ? await buscar("SELECT slug, titulo, cita, duracion_dicha, reservado, escena FROM pasos WHERE proceso_id = ? ORDER BY orden, id", [proceso.id])
         : [];
       const [l] = await buscar(
-        `SELECT l.id, l.lugares, l.guardados_puesto + l.guardados_rotura AS guardados, l.costo, l.paso_limite,
+        `SELECT l.id, l.lugares, ${NO_SE_APARTAN} AS guardados, l.costo, l.paso_limite,
                 (SELECT COUNT(*) FROM apartados a WHERE a.lote_id = l.id AND a.estado IN ('apartado','confirmado','entregado')) AS ocupados
            FROM lotes l WHERE l.pieza_id = ? AND l.estado = 'abierto' ORDER BY l.id DESC LIMIT 1`, [id]);
       return {

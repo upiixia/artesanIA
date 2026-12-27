@@ -1,0 +1,12 @@
+{
+  "uso": "generar-preguntas",
+  "nota": "Escrita por el equipo. La fuente es la ficticia del Fake de búsqueda (example.com). Falta grabarla de un modelo real.",
+  "salida": {
+    "preguntas": [
+      {
+        "texto": "Una fuente describe una quema para cocer el barro y otra para fijar el color. ¿En tu taller alguna quema sirve para fijar el color?",
+        "url": "https://example.com/demo-quema"
+      }
+    ]
+  }
+}

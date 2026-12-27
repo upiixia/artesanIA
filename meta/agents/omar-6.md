@@ -1,0 +1,13 @@
+# omar-6
+Agent: omar-6
+Started: 1798362249
+Events: 1
+Events-Since-Checkpoint: 1
+Checkpoints: 0
+Sessions: 1
+Last-Checkpoint: 0
+Human: omar
+Last-Session: omar-6-1798362245
+Updated: 1798362249
+Machine: 4845
+Machine-Seen: 1798362249

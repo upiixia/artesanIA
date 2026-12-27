@@ -25,6 +25,10 @@ async function cargarPieza(): Promise<Datos | null> {
   return { pieza, loteId: lote?.id ?? null };
 }
 
+/** Texto en la barra y lugar en ella. Su dirección es /pieza. */
+export const titulo = "La pieza";
+export const orden = 1;
+
 /** P2 · La pieza: la jarra, precio, medida, lugares libres, cómo se hace y el botón de apartar. */
 export default function LaPieza() {
   const [estado, setEstado] = useState<Estado>({ tipo: "cargando" });

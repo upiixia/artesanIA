@@ -1,13 +1,13 @@
 # cris-terminal-10
 Agent: cris-terminal-10
 Started: 1798377024
-Events: 1
-Events-Since-Checkpoint: 1
+Events: 2
+Events-Since-Checkpoint: 2
 Checkpoints: 0
 Sessions: 1
 Last-Checkpoint: 0
 Human: cristopher
 Last-Session: cris-terminal-10-1798377023
-Updated: 1798377024
+Updated: 1798377218
 Machine: 51856
-Machine-Seen: 1798377024
+Machine-Seen: 1798377218

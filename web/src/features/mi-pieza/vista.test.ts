@@ -23,7 +23,7 @@ function respuesta(punto: Punto, avisos: unknown[] = [], ultimaNoticia: string |
         taller: { nombre: "Taller Barro Vivo", oficio: "Cerámica mayólica", localidad: "Dolores Hidalgo, Guanajuato", ficticio: true },
         pieza: { id: 1, nombre: "Jarra azul", color: "azul", precio: 350, alturaCm: 24 },
         lugares: { total: 40, guardados: 8, paraApartar: 32, apartados: 2, disponibles: 30 },
-        ocupados: [], pasoLimite: null, pasos, punto, ultimaNoticia, historial: [],
+        ocupados: [], pasoLimite: null, pasos: structuredClone(pasos), punto, ultimaNoticia, historial: [],
       },
     }],
   } as unknown as RespuestaMiPieza;
@@ -88,4 +88,16 @@ test("tu_jarra_lista_no_muestra_el_fuego", () => {
   assert.ok(!componentes.includes("humo"));
   assert.notEqual(pieza.escena!.luz, "fuego");
   assert.equal(pieza.ahora, 0);
+});
+
+test("la_clave_de_la_escena_de_cada_paso_no_cambia_si_la_escena_sigue_igual", () => {
+  // Así lo usa ruta.tsx: el mismo objeto escena mientras la clave del paso visto no cambie.
+  const primera = vistaDeMiPieza(respuesta(SECANDO), AHORA)!.piezas[0];
+  const otraConsulta = vistaDeMiPieza(respuesta(SECANDO, [], "2026-12-18T10:00:00-06:00"), AHORA)!.piezas[0];
+  assert.equal(otraConsulta.pasos[2].clave, primera.pasos[2].clave);
+  assert.notEqual(primera.pasos[2].clave, primera.pasos[3].clave);
+  // Confirmar el paso siguiente no cambia la escena del paso 4: su clave se conserva.
+  const alConfirmar = vistaDeMiPieza(respuesta(PRIMERA_QUEMA), AHORA)!.piezas[0];
+  assert.equal(alConfirmar.pasos[3].clave, primera.pasos[3].clave);
+  assert.notEqual(alConfirmar.pasos[2].estado, primera.pasos[2].estado);
 });

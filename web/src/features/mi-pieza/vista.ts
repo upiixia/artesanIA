@@ -36,7 +36,10 @@ export type PasoVista = {
   navegable: boolean;
   cita: string | null;
   escena: Escena | null;
-  /** Igual que claveEscena, pero del paso. */
+  /**
+   * Clave de la escena de este paso. Cambia solo si cambian el paso o su escena: ruta.tsx la usa para
+   * conservar el mismo objeto escena entre consultas, así Escena no reinicia la animación en cada 200.
+   */
   clave: string;
 };
 export type PiezaVista = {
@@ -50,7 +53,7 @@ export type PiezaVista = {
   confirmo: string | null;
   cita: string | null;
   escena: Escena | null;
-  /** Cambia solo cuando cambia el paso o su escena: el reproductor no se reinicia en cada consulta. */
+  /** Clave de la escena del paso actual (la que se ve por defecto). Cambia solo si cambian el paso o su escena. */
   claveEscena: string;
   pasos: PasoVista[];
   listos: number;

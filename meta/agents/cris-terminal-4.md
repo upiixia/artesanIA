@@ -1,0 +1,13 @@
+# cris-terminal-4
+Agent: cris-terminal-4
+Started: 1798356191
+Events: 1
+Events-Since-Checkpoint: 1
+Checkpoints: 0
+Sessions: 1
+Last-Checkpoint: 0
+Human: cristopher
+Last-Session: cris-terminal-4-1798356173
+Updated: 1798356191
+Machine: 51856
+Machine-Seen: 1798356191

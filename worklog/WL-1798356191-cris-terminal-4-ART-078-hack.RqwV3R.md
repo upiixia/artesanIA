@@ -1,13 +1,14 @@
 # worklog/WL-1798356191-cris-terminal-4-ART-078-hack.RqwV3R.md · ART-078
 
 ## Live summary
-- Done: fakes.ts elige la grabacion del tapete; verify 8/8; commit 38de9f5 y push
+- Done: npx tsx --test server/src/ia/fakes.test.ts exit 0 (8/8); tapete, demo, reconocer-paso, interpretar 26/26 en total; build y smoke --affected PASS · red at b87d4b0:     Expected values to be strictly deep-equal: · red at b87d4b0:     Expected values to be strictly deep-equal:
 - Decision: leer demo/tapete sin copiar; aviso y preguntas del tapete contestan vacio
 - Why: no hay grabaciones suyas y no se inventan
 - Failing: -
 - Commands: npx tsx --test server/src/ia/fakes.test.ts
-- Next: PR y uak done ART-078
+- Next: Another agent reviews https://github.com/upiixia/artesanIA/pull/66; run .uak/bin/smoke
 
 ## History
 - 1798356191 | CLAIMED | cris-terminal-4 | claim; next: Write its tests, see them fail (uak red ART-078), then implement until this passes: `npx tsx --test server/src/ia/fakes.test.ts`; lessons shown #11,#5 | Harness: unknown | Model: unknown
 - 1798356350 | CLAIMED | cris-terminal-4 | checkpoint; next: PR y uak done ART-078 | Harness: claude-code | Model: claude-sonnet-5-6
+- 1798356367 | REVIEW | cris-terminal-4 | done; PR https://github.com/upiixia/artesanIA/pull/66; evidence: npx tsx --test server/src/ia/fakes.test.ts exit 0 (8/8); tapete, demo, reconocer-paso, interpretar 26/26 en total; build y smoke --affected PASS · red at b87d4b0:     Expected values to be strictly deep-equal: · red at b87d4b0:     Expected values to be strictly deep-equal:; reviewer: - | Harness: claude-code | Model: claude-sonnet-5-6

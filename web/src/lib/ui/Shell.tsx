@@ -18,14 +18,14 @@ export function Marca() {
 export function BarraVistas({ entradas }: { entradas: Entrada[] }) {
   return (
     <nav aria-label="Vistas" className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface md:static md:border-t-0 md:bg-transparent">
-      <ul className="mx-auto flex max-w-[1200px] justify-around gap-1 p-2 md:justify-start md:gap-2 md:p-0">
-        {entradas.slice(0, 6).map((e) => (
+      <ul className="mx-auto flex max-w-[1200px] justify-around gap-1 overflow-x-auto p-2 md:justify-start md:gap-2 md:p-0">
+        {entradas.map((e) => (
           <li key={e.id}>
             <button
               type="button"
               aria-current={e.activa ? "page" : undefined}
               onClick={e.onElegir}
-              className={`min-h-[48px] rounded-[var(--radius-md)] px-4 text-base font-semibold ${
+              className={`min-h-[48px] whitespace-nowrap rounded-[var(--radius-md)] px-3 text-base font-semibold md:px-4 ${
                 e.activa ? "bg-surface text-text shadow-[inset_0_-4px_0_var(--color-amber)]" : "text-text-2 hover:text-text"
               }`}
             >

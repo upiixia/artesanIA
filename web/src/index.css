@@ -16,9 +16,10 @@
   --color-ok-ink: #ffffff;
   --color-warn: #b7791f;        /* apartado por confirmar */
   --color-warn-ink: #1d1a16;
-  --color-bad: #a13d2d;         /* barro roto, no hay lugar */
+  --color-bad: #b3123a;         /* barro roto, no hay lugar */
   --color-bad-ink: #ffffff;
   --color-clay: #c9a77a;        /* barro crudo */
+  --color-esmalte-azul: #2446c8; /* el azul de la jarra del ejemplo: color de la pieza, nunca de un botón */
   --color-wood: #d9b98a;        /* madera clara de la repisa */
   --color-dark: #14120f;        /* marco oscuro del encuadre de la escena */
 

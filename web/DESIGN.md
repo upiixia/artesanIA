@@ -29,9 +29,10 @@
 | `--accent-ink` | `#ffffff` | texto sobre el acento (6.5:1) |
 | `--amber` | `#f2a33a` | luz de horno y de ventana: el momento de marca y lo "ahorita" |
 | `--amber-ink` | `#1d1a16` | texto sobre ámbar (≥ 4.5:1) |
-| `--ok` / `--warn` / `--bad` | `#2f6b43` / `#b7791f` / `#a13d2d` | estados de datos (verde de la planta, por confirmar, sin lugar) |
+| `--ok` / `--warn` / `--bad` | `#2f6b43` / `#b7791f` / `#b3123a` | estados de datos (verde de la planta, por confirmar, sin lugar) |
 | `--ok-ink` / `--warn-ink` / `--bad-ink` | `#ffffff` / `#1d1a16` / `#ffffff` | texto sobre cada estado (≥ 4.5:1) |
 | `--clay` / `--wood` / `--dark` | `#c9a77a` / `#d9b98a` / `#14120f` | barro crudo, madera clara, marco de la escena |
+| `--esmalte-azul` | `#2446c8` | el azul de la jarra del ejemplo: color de la pieza, nunca de un botón |
 Disabled: fondo `--line` con texto `--text-2`, nunca el acento con opacidad.
 El azul de la jarra del dibujo (`#2446c8`, `P.azul` en `pixeles.ts`) es contenido, no acento: no depende del token, así que el cambio de acento no lo toca.
 Cobalto de referencia (no usar como acento): `#2446c8`, la versión anterior.

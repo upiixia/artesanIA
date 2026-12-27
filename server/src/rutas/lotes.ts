@@ -97,6 +97,8 @@ function vistaCuentas(lote: DatosLote) {
   return { costo: lote.costo, librePorPieza: lote.pieza.librePorPieza, apartadas, sePaga, libre };
 }
 
+const FECHA_MINIMA = Date.UTC(2020, 0, 1);
+
 export type PedidoDeEvento = { tipo: "empezo" | "termino" | "anulado"; pasoId: string | null; anulaId: number | null; ocurrioEn: Date };
 
 /** Regla pura: con el estado del lote, qué evento se guarda. Lanza ErrorDeRegla si no se puede. */
@@ -104,6 +106,11 @@ export function decidirEvento(lote: DatosLote, pedido: PedidoDeEvento): EventoNu
   const ids = lote.pasos.map((p) => p.id);
   const punto = puntoActual(ids, lote.eventos);
   const { anulados, lista } = vigentes(lote);
+
+  // Un aviso no puede ser anterior a la última noticia del lote, ni a una fecha que la base no guarda bien.
+  const ultimaFecha = lote.eventos.reduce((max, e) => Math.max(max, e.ocurrioEn.getTime()), FECHA_MINIMA);
+  if (!(pedido.ocurrioEn.getTime() >= ultimaFecha))
+    throw new ErrorDeRegla("fecha-anterior", "Esa fecha es anterior al último aviso del lote. Revisa la fecha.", 400);
 
   if (pedido.tipo === "anulado") {
     const ultimo = lista[lista.length - 1];
@@ -173,15 +180,16 @@ export function rutaLotes({ almacen, ahora = () => new Date() }: { almacen: Alma
   // Solo el taller registra un avance, y siempre por un botón que confirma.
   ruta.post("/lotes/:id/eventos", manejar(async (req, res) => {
     const id = idDe(req);
-    const pedido = leerPedido(req.body, ahora());
-    const llave = cabecera(req, "idempotency-key");
-    if (llave !== null && llave.length > 80)
-      return responderError(res, 400, "llave-invalida", "La llave de idempotencia admite 80 caracteres como máximo.");
+    // Primero quién es: sin la clave del taller no se dice nada sobre el cuerpo de la petición.
     const clave = cabecera(req, "x-clave-maestro");
     if (clave === null) return responderError(res, 401, "falta-la-clave", "Entra a Mi taller con la clave del taller para avisar un avance.");
     const lote = await almacen.lote(id);
     if (!lote) return responderError(res, 404, "lote-no-encontrado", "Ese lote no existe.");
     if (clave !== lote.taller.claveMaestro) return responderError(res, 403, "clave-incorrecta", "Esa clave no es la de este taller.");
+    const pedido = leerPedido(req.body, ahora());
+    const llave = cabecera(req, "idempotency-key");
+    if (llave !== null && llave.length > 80)
+      return responderError(res, 400, "llave-invalida", "La llave de idempotencia admite 80 caracteres como máximo.");
 
     const hecho = await almacen.registrarEvento(id, llave, (actual) => decidirEvento(actual, pedido));
     if (!hecho) return responderError(res, 404, "lote-no-encontrado", "Ese lote no existe.");

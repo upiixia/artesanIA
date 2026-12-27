@@ -208,3 +208,25 @@ test("un_paso_reservado_no_sale_en_la_respuesta_publica", async () => {
     assert.equal(maestra.pasos[4].titulo, "Baño de esmalte");
   });
 });
+
+test("un_aviso_con_fecha_absurda_se_rechaza_sin_tumbar_el_servidor", async () => {
+  const { almacen, eventos } = almacenFake();
+  await conServidor(almacen, async (pedir) => {
+    for (const ocurrioEn of ["-000100-01-01T00:00:00Z", "0000-01-01T00:00:00Z", "1900-01-01T00:00:00Z", "2026-12-12T15:59:00Z"]) {
+      const r = await pedir("/api/lotes/1/eventos", comoMaestra({ tipo: "empezo", ocurrioEn }));
+      assert.equal(r.status, 400, ocurrioEn);
+      assert.equal((await r.json()).error.codigo, "fecha-anterior");
+    }
+    assert.equal(eventos.length, 5);
+    // Una fecha posterior al último aviso y no futura sí entra.
+    assert.equal((await pedir("/api/lotes/1/eventos", comoMaestra({ tipo: "empezo", ocurrioEn: "2026-12-20T15:00:00Z" }))).status, 201);
+  });
+});
+
+test("sin_la_clave_del_taller_no_se_dice_nada_del_cuerpo", async () => {
+  await conServidor(almacenFake().almacen, async (pedir) => {
+    const r = await pedir("/api/lotes/1/eventos", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ tipo: "volar" }) });
+    assert.equal(r.status, 401);
+    assert.equal((await r.json()).error.codigo, "falta-la-clave");
+  });
+});

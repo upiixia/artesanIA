@@ -77,3 +77,15 @@ test("paso_reservado_no_muestra_titulo_ni_escena", () => {
   assert.equal(pieza.escena, null);
   assert.equal(pieza.pasos[2].texto, "Hay un paso que el taller prefiere guardar");
 });
+
+test("tu_jarra_lista_no_muestra_el_fuego", () => {
+  const lista = { ...SECANDO, estado: "lista", numero: 7, total: 7, pasoId: "segunda-quema", titulo: "Segunda quema" };
+  const pieza = vistaDeMiPieza(respuesta(lista), AHORA)!.piezas[0];
+  assert.equal(pieza.paso.texto, "Tu jarra está lista");
+  assert.ok(pieza.escena, "la escena de la última quema sigue viéndose");
+  const componentes = pieza.escena!.capas.map((c) => c.componente);
+  assert.ok(!componentes.includes("fuego"));
+  assert.ok(!componentes.includes("humo"));
+  assert.notEqual(pieza.escena!.luz, "fuego");
+  assert.equal(pieza.ahora, 0);
+});

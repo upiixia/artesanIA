@@ -100,6 +100,16 @@ function estadoDelPaso(i: number, numero: number, punto: Punto, reservado: boole
   return "pendiente";
 }
 
+/** Tu jarra ya está lista: la última quema se ve sin llamas ni humo, con luz de día. */
+export function escenaDeLista(escena: Escena): Escena {
+  const sinFuego = escena.capas.filter((c) => c.componente !== "fuego" && c.componente !== "humo");
+  return { ...escena, capas: sinFuego, luz: escena.luz === "fuego" ? "dia" : escena.luz };
+}
+
+function escenaDePaso(escena: Escena | null, esUltimaDeLista: boolean): Escena | null {
+  return escena && esUltimaDeLista ? escenaDeLista(escena) : escena;
+}
+
 function vistaDePieza(apartadoId: number, lote: Lote, avisos: Aviso[], ahora: Date): PiezaVista {
   const { punto, pasos } = lote;
   const idx = Math.min(Math.max(punto.numero - 1, 0), pasos.length - 1);
@@ -112,11 +122,11 @@ function vistaDePieza(apartadoId: number, lote: Lote, avisos: Aviso[], ahora: Da
       estado,
       navegable: !p.reservado && (estado === "listo" || estado === "ahora"),
       cita: p.reservado ? null : p.cita,
-      escena: p.reservado ? null : p.escena,
-      clave: `${p.id ?? i}:${JSON.stringify(p.reservado ? null : p.escena)}`,
+      escena: p.reservado ? null : escenaDePaso(p.escena, punto.estado === "lista" && i === idx),
+      clave: `${p.id ?? i}:${JSON.stringify(p.reservado ? null : escenaDePaso(p.escena, punto.estado === "lista" && i === idx))}`,
     };
   });
-  const claveEscena = `${actual?.id ?? "ninguno"}:${JSON.stringify(actual?.escena ?? null)}`;
+  const claveEscena = `${actual?.id ?? "ninguno"}:${JSON.stringify(escenaDePaso(actual?.escena ?? null, punto.estado === "lista"))}`;
   const nombre = lote.pieza.nombre;
   return {
     apartadoId,
@@ -128,7 +138,7 @@ function vistaDePieza(apartadoId: number, lote: Lote, avisos: Aviso[], ahora: Da
     desde: punto.desde ? `desde el ${fechaLarga.format(new Date(punto.desde))}` : null,
     confirmo: punto.desde ? `Lo confirmó ${punto.confirmo}` : null,
     cita: actual?.reservado ? null : actual?.cita ?? null,
-    escena: actual?.reservado ? null : actual?.escena ?? null,
+    escena: actual?.reservado ? null : escenaDePaso(actual?.escena ?? null, punto.estado === "lista"),
     claveEscena,
     pasos: lista,
     listos: lista.filter((p) => p.estado === "listo").length,

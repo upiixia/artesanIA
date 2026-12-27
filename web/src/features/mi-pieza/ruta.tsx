@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Boton } from "../../lib/ui/Button";
 import { Chip, EncabezadoSeccion, InsigniaDato, Superficie } from "../../lib/ui/Piezas";
 import { EstadoCargando, EstadoError, EstadoVacio } from "../../lib/ui/Estados";
@@ -82,36 +82,53 @@ function useMiPieza(clave: string, version: number): Estado {
 }
 
 function PiezaMiPieza({ pieza, apodo }: { pieza: PiezaVista; apodo: string }) {
-  const actual = pieza.pasos[Math.min(Math.max(pieza.paso.numero - 1, 0), pieza.pasos.length - 1)];
   const [elegido, setElegido] = useState<number | null>(null);
   useEffect(() => setElegido(null), [pieza.paso.numero]);
+  const ancla = useRef<HTMLDivElement>(null);
 
-  const numeroVisto = elegido ?? (pieza.estado === "lista" ? pieza.pasos.length : Math.max(pieza.paso.numero, 1));
-  const visto = pieza.pasos[numeroVisto - 1] ?? actual;
+  const numeroActual = pieza.estado === "lista" ? pieza.pasos.length : Math.max(pieza.paso.numero, 1);
+  const numeroVisto = elegido ?? numeroActual;
+  const visto = pieza.pasos[numeroVisto - 1] ?? pieza.pasos[0];
+  const esViendoActual = elegido === null;
   const navegables = pieza.pasos.filter((p) => p.navegable);
   const indiceVisto = navegables.findIndex((p) => p.numero === visto.numero);
-  const escena = useMemo(() => visto.escena, [visto.clave]);
-  const esViendoActual = elegido === null;
+  const textoEscena = esViendoActual ? pieza.paso.texto : `Viendo el paso ${visto.numero} de ${pieza.pasos.length}: ${visto.texto}`;
+
+  const elegirPaso = (numero: number) => {
+    setElegido(numero === numeroActual ? null : numero);
+    // En celular la escena va arriba y la lista abajo: al tocar un paso se lleva la escena a la vista.
+    if (window.matchMedia("(max-width: 767px)").matches)
+      ancla.current?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
 
   return (
     <DisenoVista receta="panel">
       <div className="flex flex-col gap-3">
-        <div className="mx-auto w-full max-w-[352px] overflow-hidden rounded-[var(--radius-lg)] md:max-w-[704px]">
-          {!escena ? (
+        <div ref={ancla} className="mx-auto w-full max-w-[352px] overflow-hidden rounded-[var(--radius-lg)] md:max-w-[704px]">
+          {visto.escena ? (
+            <Escena escena={visto.escena} componentes={COMPONENTES} pieza={PIEZA_JARRA} texto={textoEscena} />
+          ) : (
             <div className="flex aspect-[176/112] items-center justify-center bg-surface p-6 text-center text-lg text-text-2">
               {visto.texto}
             </div>
-          ) : (
-            <Escena escena={escena} componentes={COMPONENTES} pieza={PIEZA_JARRA} texto={`${visto.texto || "Paso"}: ${pieza.paso.texto}`} />
           )}
         </div>
+        {visto.escena && <p className="text-base text-text-2">Dibujo del paso</p>}
+        {esViendoActual ? (
+          <>
+            <p className="text-lg font-semibold text-text">{pieza.paso.texto}</p>
+            {pieza.confirmo && pieza.desde && <p className="text-base text-text-2">{pieza.confirmo}, {pieza.desde}.</p>}
+          </>
+        ) : (
+          <p className="text-lg text-text-2">{textoEscena}</p>
+        )}
         {visto.cita && <p className="text-lg text-text">“{visto.cita}”</p>}
         {navegables.length > 1 && (
           <div className="flex justify-between gap-2">
-            <Boton variante="linea" tamano="sm" disabled={indiceVisto <= 0} onClick={() => setElegido(navegables[indiceVisto - 1].numero)}>
+            <Boton variante="linea" tamano="sm" disabled={indiceVisto <= 0} onClick={() => elegirPaso(navegables[indiceVisto - 1].numero)}>
               Paso anterior
             </Boton>
-            <Boton variante="linea" tamano="sm" disabled={indiceVisto < 0 || indiceVisto >= navegables.length - 1} onClick={() => setElegido(navegables[indiceVisto + 1].numero)}>
+            <Boton variante="linea" tamano="sm" disabled={indiceVisto < 0 || indiceVisto >= navegables.length - 1} onClick={() => elegirPaso(navegables[indiceVisto + 1].numero)}>
               Paso siguiente
             </Boton>
           </div>
@@ -126,20 +143,17 @@ function PiezaMiPieza({ pieza, apodo }: { pieza: PiezaVista; apodo: string }) {
       <Superficie className="flex flex-col gap-5">
         <div className="flex flex-col gap-3">
           {pieza.ficticio && <InsigniaDato>Ejemplo ficticio</InsigniaDato>}
-          <EncabezadoVista titulo={pieza.tituloPieza} apoyo={pieza.paso.texto} />
+          <EncabezadoVista titulo={pieza.tituloPieza} />
           <p className="text-base text-text-2">Apartada por {apodo}. {pieza.taller}.</p>
-          {pieza.confirmo && pieza.desde && (
-            <p className="text-base text-text-2">{pieza.confirmo}, {pieza.desde}.</p>
-          )}
         </div>
         <div className="flex flex-wrap gap-2">
           <Chip tono="ok">Listos: {pieza.listos}</Chip>
-          <Chip tono="ambar">Ahora: {pieza.ahora}</Chip>
+          {pieza.ahora > 0 && <Chip tono="ambar">Ahora: {pieza.ahora}</Chip>}
           <Chip>Faltan: {pieza.faltan}</Chip>
         </div>
         <ol className="flex flex-col gap-2" aria-label="Pasos de tu pieza">
           {pieza.pasos.map((p) => {
-            const color = p.estado === "listo" ? "bg-ok" : p.estado === "ahora" ? "bg-amber" : p.estado === "reservado" ? "bg-line" : "bg-line";
+            const color = p.estado === "listo" ? "bg-ok" : p.estado === "ahora" ? "bg-amber" : "bg-line";
             const texto = p.estado === "pendiente" ? "text-text-2" : "text-text";
             const fila = (
               <>
@@ -150,7 +164,7 @@ function PiezaMiPieza({ pieza, apodo }: { pieza: PiezaVista; apodo: string }) {
             return (
               <li key={p.numero} aria-current={p.estado === "ahora" ? "step" : undefined} className={`flex items-center gap-3 ${texto}`}>
                 {p.navegable ? (
-                  <button type="button" className="flex min-h-[48px] items-center gap-3 text-left" onClick={() => setElegido(p.numero === pieza.paso.numero ? null : p.numero)}>
+                  <button type="button" className="flex min-h-[48px] items-center gap-3 text-left" onClick={() => elegirPaso(p.numero)}>
                     {fila}
                   </button>
                 ) : (

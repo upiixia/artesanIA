@@ -54,6 +54,17 @@ test("la_misma_llave_no_encola_dos_veces", async () => {
   assert.deepEqual(filas.map((f) => [f.estado, f.intentos]), [["hecho", 1]]);
 });
 
+test("dos_trabajadores_no_toman_el_mismo_trabajo", async () => {
+  const { cola } = colaFake();
+  for (let n = 1; n <= 6; n++) await cola.encolar(dibujo(n));
+  const hechos: string[] = [];
+  const trabajador = (nombre: string) =>
+    crearTrabajador({ cola, manejadores: { dibujar: async ({ n }: { n: number }) => { await unRato(); hechos.push(`${nombre}${n}`); } } });
+  await Promise.all([trabajador("a").avanzar(), trabajador("b").avanzar()]);
+  // Aquí se prueba el trabajador; que MySQL no entregue el mismo a dos se prueba en cola.int.ts.
+  assert.deepEqual(hechos.map((h) => Number(h.slice(1))).sort(), [1, 2, 3, 4, 5, 6]);
+});
+
 test("un_trabajo_vencido_se_vuelve_a_tomar", async () => {
   const { cola, filas, reloj } = colaFake();
   await cola.encolar(dibujo(1));

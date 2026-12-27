@@ -1,12 +1,13 @@
 # worklog/WL-1798341585-joahan-1-ART-003-hack.xUtqrt.md · ART-003
 
 ## Live summary
-- Done: Claim created; implementation pending
+- Done: npx tsx --test server/src/db/migrar.int.test.ts exit 0 (5 pass) contra MySQL 8 real; npm run build exit 0; scripts/migrar.ts corrido dos veces: aplica 001-tablas y luego nada. Pendiente fuera de Paths: npm start llama a migrar (index.ts es de ART-001; va como followup) · red at c2d1f09:   name: 'AssertionError'
 - Decision: Own branch and worktree
 - Why: Parallel work without touching the main checkout
 - Failing: No validation run yet
 - Commands: `npx tsx --test server/src/db/migrar.int.test.ts`
-- Next: 001-tablas.sql desde 6.3
+- Next: Another agent reviews https://github.com/upiixia/artesanIA/pull/14; run .uak/bin/smoke
 
 ## History
 - 1798341585 | CLAIMED | joahan-1 | claim; next: 001-tablas.sql desde 6.3 | Harness: claude-code | Model: claude-fable-5-2
+- 1798341740 | REVIEW | joahan-1 | done; PR https://github.com/upiixia/artesanIA/pull/14; evidence: npx tsx --test server/src/db/migrar.int.test.ts exit 0 (5 pass) contra MySQL 8 real; npm run build exit 0; scripts/migrar.ts corrido dos veces: aplica 001-tablas y luego nada. Pendiente fuera de Paths: npm start llama a migrar (index.ts es de ART-001; va como followup) · red at c2d1f09:   name: 'AssertionError'; reviewer: - | Harness: claude-code | Model: claude-fable-5-2

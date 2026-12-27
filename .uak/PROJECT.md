@@ -23,6 +23,12 @@
 4. El agente de Think4ever no edita el código mientras trabajan los nuestros.
 5. Ninguna función empieza antes de que la página mínima lea y escriba en MySQL desde la URL pública.
 6. Datos inventados con la etiqueta "Ejemplo ficticio". Nada de datos personales reales.
+7. Todo agente lee `docs/ORDENES.md` y `docs/DISENO-BRIEF.md` antes de tomar una tarea.
+8. Manda `IDEA.md`. El concepto de Think4ever es solo referencia de pantallas, flujos, reglas y datos.
+9. Las pantallas de UI Designs de Think4ever quedan descartadas: no se leen ni se copian. La dirección visual sale de nuestro design lock y vive en `web/DESIGN.md`.
+10. El código se escribe en este repo y llega a Think4ever desde `main`. No se usa nada que gaste créditos de Think4ever sin permiso de Joahan.
+11. Nunca se escriben llaves ni tokens en código, commits, mensajes o chat.
+12. Ningún número, fuente o resultado se inventa. Lo que no se midió dice "no medido".
 
 ## Official rubric (weights sum to 100)
 | ID | Criterion | Weight | Evidence in the demo |
@@ -57,8 +63,8 @@ A human sets `yes`. A missing field means `no`.
 
 ```text
 Mode: sprint
-Backlog-Proposed-Epoch: 0
-Backlog-Approved: no
+Backlog-Proposed-Epoch: 1798337077
+Backlog-Approved: yes
 Autonomy: yes
 Auto-Merge: yes
 Review-Mode: claims

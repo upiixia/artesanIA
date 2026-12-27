@@ -13,15 +13,15 @@ Se graba con la app publicada. Si falla la red, la IA o el MCP, se usa `DEMO_MOD
 |---|---|---|
 | 0:00 | Portada | "Mi mamá veía algo en un pueblo, volvía meses después y ya no había. Y si lo encargas, no sabes nada hasta que llega." |
 | 0:15 | Las dos ventanas. En Mi taller: **Marcar como terminado**, confirmar, **Empezar siguiente paso**, confirmar | "La maestra avisa que ya metió las jarras al horno. Y en el celular de quien la apartó, su jarra entra al fuego." |
-| 0:40 | La pieza: apodo, **Apartar**. Después, El lote | "Carmen aparta la suya antes de que exista. La maestra ya sabe para quién la hace." |
+| 0:40 | Una ventana nueva, con otro apodo (Carmen) y **Apartar**. Después, El lote | "Carmen aparta la suya antes de que exista. La maestra ya sabe para quién la hace." |
 | 1:00 | El relato y sus pasos; una pregunta con su fuente; un dibujo por aprobar | "Todo sale de lo que ella contó. Cada paso guarda su frase. Una fuente pública solo sirve para preguntarle. Y ningún dibujo nuevo sale sin que lo apruebe." |
-| 1:30 | Prueba el motor con otro oficio | "El motor sirve para otro oficio: de 13 dibujos del tapete, 9 ya estaban en la jarra." |
+| 1:30 | **Otro oficio** (el tapete). No hay botón que lleve ahí: abre `/otro-oficio` en la barra de direcciones | "El motor sirve para otro oficio: de 13 dibujos del tapete, 9 ya estaban en la jarra." |
 | 1:45 | Portada, sección "Por qué importa" | "Las artesanías dan casi una tercera parte del trabajo del sector cultural y menos de una quinta parte de su PIB. El trabajo siempre estuvo ahí. Ahora se ve." |
 
 **Cuidado al grabar**
 
-- No mostrar claves de IA, el token de Think4ever.
+- No mostrar claves de IA ni el token de Think4ever.
 - No decir "talavera" para la jarra: es una denominación de origen de otra región.
-- No decir que la pieza en 3D es la real: si el modelo es de ejemplo, se dice.
+- No hay 3D en esta versión: `demo/semilla.json` tiene `"glb": null` y no hay ningún .glb en el repo. La pieza muestra su dibujo de pixeles. No decir que se ve en 3D, que se puede ver en casa ni que el dibujo se convierte en la pieza real.
 
 El archivo final va en `docs/plan-b/artesania-demo.mp4`. Todavía no está grabado.

@@ -29,7 +29,7 @@ npm run build
 DATABASE_URL=mysql://USER:PASSWORD@HOST:3306/DATABASE npm start
 ```
 
-Open http://localhost:3000. The server creates its tables and loads the base library of drawings when it starts. Without `DATABASE_URL` it still starts, and the API answers 503.
+Open http://localhost:3000. When it starts, the server creates its tables and loads the base library of drawings. Without `DATABASE_URL` it still starts, and the data routes answer 503 ("Falta la variable DATABASE_URL").
 
 | Variable | What it does |
 |---|---|
@@ -37,16 +37,18 @@ Open http://localhost:3000. The server creates its tables and loads the base lib
 | `PORT` | HTTP port, 3000 by default |
 | `IA_API_KEY` | Turns on the real AI. Without it, the app answers with recordings |
 | `TAVILY_API_KEY` | Turns on the real source search. Without it, the app uses recorded sources |
-| `DEMO_MODE=1` | Always uses recordings and makes no external calls, even with keys |
+| `DEMO_MODE=1` | Uses recordings for the AI and the sources, even when keys are set |
+| `TOPE_GENERACIONES_DIA` | New drawings the AI may make per day. Default 40 |
 
 Recorded answers are labelled "Respuesta grabada" on screen.
 
-Run the unit tests (no network, no database) and the two-person browser walkthrough:
+Run the unit tests (no network, no database):
 
 ```bash
 npx tsx --test $(git ls-files '*.test.ts' | grep -v '\.int\.test\.ts$')
-E2E_URL=https://YOUR-APP python3 e2e/recorrido.py
 ```
+
+The two-person browser walkthrough (`e2e/recorrido.py`) lands with ART-037. It is not in this branch yet.
 
 ## How it works
 
@@ -67,10 +69,10 @@ One Node process serves the compiled UI and the API. Data lives in MySQL.
 | Claude Code and the UPIIXIA Agentic Kit | Development: AI agents wrote and reviewed most of the code under the team's direction. The kit existed before the event; the product was built during it |
 | React, React Router, Vite, Tailwind CSS, TypeScript | User interface and build |
 | Express, mysql2, zod | API, database access and validation |
-| `@google/model-viewer` | 3D view and "see it at home" |
+| `@google/model-viewer` | 3D view. Not active yet: no 3D model file is in the repo, so the page shows the pixel drawing. "See it at home" (AR) is not working yet |
 | DM Serif Display and Albert Sans (Google Fonts) | Typography |
 
-The app was tested with recorded AI answers. A run with a real model has **not been measured** yet.
+The app was tested with recorded AI answers. A run with a real model has **not been measured** yet. Voice notes are not connected to a model yet: Claude does not receive audio, so voice requests get the recorded answer.
 
 ## What we do not claim
 

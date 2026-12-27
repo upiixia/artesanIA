@@ -40,9 +40,9 @@ La IA propone datos; el código los revisa, los guarda y los dibuja.
 
 - Separa el relato en pasos. Un paso cuya frase no está en el relato no se guarda: se convierte en pregunta.
 - Elige la escena de cada paso con una biblioteca de dibujos y propone los que faltan. Una persona los aprueba.
-- Reconoce qué paso avisó la maestra. Si no lo reconoce, pregunta y no cambia nada.
+- Reconoce qué paso avisó la maestra. Si no lo reconoce, pregunta y no cambia nada. El aviso por voz todavía no tiene modelo: responde con la grabación.
 
-**Lo que la IA no hace:** no dibuja la pieza, rostros ni símbolos; no agrega técnicas ni orígenes; no avanza un paso. Sin IA, el flujo se completa a mano.
+**Lo que la IA no hace:** no entrega código, SVG ni HTML para dibujar; no crea rostros ni símbolos; no agrega técnicas ni orígenes; no avanza un paso. Sin IA, el flujo se completa a mano.
 
 En la demostración con `DEMO_MODE=1` las respuestas de IA son grabadas y la pantalla lo dice.
 
@@ -57,7 +57,7 @@ En la demostración con `DEMO_MODE=1` las respuestas de IA son grabadas y la pan
 |---|---|---|
 | Dibujos reutilizados entre la primera pieza (jarra) y la segunda (tapete) | **69 %** (9 de 13) | Contado por `demo/tapete/contar.ts`. Los pasos y las escenas de los dos ejemplos los escribió el equipo; no salieron de un modelo real |
 | Minutos del relato al proceso ilustrado y aprobado | no medido | Falta cronometrarlo con la IA real y compararlo con hacer una página a mano |
-| Piezas con dueño antes de empezar el lote | no medido | La demostración abre con 2 de 32 lugares apartados, que son datos de ejemplo |
+| Piezas con dueño antes de empezar el lote | no medido | La demostración abre con 2 de 32 lugares para apartar (40 lugares, 8 guardados), que son datos de ejemplo |
 
 **Lo que no afirmamos:** que suba las ventas, que saque a alguien de la pobreza ni que certifique autenticidad.
 

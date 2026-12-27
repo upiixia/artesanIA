@@ -213,3 +213,45 @@ Append-only; the last section of an ID replaces its section in the backlog. Why:
 - **Verify:** `npx tsx --test server/src/ia/revisar-dibujo.test.ts`
 - **Next step:** `server/src/ia/png.ts` (PNG sin dependencias nuevas) y su prueba
 
+## ART-033 · Preguntas con fuente, servidor: lo que el MCP encontró y la maestra no dijo
+
+- **Type:** feature
+- **Priority:** P0
+- **Estimate:** 40 min
+- **Rubric / Spec:** C4 · `IDEA.md` §5.2 paso 4, §5.7
+- **Depends on:** ART-001, ART-003, ART-011, ART-013
+- **Uses contract:** ART-029
+- **Paths:** server/src/preguntas/, server/src/rutas/preguntas.ts
+- **Freeze-Allowed:** no
+- **Acceptance:** Una fuente que menciona un paso que la maestra no dijo produce una pregunta con enlace, no un paso; 3 como máximo (A12), `POST /api/preguntas/:id/respuesta`: solo cuenta lo que ella contesta; si responde "no" o la salta, no se vuelve a preguntar, El texto de las páginas va delimitado en el prompt y la salida pasa por esquema. Con el MCP apagado no hay preguntas y el flujo sigue (A13), La API entrega "Fuentes consultadas sobre el oficio" aparte de lo que dijo el taller. La pantalla va en ART-067
+- **Tests:** una_fuente_con_un_paso_no_dicho_produce_una_pregunta_con_enlace_y_no_un_paso, no_hay_mas_de_3_preguntas, una_pregunta_saltada_no_se_vuelve_a_hacer, con_el_mcp_apagado_no_hay_preguntas_y_el_flujo_sigue
+- **Verify:** `npm run build && npx tsx --test server/src/preguntas/*.test.ts`
+- **Next step:** `server/src/preguntas/generar.test.ts` con el Fake de fuentes de ART-013
+
+## ART-035 · Avisos, servidor: "Tu jarra está lista" y "Avísame"
+
+- **Type:** feature
+- **Priority:** P1
+- **Estimate:** 45 min
+- **Rubric / Spec:** C1 · `IDEA.md` §4 paso 5, §5.8
+- **Depends on:** ART-001, ART-003, ART-004, ART-060
+- **Paths:** server/src/avisos/, server/src/rutas/avisos.ts, server/src/rutas/avisos.test.ts, server/src/rutas/avisos.int.test.ts, server/src/rutas/apartados.ts, server/src/db/consultas-avisos.ts, server/src/db/consultas-fila.ts
+- **Freeze-Allowed:** no
+- **Acceptance:** Al terminar la última quema, cada persona con apartado recibe su aviso; `POST /api/avisos-pedidos` guarda el pedido de quien no alcanzó lugar, Lo que sale bien y no tiene dueño dispara los avisos pedidos, Quien se queda sin pieza, cede su lugar o sube de la fila recibe un aviso. La pantalla va en ART-068
+- **Tests:** al_terminar_la_ultima_quema_se_crea_el_aviso, pedir_aviso_dos_veces_no_lo_duplica, una_pieza_sin_dueno_dispara_los_avisos_pedidos
+- **Verify:** `npm run build && npx tsx --test server/src/rutas/avisos.test.ts && npx tsx --test server/src/rutas/avisos.int.test.ts`
+- **Next step:** `server/src/rutas/avisos.test.ts` con almacén Fake
+
+## ART-039 · Foto real del día, servidor
+
+- **Type:** feature
+- **Priority:** P1
+- **Estimate:** 40 min
+- **Rubric / Spec:** C5 · `IDEA.md` §5.6, §9.2
+- **Depends on:** ART-001, ART-004, ART-038
+- **Paths:** server/src/rutas/fotos.ts, server/src/rutas/fotos.test.ts
+- **Freeze-Allowed:** no
+- **Acceptance:** La maestra agrega una foto al avisar un paso: solo imagen, 10 MB como máximo, comprobando el tipo real, La foto queda ligada a su evento, con su fecha. La pantalla va en ART-069
+- **Tests:** un_archivo_que_no_es_imagen_se_rechaza, la_foto_queda_ligada_a_su_evento_con_fecha
+- **Verify:** `npm run build && npx tsx --test server/src/rutas/fotos.test.ts`
+- **Next step:** `server/src/rutas/fotos.test.ts` con almacén Fake

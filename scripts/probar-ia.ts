@@ -1,8 +1,10 @@
-// Prueba real de los modelos de Claude con la jarra de la demo. Usa la red y cuesta dinero: 5 llamadas, o 1 con USO.
+// Prueba real de los modelos de Claude con la jarra de la demo. Usa la red y cuesta dinero: 6 llamadas; con USO, 1 o 2.
+// BIEN y FALLA son reglas contadas; si el dibujo se ve bien lo decide una persona, por eso se imprime.
 // Uso: npx tsx --env-file=.env scripts/probar-ia.ts [USO]
 import { readFileSync } from "node:fs";
 import { BIBLIOTECA } from "../biblioteca/indice.js";
-import { ErrorDeIa, type Ia, type LlamadaIa } from "../server/src/ia/interfaces.js";
+import { ErrorDeIa, type Ia, type LlamadaIa, type Uso } from "../server/src/ia/interfaces.js";
+import { MODELO_GRABADO } from "../server/src/ia/fakes.js";
 import { crearIa, elegirMotor } from "../server/src/ia/proveedor.js";
 import { citaExiste } from "../shared/reglas/reglas.js";
 import { componenteAPng } from "./ver-componente.js";
@@ -13,50 +15,70 @@ const tina = JSON.parse(demo("tina-de-esmalte.json"));
 const { pasos: completos } = JSON.parse(demo("proceso-jarra.json")) as { pasos: { id: string; titulo: string; cita: string }[] };
 const pasos = completos.map(({ id, titulo, cita }) => ({ id, titulo, cita }));
 
-const PRUEBAS: Record<string, (ia: Ia) => Promise<string>> = {
+type Resultado = { bien: boolean; detalle: string };
+const PRUEBAS: Record<Exclude<Uso, "transcribir">, (ia: Ia) => Promise<Resultado>> = {
   "extraer-pasos": async (ia) => {
     const r = (await ia.extraerPasos({ relato })).datos.pasos;
-    return `${r.length} pasos, ${r.filter((p) => citaExiste(p.cita, relato)).length} con su frase en el relato`;
+    const conFrase = r.filter((p) => citaExiste(p.cita, relato)).length;
+    return { bien: conFrase === r.length, detalle: `${r.length} pasos, ${conFrase} con su frase en el relato` };
   },
   "dirigir-escenas": async (ia) => {
-    const componentes = BIBLIOTECA.map(({ paleta: _p, cuadros: _c, ...resto }) => resto);
+    const componentes = BIBLIOTECA.map(({ paleta: _, cuadros, ...resto }) => ({ ...resto, numeroDeCuadros: cuadros.length }));
     const { escenas } = (await ia.dirigirEscenas({ pasos, componentes })).datos;
     const existe = new Set(BIBLIOTECA.map((c) => c.slug));
     const usados = escenas.flatMap(({ escena: e }) => [e.fondo, ...e.capas.map((c) => c.componente), ...e.faltantes.map((f) => f.sustituto)]);
-    return `${escenas.length} escenas para ${pasos.length} pasos; dibujos que no existen: ${usados.filter((s) => !existe.has(s)).join(", ") || "ninguno"}`;
+    const inventados = usados.filter((s) => !existe.has(s));
+    return {
+      bien: inventados.length === 0,
+      detalle: `${escenas.length} escenas para ${pasos.length} pasos; dibujos que no existen: ${inventados.join(", ") || "ninguno"}`,
+    };
   },
   "dibujar-componente": async (ia) => {
     const { slug, tipo, descripcion, ancho, alto } = tina;
     const ejemplos = BIBLIOTECA.filter((c) => c.tipo === "herramienta").slice(0, 2);
     const { datos } = await ia.dibujarComponente({ slug, tipo, descripcion, ancho, alto, ejemplos });
-    return `\n${datos.cuadros[0].join("\n")}`;
+    const bien = datos.slug === slug && datos.tipo === tipo && datos.ancho === ancho && datos.alto === alto;
+    return { bien, detalle: `${datos.slug}, ${datos.ancho}x${datos.alto}\n${datos.cuadros[0].join("\n")}` };
   },
-  "revisar-dibujo": async (ia) =>
-    JSON.stringify((await ia.revisarDibujo({ png: componenteAPng(tina), descripcion: tina.descripcion })).datos),
-  "reconocer-paso": async (ia) =>
-    JSON.stringify((await ia.reconocerPaso({ aviso: "ya metí las jarras al horno por primera vez", pasos })).datos),
+  // También con una descripción falsa: si contesta que coincide, está leyendo la descripción y no el dibujo.
+  "revisar-dibujo": async (ia) => {
+    const png = componenteAPng(tina);
+    const cierta = (await ia.revisarDibujo({ png, descripcion: tina.descripcion })).datos;
+    const falsa = (await ia.revisarDibujo({ png, descripcion: "Pincel delgado de pelo de perro" })).datos;
+    return { bien: cierta.coincide && !falsa.coincide, detalle: JSON.stringify({ cierta, falsa }) };
+  },
+  "reconocer-paso": async (ia) => {
+    const { pasoId } = (await ia.reconocerPaso({ aviso: "ya metí las jarras al horno por primera vez", pasos })).datos;
+    return { bien: pasoId === "primera-quema", detalle: String(pasoId) };
+  },
 };
 
 const motor = elegirMotor(process.env);
-const [uso] = process.argv.slice(2);
+const pedido = process.argv[2];
+const usos = (Object.keys(PRUEBAS) as (keyof typeof PRUEBAS)[]).filter((u) => !pedido || u === pedido);
 if (motor.grabado) {
   console.error("Falta IA_API_KEY, o DEMO_MODE está en 1: no se llamó a Claude.");
   process.exitCode = 1;
-} else if (uso && !PRUEBAS[uso]) {
-  console.error(`No existe "${uso}". Usos: ${Object.keys(PRUEBAS).join(", ")}`);
+} else if (!usos.length) {
+  console.error(`No existe "${pedido}". Usos: ${Object.keys(PRUEBAS).join(", ")}`);
   process.exitCode = 1;
 } else {
-  let fila: LlamadaIa | undefined;
-  const ia = crearIa({ motor, registrar: async (f) => void (fila = f) });
-  for (const nombre of uso ? [uso] : Object.keys(PRUEBAS)) {
+  let filas: LlamadaIa[] = [];
+  const ia = crearIa({ motor, registrar: async (f) => void filas.push(f) });
+  for (const nombre of usos) {
     let resultado: string;
+    filas = [];
     try {
-      resultado = `BIEN · ${await PRUEBAS[nombre](ia)}`;
+      if (motor.modelo(nombre) === MODELO_GRABADO) throw new Error("no tiene modelo: contestaría una grabación");
+      const { bien, detalle } = await PRUEBAS[nombre](ia);
+      if (!bien) process.exitCode = 1;
+      resultado = `${bien ? "BIEN" : "FALLA"} · ${detalle}`;
     } catch (e) {
       process.exitCode = 1;
-      const causa = e instanceof ErrorDeIa && e.cause instanceof Error ? ` (${e.cause.message})` : "";
+      const causa = e instanceof ErrorDeIa && e.cause ? ` (${e.cause instanceof Error ? e.cause.message : e.cause})` : "";
       resultado = `FALLA · ${e instanceof Error ? e.message : e}${causa}`;
     }
-    console.log(`${nombre} · ${fila?.modelo} · ${fila?.ms} ms · ${fila?.tokens ?? "?"} tokens · ${resultado}`);
+    const medidas = filas.map((f) => `${f.ms} ms, ${f.tokens ?? "?"} tokens`).join(" + ");
+    console.log(`${nombre} · ${motor.modelo(nombre)} · ${medidas} · ${resultado}`);
   }
 }

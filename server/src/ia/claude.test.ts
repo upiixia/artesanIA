@@ -79,8 +79,11 @@ test("cada_uso_pide_a_claude_con_su_prompt_y_su_esquema", async () => {
     const formato = pedido.output_config?.format as { type: string; schema: { properties: object } };
     assert.equal(formato.type, "json_schema");
     assert.deepEqual(Object.keys(formato.schema.properties).sort(), Object.keys(salida as object).sort(), uso);
-    // El límite de 30 segundos corta también la llamada de red.
-    assert.ok(opciones.signal instanceof AbortSignal);
+    assert.equal(pedido.output_config?.effort, "low");
+    // Si el modelo se niega por error, contesta otro en la misma llamada.
+    assert.equal(pedido.fallbacks, "default");
+    assert.deepEqual(pedido.betas, ["server-side-fallback-2026-07-01"]);
+    assert.equal(opciones.signal.aborted, false);
 
     const bloques = pedido.messages[0].content as { type: string; text?: string; source?: unknown }[];
     assert.ok(bloques.some((b) => b.type === "text" && b.text!.includes(dice)), uso);
@@ -113,28 +116,31 @@ test("un_dibujo_mal_medido_llega_con_su_error_exacto", async () => {
 });
 
 test("si_claude_se_niega_o_se_corta_no_se_inventa_nada", async () => {
-  // Se cortó a la mitad o nunca cumplió la forma: se pagó, así que los tokens se registran.
-  for (const [texto, stop_reason] of [
-    ['{"pasos":[{"titulo":"Tor', "max_tokens"],
-    ['{"pasos":[{"titulo":"Tornear","cita":"la levanto","duracionDicha":null}]}', "schema_enforcement_failed"],
-    ["no es JSON", "end_turn"],
-  ]) {
+  // Se cobró igual, así que los tokens se registran. El error dice qué pasó: con eso se reintenta.
+  const completa = '{"pasos":[{"titulo":"Tornear","cita":"la levanto","duracionDicha":null}]}';
+  const casos: [string, string, ErrorDeIa["codigo"], RegExp][] = [
+    ['{"pasos":[{"titulo":"Tor', "max_tokens", "no-valida", /se cortó/],
+    [completa, "max_tokens", "no-valida", /se cortó/],
+    [completa, "schema_enforcement_failed", "no-valida", /forma pedida/],
+    ["no es JSON", "end_turn", "no-valida", /no es JSON/],
+    [completa, "refusal", "no-respondio", /no respondió/],
+    [completa, "pause_turn", "no-respondio", /no respondió/],
+  ];
+  for (const [texto, stop_reason, codigo, detalle] of casos) {
     const { ia, filas } = iaDe(texto, { stop_reason });
-    await assert.rejects(ia.extraerPasos({ relato: "la levanto" }), falla("no-valida"), stop_reason);
-    assert.deepEqual(filas.map((f) => [f.tokens, f.valido]), [[120, false]]);
+    await assert.rejects(ia.extraerPasos({ relato: "la levanto" }), falla(codigo, detalle), stop_reason);
+    assert.deepEqual(filas.map((f) => [f.tokens, f.valido]), [[120, false]], stop_reason);
   }
-  const negada = iaDe("", { stop_reason: "refusal", content: [] });
-  await assert.rejects(negada.ia.extraerPasos({ relato: "la levanto" }), falla("no-respondio"));
 
   // Si otro modelo siguió después de una negativa, vale lo último y se cuentan todos los intentos.
   const pasos = { pasos: [{ titulo: "Tornear", cita: "la levanto", duracionDicha: null }] };
-  const intento = { input_tokens: 10, output_tokens: 5, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 };
+  const intento = { input_tokens: 10, output_tokens: 5, cache_creation_input_tokens: 2, cache_read_input_tokens: 3 };
   const relevada = iaDe(pasos, {
     content: [{ type: "text", text: "a medias" }, { type: "fallback" }, { type: "text", text: JSON.stringify(pasos) }],
     usage: { ...intento, iterations: [{ type: "message", ...intento }, { type: "fallback_message", ...intento }] },
   });
   assert.deepEqual((await relevada.ia.extraerPasos({ relato: "la levanto" })).datos, pasos);
-  assert.equal(relevada.filas[0].tokens, 30);
+  assert.equal(relevada.filas[0].tokens, 40);
 });
 
 test("con_llave_y_sin_demo_mode_contesta_claude", () => {
@@ -143,4 +149,26 @@ test("con_llave_y_sin_demo_mode_contesta_claude", () => {
   assert.equal(motor.modelo("extraer-pasos"), MODELOS["extraer-pasos"]);
   for (const DEMO_MODE of ["1", " 1", "1 "])
     assert.equal(elegirMotor({ IA_API_KEY: "llave-de-prueba", DEMO_MODE }).grabado, true, JSON.stringify(DEMO_MODE));
+});
+
+test("cada_paso_recibe_exactamente_una_escena", async () => {
+  const escena = demo("proceso-jarra.json").pasos[0].escena;
+  const pasos = [...PASOS, { id: "quemar", titulo: "Quemar", cita: "la meto al horno" }];
+  const dirigir = (...ids: string[]) =>
+    iaDe({ escenas: ids.map((pasoId) => ({ pasoId, escena })) }).ia.dirigirEscenas({ pasos, componentes: [] });
+
+  await assert.rejects(dirigir("tornear"), falla("no-valida", /Falta la escena de: quemar/));
+  await assert.rejects(dirigir("tornear", "tornear"), falla("no-valida", /Falta la escena de: quemar/));
+  await assert.rejects(dirigir("tornear", "quemar", "quemar"), falla("no-valida", /más de una escena/));
+  assert.equal((await dirigir("tornear", "quemar")).datos.escenas.length, 2);
+});
+
+test("si_se_acaba_el_tiempo_se_corta_la_llamada_a_claude", async () => {
+  let cortada = false;
+  const cliente = {
+    create: (_p: Pedido, { signal }: Opciones) => new Promise(() => signal.addEventListener("abort", () => (cortada = true))),
+  } as unknown as ClienteClaude;
+  const ia = crearIa({ motor: crearMotorClaude("llave-de-prueba", { cliente }), tiempoMaximoMs: 20 });
+  await assert.rejects(ia.reconocerPaso({ aviso: "al horno", pasos: PASOS }), falla("tardo-demasiado"));
+  assert.equal(cortada, true);
 });

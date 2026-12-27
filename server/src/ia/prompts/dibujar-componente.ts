@@ -25,5 +25,5 @@ Estilo:
 
 No dibujes letras, rostros, ni símbolos o iconografía de una comunidad.
 
-Si viene "errorAnterior", tu dibujo anterior se rechazó por eso: corrígelo.`,
+Si viene "errorAnterior", el intento anterior falló por eso: si habla de tu dibujo, corrígelo.`,
 };

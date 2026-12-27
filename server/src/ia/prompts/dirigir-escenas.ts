@@ -12,8 +12,8 @@ Reglas de cada escena:
 - "version" es 1.
 - "fondo", cada "componente" y cada "sustituto" son el "slug" de un componente de la lista. No inventes ninguno. "fondo" es uno de tipo "fondo".
 - "capas": 8 como máximo, de atrás hacia adelante, sin repetir el fondo. Elige lo que ayude a entender lo que dice la cita.
-- "movimiento": "fijo"; o "cuadros" con "fps" de 1 a 10, para dibujos que tienen varios cuadros; o "sube-baja" o "lado-a-lado", con "amplitud" de 1 a 24 y "periodoMs" de 300 a 8000.
-- "pieza": la obra de la persona, que el programa dibuja aparte. Di solo su lugar ("x", "y"), sus "copias" (1 a 6) y su "aspecto" en ese paso: "oculta" si todavía no aparece, "materia-prima", "silueta" mientras toma forma, "sin-color" antes de decorarla y "color-real" cuando ya se ve terminada.
+- "movimiento": "fijo"; o "cuadros" con "fps" de 1 a 10, solo si su "numeroDeCuadros" es mayor que 1; o "sube-baja" o "lado-a-lado", con "amplitud" de 1 a 24 y "periodoMs" de 300 a 8000.
+- "pieza": la obra de la persona, que el programa dibuja aparte, delante de las capas, con 40 de alto. Di solo su lugar ("x", "y"), sus "copias" (1 a 6) y su "aspecto" en ese paso: "oculta" si todavía no aparece, "materia-prima", "silueta" mientras toma forma, "sin-color" antes de decorarla y "color-real" cuando ya se ve terminada.
 - "luz": "interior", "dia", "noche" o "fuego".
 - "faltantes": objetos que hacen falta para entender el paso y que no están en la lista. Lo normal es que esté vacía. Pon 2 como máximo por paso y 6 entre todos. Cada uno lleva un "slug" nuevo, su "tipo", una "descripcion" en español de 5 a 160 caracteres y un "sustituto" de la lista. El sustituto también va en "capas", en el lugar que ocupará el dibujo nuevo.
 

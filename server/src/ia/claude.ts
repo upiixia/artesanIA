@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { crearMotorGrabado } from "./fakes.js";
-import { SALIDAS, type Entradas, type Motor, type Uso } from "./interfaces.js";
+import { ErrorDeIa, SALIDAS, type Entradas, type Motor, type Uso } from "./interfaces.js";
 import { MODELOS } from "./modelos.js";
 import { PROMPTS } from "./prompts/indice.js";
 
@@ -35,14 +35,20 @@ function contarTokens({ usage }: Mensaje): number {
   );
 }
 
-/** El JSON sin validar: eso lo hace `crearIa`, con el error exacto. null si no hay una respuesta completa. */
-function leerSalida({ stop_reason, content }: Mensaje): unknown {
-  if (stop_reason !== "end_turn") return null;
+/** El JSON sin validar: eso lo hace `crearIa`. Si no está completo, el error dice por qué: con eso se reintenta. */
+function leerSalida({ stop_reason, content }: Mensaje): { salida: unknown; error?: ErrorDeIa } {
+  const noSirve = (codigo: ErrorDeIa["codigo"], mensaje: string) => ({
+    salida: null,
+    error: new ErrorDeIa(codigo, mensaje, `stop_reason: ${stop_reason}`),
+  });
+  if (stop_reason === "max_tokens") return noSirve("no-valida", "La respuesta se cortó antes de terminar: era demasiado larga");
+  if (stop_reason === "schema_enforcement_failed") return noSirve("no-valida", "La respuesta no cumplió la forma pedida");
+  if (stop_reason !== "end_turn") return noSirve("no-respondio", "La IA no respondió");
   const texto = content.filter((b) => b.type === "text").at(-1)?.text ?? "";
   try {
-    return JSON.parse(texto);
+    return { salida: JSON.parse(texto) };
   } catch {
-    return null;
+    return noSirve("no-valida", "La respuesta no es JSON");
   }
 }
 
@@ -74,8 +80,7 @@ export function crearMotorClaude(llave: string, { cliente, modelos = MODELOS }: 
         },
         { signal: senal },
       );
-      if (mensaje.stop_reason === "refusal") throw new Error("Claude no quiso contestar");
-      return { salida: leerSalida(mensaje), tokens: contarTokens(mensaje) };
+      return { ...leerSalida(mensaje), tokens: contarTokens(mensaje) };
     },
   };
 }

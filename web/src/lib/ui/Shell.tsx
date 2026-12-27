@@ -12,20 +12,20 @@ export function Marca() {
 }
 
 /**
- * Barra de vistas. En escritorio, píldoras en la cabecera. En 390 px, una barra fija abajo.
- * Seis entradas como máximo: lo demás va en un menú (no se pinta aquí).
+ * Barra de vistas. En escritorio, píldoras en la cabecera. En 390 px, una barra fija abajo con cinco
+ * entradas que se reparten el ancho (360 px también). Desde la sexta, la barra se desplaza en horizontal.
  */
 export function BarraVistas({ entradas }: { entradas: Entrada[] }) {
   return (
     <nav aria-label="Vistas" className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface md:static md:border-t-0 md:bg-transparent">
-      <ul className="mx-auto flex max-w-[1200px] justify-around gap-1 overflow-x-auto p-2 md:justify-start md:gap-2 md:p-0">
+      <ul className="mx-auto flex max-w-[1200px] gap-1 overflow-x-auto p-2 md:justify-start md:gap-2 md:p-0">
         {entradas.map((e) => (
-          <li key={e.id}>
+          <li key={e.id} className="min-w-[64px] flex-1 md:min-w-0 md:flex-none">
             <button
               type="button"
               aria-current={e.activa ? "page" : undefined}
               onClick={e.onElegir}
-              className={`min-h-[48px] whitespace-nowrap rounded-[var(--radius-md)] px-3 text-base font-semibold md:px-4 ${
+              className={`min-h-[48px] w-full rounded-[var(--radius-md)] px-1 text-[16px] leading-tight font-semibold text-balance md:w-auto md:whitespace-nowrap md:px-4 md:text-base md:leading-normal ${
                 e.activa ? "bg-surface text-text shadow-[inset_0_-4px_0_var(--color-amber)]" : "text-text-2 hover:text-text"
               }`}
             >

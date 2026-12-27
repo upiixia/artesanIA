@@ -1,5 +1,8 @@
 import type { Pool, PoolConnection, ResultSetHeader, RowDataPacket } from "mysql2/promise";
+import type { z } from "zod";
+import { Componente } from "../../../shared/contratos/proceso.js";
 import type { EventoPaso } from "../../../shared/reglas/reglas.js";
+import { avisarEvento } from "./consultas-avisos.js";
 
 export type PasoDeLote = {
   id: string; titulo: string; cita: string; duracionDicha: string | null; reservado: boolean; escena: unknown;
@@ -24,7 +27,45 @@ export type DatosLote = {
   pasos: PasoDeLote[];
   eventos: EventoDeLote[];
   apartados: ApartadoDeLote[];
+  /** Los dibujos de la IA aprobados que usan sus escenas. La biblioteca base la trae la pantalla. */
+  dibujos?: Dibujo[];
 };
+
+export type Dibujo = z.infer<typeof Componente>;
+export type FilaDibujo = { slug: string; espacioId: number | null; estado: string; origen: string; datos: unknown };
+
+/**
+ * De los renglones comunes y del espacio, los dibujos de la IA que se pueden enseñar. Primero se escoge el renglón
+ * que manda (el del espacio sobre el común) y después se mira su estado: un dibujo que el taller descartó o que
+ * todavía revisa no regresa por la copia común.
+ */
+export function dibujosVigentes(filas: readonly FilaDibujo[]): Dibujo[] {
+  const mandan = new Map<string, FilaDibujo>();
+  for (const f of filas) if (f.espacioId !== null || !mandan.has(f.slug)) mandan.set(f.slug, f);
+  return [...mandan.values()].flatMap((f) => {
+    if (f.estado !== "aprobado" || f.origen !== "ia") return [];
+    const r = Componente.safeParse(json(f.datos));
+    return r.success ? [r.data] : [];
+  });
+}
+
+/** Todos los dibujos que nombra una escena guardada: el fondo, las capas y lo que le faltaba. */
+export function dibujosDeEscena(escena: unknown): string[] {
+  const e = escena as { fondo?: string; capas?: { componente: string }[]; faltantes?: { slug: string }[] } | null;
+  if (!e) return [];
+  return [e.fondo, ...(e.capas ?? []).map((c) => c.componente), ...(e.faltantes ?? []).map((f) => f.slug)]
+    .filter((slug): slug is string => typeof slug === "string");
+}
+
+/** Los dibujos de la IA que se pueden enseñar de esas escenas, para el espacio del taller. */
+export async function leerDibujos(db: Lector, espacioId: number, escenas: unknown[]): Promise<Dibujo[]> {
+  const slugs = [...new Set(escenas.flatMap(dibujosDeEscena))];
+  if (!slugs.length) return [];
+  const [filas] = await db.query<RowDataPacket[]>(
+    "SELECT slug, espacio_id, estado, origen, datos FROM componentes WHERE slug IN (?) AND (espacio_id IS NULL OR espacio_id = ?)",
+    [slugs, espacioId]);
+  return dibujosVigentes(filas.map((f) => ({ slug: f.slug, espacioId: f.espacio_id, estado: f.estado, origen: f.origen, datos: f.datos })));
+}
 
 export type EventoNuevo = { pasoId: string; tipo: EventoPaso["tipo"]; anulaId?: number; ocurrioEn: Date };
 
@@ -58,7 +99,7 @@ const json = (valor: unknown) => (typeof valor === "string" ? JSON.parse(valor) 
 async function leerLote(db: Lector, id: number, bloquear: boolean): Promise<DatosLote | null> {
   const [lotes] = await db.query<RowDataPacket[]>(
     `SELECT l.id, l.estado, l.lugares, l.guardados_puesto, l.guardados_rotura, l.rotas, l.costo, l.paso_limite, l.proceso_id,
-            t.nombre AS taller, t.oficio, t.localidad, t.ficticio, t.clave_maestro,
+            t.nombre AS taller, t.oficio, t.localidad, t.ficticio, t.clave_maestro, t.espacio_id,
             p.id AS pieza_id, p.nombre AS pieza, p.color, p.precio, p.altura_cm, p.libre_por_pieza
        FROM lotes l JOIN talleres t ON t.id = l.taller_id JOIN piezas p ON p.id = l.pieza_id
       WHERE l.id = ?${bloquear ? " FOR UPDATE" : ""}`, [id]);
@@ -71,15 +112,18 @@ async function leerLote(db: Lector, id: number, bloquear: boolean): Promise<Dato
   const [apartados] = await db.query<RowDataPacket[]>(
     `SELECT a.id, a.turno, a.estado, c.apodo FROM apartados a JOIN clientes c ON c.id = a.cliente_id
       WHERE a.lote_id = ? ORDER BY a.turno`, [id]);
+  const listaDePasos = pasos.map((p) => ({ id: p.slug, titulo: p.titulo, cita: p.cita, duracionDicha: p.duracion_dicha, reservado: Boolean(p.reservado), escena: json(p.escena) }));
   return {
     id: l.id, estado: l.estado,
     taller: { nombre: l.taller, oficio: l.oficio, localidad: l.localidad, ficticio: Boolean(l.ficticio), claveMaestro: l.clave_maestro },
     pieza: { id: l.pieza_id, nombre: l.pieza, color: l.color, precio: l.precio, alturaCm: l.altura_cm, librePorPieza: l.libre_por_pieza },
     lugares: l.lugares, guardadosPuesto: l.guardados_puesto, guardadosRotura: l.guardados_rotura, rotas: l.rotas,
     costo: l.costo, pasoLimite: l.paso_limite,
-    pasos: pasos.map((p) => ({ id: p.slug, titulo: p.titulo, cita: p.cita, duracionDicha: p.duracion_dicha, reservado: Boolean(p.reservado), escena: json(p.escena) })),
+    pasos: listaDePasos,
     eventos: eventos.map(aEvento),
     apartados: apartados.map((a) => ({ id: a.id, turno: a.turno, estado: a.estado, apodo: a.apodo })),
+    // Al registrar un avance no hacen falta: no se alarga el candado del lote.
+    dibujos: bloquear ? [] : await leerDibujos(db, l.espacio_id, listaDePasos.map((p) => p.escena)),
   };
 }
 
@@ -119,8 +163,10 @@ export function almacenLotesMysql(pool: Pool): AlmacenLotes {
           [loteId, nuevo.pasoId, nuevo.tipo, nuevo.anulaId ?? null, nuevo.ocurrioEn, llave]);
         const [filas] = await conexion.query<RowDataPacket[]>(
           "SELECT id, paso_id, tipo, anula_id, ocurrio_en, registrado_en FROM eventos_paso WHERE id = ?", [alta.insertId]);
+        const evento = aEvento(filas[0]);
+        await avisarEvento(conexion, lote, evento);
         await conexion.commit();
-        return { evento: aEvento(filas[0]), repetido: false };
+        return { evento, repetido: false };
       } catch (e) {
         await conexion.rollback().catch(() => undefined);
         if (llave && esDuplicado(e)) {

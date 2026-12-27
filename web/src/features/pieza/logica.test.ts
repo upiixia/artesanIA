@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { apartar, leerEspacioGuardado, pasosParaMostrar, rutaMiPieza, textoBoton, validarApodo } from "./logica.js";
+import { apartar, decidirCargaGuardada, leerEspacioGuardado, pasosParaMostrar, rutaMiPieza, textoBoton, validarApodo } from "./logica.js";
 
 type Llamada = { ruta: string; metodo: string; cuerpo: unknown; cabeceras: Record<string, string> };
 
@@ -52,4 +52,42 @@ test("recupera_el_espacio_guardado_o_pide_uno_nuevo", () => {
   assert.equal(leerEspacioGuardado("no es json"), null, "un valor roto no se usa");
   assert.equal(leerEspacioGuardado(JSON.stringify({ piezaId: 0, loteId: 3 })), null, "un id que no es positivo no vale");
   assert.deepEqual(leerEspacioGuardado(JSON.stringify({ piezaId: 4, loteId: 8 })), { piezaId: 4, loteId: 8 });
+});
+
+test("el_reintento_conserva_la_llave_salvo_en_rechazo_o_exito", async () => {
+  // Un 502 o una respuesta ilegible pueden haber guardado ya el lugar: se reintenta con la misma llave.
+  for (const respuesta of [{ status: 502, cuerpo: null }, { status: 201, cuerpo: null }]) {
+    const f = falso(respuesta);
+    const r = await apartar({ loteId: 7, apodo: "Lupe", llave: "llave-de-prueba-0002", pedir: f.pedir });
+    assert.equal(r.ok, false);
+    assert.equal(r.ok === false && r.reintentable, true, `con ${respuesta.status} la llave se conserva`);
+  }
+  // Un 4xx es un rechazo definitivo: la llave se descarta.
+  const cuatro = falso({ status: 409, cuerpo: { error: { codigo: "llave-repetida", mensaje: "Ese intento ya se usó." } } });
+  const d = await apartar({ loteId: 7, apodo: "Lupe", llave: "llave-de-prueba-0003", pedir: cuatro.pedir });
+  assert.equal(d.ok === false && d.reintentable, false, "un 4xx no se reintenta con la misma llave");
+  // Una caída de red sigue siendo excepción: quien llama conserva la llave.
+  const caida = async () => {
+    throw new TypeError("fetch failed");
+  };
+  await assert.rejects(apartar({ loteId: 7, apodo: "Lupe", llave: "llave-de-prueba-0004", pedir: caida }));
+});
+
+test("un_rechazo_del_servidor_muestra_su_mensaje", async () => {
+  const f = falso({ status: 409, cuerpo: { error: { codigo: "lote-cerrado", mensaje: "Este lote ya no recibe apartados. Pide que te avisen del siguiente." } } });
+  const r = await apartar({ loteId: 7, apodo: "Lupe", llave: "llave-de-prueba-0005", pedir: f.pedir });
+  assert.deepEqual(r, { ok: false, mensaje: "Este lote ya no recibe apartados. Pide que te avisen del siguiente.", reintentable: false });
+});
+
+test("en_fila_no_se_presenta_como_lugar_apartado", async () => {
+  const f = falso({ status: 201, cuerpo: { apartado: { id: 10, estado: "en-fila", turno: 1 }, clave: "b".repeat(32) } });
+  const r = await apartar({ loteId: 7, apodo: "Lupe", llave: "llave-de-prueba-0006", pedir: f.pedir });
+  assert.equal(r.ok === true && r.enFila, true, "una respuesta en-fila se marca como fila");
+});
+
+test("la_copia_guardada_solo_se_reemplaza_con_un_404", () => {
+  assert.equal(decidirCargaGuardada(200), "usar");
+  assert.equal(decidirCargaGuardada(404), "crear");
+  assert.equal(decidirCargaGuardada(500), "error", "un 5xx no crea otra copia");
+  assert.equal(decidirCargaGuardada("red"), "error", "una caída de red no crea otra copia");
 });

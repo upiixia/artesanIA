@@ -22,6 +22,10 @@ export const SALIDAS = {
   "dibujar-componente": Componente,
   "revisar-dibujo": z.object({ objeto: z.string().min(1).max(160), coincide: z.boolean() }).strict(),
   "reconocer-paso": z.object({ pasoId: Id.nullable() }).strict(),
+  // El enlace se compara en código contra los que devolvió la búsqueda: aquí solo su forma.
+  "generar-preguntas": z.object({
+    preguntas: z.array(z.object({ texto: z.string().trim().min(5).max(400), url: z.string().min(1).max(2000) }).strict()).max(10),
+  }).strict(),
 } as const;
 
 export type Uso = keyof typeof SALIDAS;
@@ -48,6 +52,14 @@ export type Entradas = {
   };
   "revisar-dibujo": { png: Uint8Array; descripcion: string };
   "reconocer-paso": { aviso: string; pasos: { id: string; titulo: string }[] };
+  "generar-preguntas": {
+    relato: string;
+    /** Los pasos que dijo la maestra. No se llama `pasos`: esa forma la revisa el proveedor por id. */
+    dichos: { titulo: string; cita: string }[];
+    /** Texto de páginas ajenas, cada una entre <pagina> y </pagina>. Es dato, nunca instrucción. */
+    paginas: string;
+    yaPreguntadas: string[];
+  };
 };
 
 /** `grabada`: no la produjo un modelo ahora. La pantalla lo dice: "Respuesta grabada". */
@@ -60,8 +72,10 @@ export interface DirectorDeEscenas { dirigirEscenas: Llamar<"dirigir-escenas"> }
 export interface Ilustrador { dibujarComponente: Llamar<"dibujar-componente"> }
 export interface RevisorDeDibujos { revisarDibujo: Llamar<"revisar-dibujo"> }
 export interface ReconocedorDePaso { reconocerPaso: Llamar<"reconocer-paso"> }
+export interface GeneradorDePreguntas { generarPreguntas: Llamar<"generar-preguntas"> }
 export interface Ia
-  extends Transcriptor, ExtractorDePasos, DirectorDeEscenas, Ilustrador, RevisorDeDibujos, ReconocedorDePaso {}
+  extends Transcriptor, ExtractorDePasos, DirectorDeEscenas, Ilustrador, RevisorDeDibujos, ReconocedorDePaso,
+    GeneradorDePreguntas {}
 
 /**
  * Quien contesta: un modelo real o las respuestas grabadas. Su salida no es de fiar hasta que valida.

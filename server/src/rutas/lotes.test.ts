@@ -4,7 +4,7 @@ import type { AddressInfo } from "node:net";
 import { test } from "node:test";
 import { crearApp } from "../app.js";
 import type { AlmacenLotes, ApartadoDeLote, DatosLote, EventoDeLote } from "../db/consultas-lotes.js";
-import { rutaLotes } from "./lotes.js";
+import { rutaLotes, vistaPublica } from "./lotes.js";
 import { rutaMiPieza } from "./mi-pieza.js";
 
 const leer = (nombre: string) => JSON.parse(readFileSync(new URL(`../../../demo/${nombre}`, import.meta.url), "utf8"));
@@ -202,7 +202,7 @@ test("un_paso_reservado_no_sale_en_la_respuesta_publica", async () => {
   };
   await conServidor(almacen, async (pedir) => {
     const publico = await (await pedir("/api/lotes/1")).json();
-    assert.deepEqual(publico.pasos[4], { id: "esmaltar", titulo: null, cita: null, duracionDicha: null, reservado: true, escena: null });
+    assert.deepEqual(publico.pasos[4], { id: "reservado-5", titulo: null, cita: null, duracionDicha: null, reservado: true, escena: null });
     assert.equal(JSON.stringify(publico).includes("esmalte blanco"), false);
     const maestra = await (await pedir("/api/lotes/1", { headers: { "x-clave-maestro": CLAVE_MAESTRA } })).json();
     assert.equal(maestra.pasos[4].titulo, "Baño de esmalte");
@@ -254,4 +254,33 @@ test("anular_y_corregir_la_fecha_de_un_aviso_sigue_funcionando", async () => {
     // Una anulación con fecha absurda tampoco llega a la base.
     assert.equal((await pedir("/api/lotes/1/eventos", comoMaestra({ tipo: "anulado", ocurrioEn: "1900-01-01T00:00:00Z" }))).status, 400);
   });
+});
+
+test("un_paso_reservado_no_dice_cual_es_en_el_lote_ni_en_mi_pieza", async () => {
+  const { almacen } = almacenFake();
+  const original = almacen.lote.bind(almacen);
+  // El lote va justo en el paso reservado, que también es el último en que se puede apartar.
+  let secreto = "", lugar = 0;
+  almacen.lote = async (id) => {
+    const lote = await original(id);
+    if (!lote) return lote;
+    secreto = lote.eventos.at(-1)!.pasoId;
+    lugar = lote.pasos.findIndex((p) => p.id === secreto) + 1;
+    lote.pasos[lugar - 1].reservado = true;
+    return { ...lote, pasoLimite: secreto };
+  };
+  await conServidor(almacen, async (pedir) => {
+    const publico = await (await pedir("/api/lotes/1")).json();
+    assert.ok(!JSON.stringify(publico).includes(secreto));
+    // El mismo nombre en todas partes: la pantalla sabe que es el mismo paso.
+    const visto = `reservado-${lugar}`;
+    assert.deepEqual([publico.pasoLimite, publico.punto.pasoId, publico.pasos[lugar - 1].id], [visto, visto, visto]);
+    assert.equal(publico.historial.at(-1).pasoId, visto);
+    // Los demás pasos conservan el suyo, y la maestra ve todo.
+    assert.equal(publico.pasos[0].id, publico.historial[0].pasoId);
+    const maestra = await (await pedir("/api/lotes/1", { headers: { "x-clave-maestro": CLAVE_MAESTRA } })).json();
+    assert.deepEqual([maestra.pasoLimite, maestra.punto.pasoId, maestra.historial.at(-1).pasoId], [secreto, secreto, secreto]);
+  });
+  const lote = (await almacen.lote(1))!;
+  assert.ok(!JSON.stringify(vistaPublica(lote)).includes(secreto), "Mi pieza usa esta misma vista");
 });

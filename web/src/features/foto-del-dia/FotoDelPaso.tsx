@@ -22,20 +22,22 @@ export function FotoDelPaso({ dibujo, foto, paso, clave }: FotoDelPasoProps) {
   const fecha = hayFoto ? fechaDeFoto(foto.fecha) : "";
   return (
     <div className="@container">
-      <div className={hayFoto ? "grid gap-6 @xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] @xl:items-start" : ""}>
+      <div className={hayFoto ? "grid gap-8 @3xl:grid-cols-[minmax(0,1fr)_352px] @3xl:items-start" : ""}>
         {hayFoto && (
           <figure className="flex min-w-0 flex-col gap-3">
             <img
               src={src}
               alt={`Foto del taller${paso ? ` del paso ${paso}` : ""}, ${fecha}`}
               onError={() => setRota(src)}
-              className="max-h-[70vh] w-full rounded-[var(--radius-lg)] bg-surface object-contain"
+              className="h-auto max-h-[60vh] w-auto max-w-full self-start rounded-[var(--radius-lg)]"
             />
-            <figcaption><EncabezadoSeccion titulo={`Foto del taller, ${fecha}`} /></figcaption>
+            {/* La fecha va arriba para verse al entrar; balanceada, no parte "12 de diciembre". */}
+            <figcaption className="order-first text-balance"><EncabezadoSeccion titulo={`Foto del taller, ${fecha}`} /></figcaption>
           </figure>
         )}
         <figure className="flex min-w-0 flex-col gap-3">
-          <div className="overflow-hidden rounded-[var(--radius-lg)]">{dibujo}</div>
+          {/* El dibujo mide 176 de ancho: solo se amplía 1, 2 o 4 veces, para que sus pixeles queden parejos. */}
+          <div className={`w-[176px] overflow-hidden rounded-[var(--radius-lg)] @[352px]:w-[352px] ${hayFoto ? "" : "@[704px]:w-[704px]"}`}>{/* design-lint: ok, múltiplos enteros del dibujo en px (aquí 1 rem son 18 px) */}{dibujo}</div>
           <figcaption className="text-base text-text-2">Dibujo del paso</figcaption>
         </figure>
       </div>

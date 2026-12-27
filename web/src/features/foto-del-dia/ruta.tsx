@@ -78,10 +78,12 @@ export default function RutaFotoDelDia() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3">
+      {/* Cabecera de un renglón: la foto y su fecha tienen que verse al entrar. */}
+      <header className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <h1 className="font-display text-xl text-text">{lote.pieza.nombre}</h1>
+        <p className="text-lg text-text-2">{actual.texto}</p>
         {lote.taller.ficticio && <InsigniaDato>Ejemplo ficticio</InsigniaDato>}
-        <EncabezadoVista titulo={lote.pieza.nombre} apoyo={actual.texto} />
-      </div>
+      </header>
       {/* Para el cliente la foto se queda con todo el ancho; la maestra la ve a un lado de su botón. */}
       <div className={clave === undefined ? "flex flex-col gap-8" : "grid gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] [&>*]:min-w-0"}>
         <div>

@@ -9,7 +9,7 @@ import { limitar } from "../seguridad/limitar.js";
 export const MAXIMO_POR_PERSONA = 6;
 
 /** Algo que no se puede hacer. El mensaje dice qué hacer. */
-class NoSePuede extends Error {
+export class NoSePuede extends Error {
   constructor(readonly estado: number, readonly codigo: string, mensaje: string) {
     super(mensaje);
   }
@@ -116,16 +116,25 @@ async function confirmar({ lote, ...db }: LoteBloqueado, id: number, clave: stri
   return vista(despues, { ...suyo, estado });
 }
 
-const numero = (valor: unknown) => {
+export const numero = (valor: unknown) => {
   const n = typeof valor === "string" && /^\d+$/.test(valor) ? Number(valor) : valor;
   return typeof n === "number" && Number.isSafeInteger(n) && n > 0 ? n : null;
 };
-const claveDe = (req: Request) => {
+export const claveDe = (req: Request) => {
   const clave = req.get("x-clave-cliente");
   if (clave === undefined) return null;
   if (!/^[0-9a-f]{32}$/.test(clave)) throw new NoSePuede(400, "clave-invalida", "Tu enlace está incompleto. Ábrelo otra vez como te lo dimos.");
   return clave;
 };
+
+/** Solo un apodo: nada de datos que digan quién es. */
+export function leerApodo(texto: unknown): string {
+  const apodo = typeof texto === "string" ? texto.trim().replace(/\s+/g, " ") : "";
+  if (apodo.length < 1 || apodo.length > 40) throw new NoSePuede(400, "apodo-invalido", "Escribe un apodo de 1 a 40 letras.");
+  if (apodo.includes("@") || apodo.replace(/\D/g, "").length >= 7)
+    throw new NoSePuede(400, "solo-apodo", "Escribe solo un apodo, sin correo ni teléfono.");
+  return apodo;
+}
 
 function leerPedido(req: Request): Pedido & { loteId: number } {
   const loteId = numero(req.body?.loteId);
@@ -136,14 +145,7 @@ function leerPedido(req: Request): Pedido & { loteId: number } {
   const llave = req.get("idempotency-key")?.toLowerCase() ?? null;
   if (llave !== null && !/^[\w-]{16,80}$/.test(llave))
     throw new NoSePuede(400, "llave-invalida", "La cabecera Idempotency-Key lleva de 16 a 80 letras, números o guiones. Usa un UUID.");
-  const texto: unknown = req.body?.apodo;
-  const apodo = typeof texto === "string" ? texto.trim().replace(/\s+/g, " ") : "";
-  if (!clave) {
-    if (apodo.length < 1 || apodo.length > 40) throw new NoSePuede(400, "apodo-invalido", "Escribe un apodo de 1 a 40 letras.");
-    if (apodo.includes("@") || apodo.replace(/\D/g, "").length >= 7)
-      throw new NoSePuede(400, "solo-apodo", "Escribe solo un apodo, sin correo ni teléfono.");
-  }
-  return { loteId, clave, llave, apodo: clave ? null : apodo };
+  return { loteId, clave, llave, apodo: clave ? null : leerApodo(req.body?.apodo) };
 }
 
 export function rutaApartados({ almacen }: { almacen: AlmacenApartados | null }): Router {

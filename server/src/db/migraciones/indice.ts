@@ -1,5 +1,6 @@
 import * as m001 from "./001-tablas.js";
 import * as m002 from "./002-rotas.js";
+import * as m004 from "./004-permisos.js";
 
 export type Migracion = { nombre: string; sentencias: string[] };
 
@@ -20,4 +21,4 @@ const m003: Migracion = {
 };
 
 /** En orden. Una migración publicada no se edita: los cambios van en un archivo nuevo, con el número siguiente. */
-export const migraciones: Migracion[] = [m001, m002, m003];
+export const migraciones: Migracion[] = [m001, m002, m003, m004];

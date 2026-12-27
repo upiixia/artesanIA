@@ -60,6 +60,7 @@ const almacen: AlmacenFotos = {
   guardar: async (_loteId, eventoId, foto) => (guardadas.set(eventoId, foto), SUBIDA),
   subidas: async () => [...guardadas.keys()].sort((a, b) => a - b).map((eventoId) => ({ eventoId, subidaEn: SUBIDA })),
   leer: async (_loteId, eventoId) => guardadas.get(eventoId) ?? null,
+  quitar: async (_loteId, eventoId) => guardadas.delete(eventoId),
 };
 
 const servidores: { close(): void }[] = [];
@@ -176,4 +177,31 @@ test("la_foto_se_guarda_sin_ubicacion", async () => {
     assert.equal((await subir(1, entra)).estado, 201);
     assert.deepEqual((await ver(1)).bytes, queda);
   }
+});
+
+test("la_maestra_quita_la_foto_y_ya_no_queda_guardada", async () => {
+  const { base, subir, lista, ver } = montar();
+  const quitar = async (eventoId: number | string, clave: string | null = CLAVE) => {
+    const r = await fetch(`${base}1/eventos/${eventoId}/foto`, { method: "DELETE", headers: clave ? { "x-clave-maestro": clave } : {} });
+    return { estado: r.status, cuerpo: (await r.json()) as any };
+  };
+  assert.equal((await subir(1, png())).estado, 201);
+
+  // Solo su taller. Nadie más la quita.
+  assert.deepEqual([(await quitar(1, null)).estado, (await quitar(1, "x".repeat(32))).estado], [401, 403]);
+  assert.equal((await ver(1)).estado, 200);
+
+  assert.deepEqual(await quitar(1), { estado: 200, cuerpo: { quitada: true } });
+  assert.equal(guardadas.has(1), false);
+  assert.equal((await ver(1)).estado, 404);
+  assert.deepEqual((await lista()).cuerpo, { fotos: [] });
+  // Tocar dos veces no es un error, y después se puede subir otra.
+  assert.deepEqual(await quitar(1), { estado: 200, cuerpo: { quitada: false } });
+  assert.equal((await subir(1, png())).estado, 201);
+
+  // También la de un aviso anulado: no se ve, pero seguía guardada.
+  guardadas.set(3, { bytes: jpeg(), mime: "image/jpeg" });
+  assert.deepEqual((await quitar(3)).cuerpo, { quitada: true });
+  assert.equal(guardadas.has(3), false);
+  for (const ajeno of [99, "x"]) assert.equal((await quitar(ajeno)).estado, 404);
 });

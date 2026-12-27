@@ -38,3 +38,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1798350624 | plan | mauro/mauro | tasks added: ART-070 ART-071 | Why: backlog without PR (Plan-Channel: claims)
 - 1798351091 | extend ART-039 | mauro-5 | +server/src/db/migraciones/indice.ts | Why: registrar la migracion 003 que guarda la foto
 - 1798351104 | extend ART-033 | mauro-3 | +server/src/ia/proveedor.ts | Why: el uso nuevo generar-preguntas necesita una línea en crearIa y sin ella no compila
+- 1798351326 | extend ART-035 | mauro-2 | +server/src/db/consultas-lotes.ts | Why: registrarEvento crea los avisos en la misma transacción que guarda el último paso

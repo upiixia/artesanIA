@@ -1,4 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import { Boton } from "./Button";
+import { ROLES, type Rol } from "./roles";
 
 export type Entrada = { id: string; texto: string; activa?: boolean; onElegir: () => void };
 
@@ -57,15 +59,66 @@ export function BarraVistas({ entradas }: { entradas: Entrada[] }) {
   );
 }
 
-/** Cáscara de la app: cabecera con la marca y las vistas; el contenido va debajo. */
-export function AppShell({ entradas, children }: { entradas: Entrada[]; children: ReactNode }) {
+/** Quién está usando la app: la etiqueta del rol y un botón para cambiarlo. Sin rol, la barra no muestra vistas. */
+export function RolActivo({ rol, alCambiar }: { rol?: Rol; alCambiar: () => void }) {
+  if (!rol) return null;
+  return (
+    <div className="flex items-center gap-3">
+      <span className="rounded-full bg-surface px-3 py-1 text-base font-semibold text-text shadow-[inset_0_0_0_1px_var(--color-line)]">
+        Entras como: {ROLES[rol].nombre}
+      </span>
+      <Boton variante="linea" tamano="sm" onClick={alCambiar}>Cambiar</Boton>
+    </div>
+  );
+}
+
+/** La pregunta de la entrada: quién eres. Solo elige rol; no muestra ninguna vista. */
+export function EleccionRol({ alElegir }: { alElegir: (rol: Rol) => void }) {
+  return (
+    <section aria-labelledby="quien-eres" className="flex flex-col gap-6">
+      <h1 id="quien-eres" className="font-display text-[40px] leading-tight text-text md:text-[56px]">¿Quién eres?</h1>
+      <div className="grid gap-4 md:grid-cols-2">
+        {(Object.keys(ROLES) as Rol[]).map((rol) => (
+          <button
+            key={rol}
+            type="button"
+            onClick={() => alElegir(rol)}
+            className="flex min-h-[48px] flex-col items-start gap-2 rounded-[var(--radius-lg)] bg-surface p-6 text-left shadow-[inset_0_0_0_1px_var(--color-line)] hover:shadow-[inset_0_0_0_2px_var(--color-accent)]"
+          >
+            <span className="font-display text-3xl text-text">{ROLES[rol].nombre}</span>
+            <span className="text-lg text-text-2">{ROLES[rol].pregunta}</span>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** Cáscara de la app: cabecera con la marca, el rol y las vistas; el contenido va debajo. */
+export function AppShell({
+  entradas,
+  rol,
+  alCambiarRol,
+  guia,
+  children,
+}: {
+  entradas: Entrada[];
+  rol?: Rol;
+  alCambiarRol: () => void;
+  guia?: string;
+  children: ReactNode;
+}) {
   return (
     <div className="min-h-dvh">
       <header className="mx-auto flex max-w-[1200px] flex-col gap-4 px-4 pt-6 md:flex-row md:items-center md:justify-between md:px-8">
         <Marca />
-        <BarraVistas entradas={entradas} />
+        <RolActivo rol={rol} alCambiar={alCambiarRol} />
+        {rol && <BarraVistas entradas={entradas} />}
       </header>
-      <main className="mx-auto max-w-[1200px] px-4 pb-28 pt-8 md:px-8 md:pb-16">{children}</main>
+      <main className="mx-auto max-w-[1200px] px-4 pb-28 pt-8 md:px-8 md:pb-16">
+        {guia && rol && <p className="mb-6 text-base text-text-2">{guia}</p>}
+        {children}
+      </main>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState, type ComponentType } from "react";
-import { AppShell } from "./lib/ui/Shell";
+import { AppShell, EleccionRol } from "./lib/ui/Shell";
 import { VISTAS_BLOQUEADAS } from "./lib/ui/pantallas/PantallasBloqueadas";
+import { GUIA, ROLES, rolDeVista, vistasDelRol, type Rol } from "./lib/ui/roles";
 
 // Cada feature entra sola: su ruta es web/src/features/<carpeta>/ruta.tsx (default export). Ninguna pantalla edita este archivo.
 // La dirección de la vista es /<carpeta>/... (por ejemplo /mi-pieza/<clave>); lo que sigue lo lee la propia feature.
@@ -39,31 +40,66 @@ const bloqueadas: Vista[] = VISTAS_BLOQUEADAS.filter((v) => !sustituidas.has(v.i
 
 const vistas: Vista[] = [...deFeatures, ...bloqueadas].sort((a, b) => a.orden - b.orden);
 
-const idDeLaDireccion = () => {
+// La vista que pide la dirección o ?vista=; null en la raíz (la entrada decide con el rol).
+const idDeLaDireccion = (): string | null => {
   const primero = window.location.pathname.split("/")[1] ?? "";
   const pedida = new URLSearchParams(window.location.search).get("vista");
-  return (vistas.find((v) => v.id === primero) ?? vistas.find((v) => v.id === pedida) ?? vistas[0]).id;
+  return (vistas.find((v) => v.id === primero) ?? vistas.find((v) => v.id === pedida))?.id ?? null;
 };
 
+const conRol = (rol: Rol | undefined, id: string | null): Rol | undefined => (id ? rolDeVista(id) : undefined) ?? rol;
+
 export default function App() {
-  const [id, setId] = useState(idDeLaDireccion);
+  const [id, setId] = useState<string | null>(idDeLaDireccion);
+  // El rol sale de la dirección; una vista compartida (inicio, avisos…) no lo cambia.
+  const [rol, setRol] = useState<Rol | undefined>(() => conRol(undefined, idDeLaDireccion()));
+
   useEffect(() => {
-    const alVolver = () => setId(idDeLaDireccion());
+    const alVolver = () => {
+      const nueva = idDeLaDireccion();
+      setId(nueva);
+      setRol((r) => conRol(r, nueva));
+    };
     window.addEventListener("popstate", alVolver);
     return () => window.removeEventListener("popstate", alVolver);
   }, []);
-  const actual = vistas.find((v) => v.id === id) ?? vistas[0];
+
+  // Las claves privadas viajan en la dirección: al cambiar de vista o de rol se conserva lo que venía después de "?".
+  const ir = (destino: string) => window.history.pushState(null, "", `/${destino}${window.location.search}`);
   const elegir = (destino: string) => {
-    // Las claves privadas viajan en la dirección: al cambiar de vista se conserva lo que venía después de "?".
-    window.history.pushState(null, "", `/${destino}${window.location.search}`);
+    ir(destino);
     setId(destino);
+    setRol((r) => conRol(r, destino));
   };
+  const elegirRol = (nuevo: Rol) => {
+    elegir(ROLES[nuevo].entrada);
+    setRol(nuevo);
+  };
+  const cambiarRol = () => {
+    window.history.pushState(null, "", `/${window.location.search}`);
+    setId(null);
+    setRol(undefined);
+  };
+
+  // Sin rol y en la raíz, la entrada pregunta quién eres. Con rol, la raíz va a su vista de entrada.
+  const enRaiz = id === null;
+  if (enRaiz && !rol) {
+    return (
+      <AppShell entradas={[]} alCambiarRol={cambiarRol}>
+        <EleccionRol alElegir={elegirRol} />
+      </AppShell>
+    );
+  }
+  const destino = enRaiz && rol ? ROLES[rol].entrada : id!;
+  const actual = vistas.find((v) => v.id === destino) ?? vistas[0];
+  // La barra solo muestra las vistas del rol activo (Permisos incluida, aunque no sea de barra por sí sola).
+  const deRol = rol ? vistasDelRol(rol) : [];
+  const entradas = vistas
+    .filter((v) => deRol.includes(v.id))
+    .map((v) => ({ id: v.id, texto: v.texto, activa: v.id === actual.id, onElegir: () => elegir(v.id) }));
   return (
-    <AppShell
-      entradas={vistas
-        .filter((v) => v.enBarra || v.id === actual.id)
-        .map((v) => ({ id: v.id, texto: v.texto, activa: v.id === actual.id, onElegir: () => elegir(v.id) }))}
-    >
+    <AppShell entradas={entradas} rol={rol} alCambiarRol={cambiarRol} guia={GUIA[actual.id]}>
+      {!rol && <EleccionRol alElegir={elegirRol} />}
       <actual.Componente />
     </AppShell>
   );

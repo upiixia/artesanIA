@@ -299,3 +299,17 @@ Append-only; the last section of an ID replaces its section in the backlog. Why:
 - **Tests:** al_aprobar_el_dibujo_reemplaza_al_sustituto, aprobar_en_una_visita_no_cambia_la_biblioteca_comun, cuenta_reutilizados_y_nuevos
 - **Verify:** `npm run build && npx tsx --test server/src/rutas/componentes.test.ts && npx tsx --test server/src/rutas/componentes.int.test.ts`
 - **Next step:** `server/src/rutas/componentes.test.ts` con almacén Fake
+
+## ART-039 · Foto real del día, servidor
+
+- **Type:** feature
+- **Priority:** P1
+- **Estimate:** 40 min
+- **Rubric / Spec:** C5 · `IDEA.md` §5.6, §9.2
+- **Depends on:** ART-001, ART-004, ART-038
+- **Paths:** server/src/rutas/fotos.ts, server/src/rutas/fotos.test.ts, server/src/db/migraciones/indice.ts
+- **Freeze-Allowed:** no
+- **Acceptance:** La maestra agrega una foto al avisar un paso: solo imagen, 10 MB como máximo, comprobando el tipo real, La foto queda ligada a su evento, con su fecha. La pantalla va en ART-069
+- **Tests:** un_archivo_que_no_es_imagen_se_rechaza, la_foto_queda_ligada_a_su_evento_con_fecha
+- **Verify:** `npm run build && npx tsx --test server/src/rutas/fotos.test.ts`
+- **Next step:** `server/src/rutas/fotos.test.ts` con almacén Fake

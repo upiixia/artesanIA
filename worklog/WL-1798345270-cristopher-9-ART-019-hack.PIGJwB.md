@@ -11,3 +11,4 @@
 ## History
 - 1798345270 | CLAIMED | cristopher-9 | claim; next: demo.int.ts con crearApp y el pool real; ahead on ART-016's handed-in commit 86f4c0e | Harness: unknown | Model: unknown
 - 1798345720 | REVIEW | cristopher-9 | done; PR https://github.com/upiixia/artesanIA/pull/29; evidence: demo.int.ts 3/3 contra MySQL 8.4 con main al dia, smoke PRODUCT_PASS · red at 86f4c0e:   name: 'AssertionError'; reviewer: - | Harness: unknown | Model: unknown
+- 1798345925 | REVIEW | cristopher-1 | review; approve; SHA 415d27e92c1b066d09ead8f53aaa288f6bc582c4; reviewer cristopher-1 (checks red) | Harness: claude-code | Model: claude-sonnet-5-6

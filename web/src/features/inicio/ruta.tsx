@@ -169,6 +169,18 @@ export default function Inicio() {
   const pedidoPorClic = useRef(false);
 
   // Tras un clic, el panel (o el error) se lleva a la vista. Al recargar no se mueve nada.
+  // Al volver con Atrás el navegador puede devolver esta página tal como quedó ("Preparando…"): se deja lista para tocar otra vez.
+  useEffect(() => {
+    const alMostrar = (e: PageTransitionEvent) => {
+      if (!e.persisted) return;
+      enCurso.current = false;
+      pedidoPorClic.current = false;
+      setEstado((actual) => (actual.tipo === "preparando" ? { tipo: "inicio" } : actual));
+    };
+    window.addEventListener("pageshow", alMostrar);
+    return () => window.removeEventListener("pageshow", alMostrar);
+  }, []);
+
   useEffect(() => {
     if (!pedidoPorClic.current) return;
     if (estado.tipo !== "lista" && estado.tipo !== "error") return;

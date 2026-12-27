@@ -1,7 +1,7 @@
 # STATE
 
 Phase: feature freeze; authorized fixes, rehearsal and submission only
-Updated: 1798373922
+Updated: 1798374168
 AVAILABLE: ART-047 ART-087 ART-090 
 CLAIMED: ART-088 ART-089 ART-092 ART-096 
 BLOCKED: -
@@ -17,11 +17,11 @@ ART-096 | CLAIMED | cristopher-41 | until 1798376620
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1798370284 | ART-091 | Espera en tiempo (no posicion) para la confirmacion; el aspecto no cambia | Why: El segundo toque cae sobre Si, aprobar al abrirse la pregunta
 - 1798370566 | plan | joahan/joahan | tasks added: ART-096 | Why: backlog without PR (Plan-Channel: claims)
 - 1798370738 | deadline freeze/moved.6/1798380000 | FREEZE_MOVED | Freeze moved by joahan until 2026-12-27 14:00 UTC (epoch 1798380000): every task may be claimed and merged until 
 - 1798373811 | deadline lease/ART-096/1798373443 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 - 1798373811 | deadline abandoned/ART-096.lease/1798373443 | ABANDONED | ART-096 abandoned: lease expired 6 min ago; Claim kept, nothing released.
+- 1798374168 | ART-097 | follow-up of ART-005 by cris-terminal-1: Flujo claro por rol: la entrada pregunta quien eres (clienta o maestra del taller); cada rol ve solo sus vistas y 
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.

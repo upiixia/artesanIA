@@ -1195,3 +1195,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Test-First:** no (cambio visual: tokens de color, maquetación de la portada y dibujo; la prueba son las capturas y la crítica de diseño; las pruebas existentes de inicio siguen pasando)
 - **Acceptance:** Recipe: flow · Hero: la escena del taller. En la portada la escena ocupa al menos 40 % de la primera vista a 1280x720 y no corta ningún objeto; a 390 y 360 no hay desborde horizontal, El color de acento de botones y enlaces es cálido y pasa contraste AA (4.5:1) sobre el fondo y con su texto; la jarra azul del ejemplo sigue siendo azul, La escena del taller tiene más detalle (luz, sombras, objetos) sin perder nitidez de pixel art ni animarse con movimiento reducido, Las demás pantallas siguen legibles con el acento nuevo; `web/DESIGN.md` nombra el acento y la letra de títulos (Fredoka)
 - **Verify:** `npm run build && npx tsx --test web/src/features/inicio/*.test.ts && bash .uak/bin/design-lint && bash .uak/bin/uak lint`
+
+## ART-097 · Flujo claro por rol: la entrada pregunta quien eres (clienta o maestra del taller); cada rol ve solo sus vistas y sus acciones (clienta: La pieza, Mi pieza, El lote; maestra: Mi taller, Crear proceso, Permisos); en cada vista se entiende que puede hacer y cual es el siguiente paso (follow-up of ART-005)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** ART-005
+- **Follow-up of:** ART-005
+- **Paths:** web/DESIGN.md, web/src/index.css, web/src/lib/ui/, web/src/App.tsx, web/public/design-lock/
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - Flujo claro por rol: la entrada pregunta quien eres (clienta o maestra del taller); cada rol ve solo sus vistas y sus acciones (clienta: La pieza, Mi pieza, El lote; maestra: Mi taller, Crear proceso, Permisos); en cada vista se entiende que puede hacer y cual es el siguiente paso
+- **Verify:** `test -s web/DESIGN.md && ls web/public/design-lock/screens/*-1280.png && bash .uak/bin/uak lint`

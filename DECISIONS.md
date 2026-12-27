@@ -102,3 +102,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1798370738 | deadline freeze/moved.6/1798380000 | FREEZE_MOVED | Freeze moved by joahan until 2026-12-27 14:00 UTC (epoch 1798380000): every task may be claimed and merged until then; after it the freeze holds again.
 - 1798373811 | deadline lease/ART-096/1798373443 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 - 1798373811 | deadline abandoned/ART-096.lease/1798373443 | ABANDONED | ART-096 abandoned: lease expired 6 min ago; Claim kept, nothing released.
+- 1798374168 | ART-097 | follow-up of ART-005 by cris-terminal-1: Flujo claro por rol: la entrada pregunta quien eres (clienta o maestra del taller); cada rol ve solo sus vistas y sus acciones (clienta: La pieza, Mi pieza, El lote; maestra: Mi taller, Crear proceso, Permisos); en cada vista se entiende que puede hacer y cual es el siguiente paso | Why: same Paths, no scope change

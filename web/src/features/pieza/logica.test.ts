@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { apartar, decidirCargaGuardada, leerEspacioGuardado, pasosParaMostrar, rutaMiPieza, textoBoton, validarApodo } from "./logica.js";
+import { apartar, compartirEnCurso, decidirCargaGuardada, leerEspacioGuardado, pasosParaMostrar, rutaMiPieza, textoBoton, validarApodo } from "./logica.js";
 
 type Llamada = { ruta: string; metodo: string; cuerpo: unknown; cabeceras: Record<string, string> };
 
@@ -90,4 +90,21 @@ test("la_copia_guardada_solo_se_reemplaza_con_un_404", () => {
   assert.equal(decidirCargaGuardada(404), "crear");
   assert.equal(decidirCargaGuardada(500), "error", "un 5xx no crea otra copia");
   assert.equal(decidirCargaGuardada("red"), "error", "una caída de red no crea otra copia");
+});
+
+test("dos_montajes_a_la_vez_crean_una_sola_copia", async () => {
+  let veces = 0;
+  const cargar = compartirEnCurso(async () => ++veces);
+  assert.deepEqual(await Promise.all([cargar(), cargar()]), [1, 1], "las dos cargas comparten la misma copia");
+  assert.equal(await cargar(), 2, "al terminar, la siguiente carga vuelve a leer");
+});
+
+test("una_carga_fallida_se_puede_reintentar", async () => {
+  let veces = 0;
+  const cargar = compartirEnCurso(async () => {
+    if (++veces === 1) throw new Error("red");
+    return veces;
+  });
+  await assert.rejects(cargar());
+  assert.equal(await cargar(), 2, "Reintentar pide de nuevo");
 });

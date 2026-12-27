@@ -96,3 +96,15 @@ export function leerEspacioGuardado(texto: string | null): EspacioGuardado | nul
     return null;
   }
 }
+
+/**
+ * Mientras una carga sigue en curso, las demás reciben esa misma promesa: StrictMode monta dos veces
+ * y sin esto se creaban dos copias de la demo. Al terminar (bien o mal) la siguiente vuelve a leer.
+ */
+export function compartirEnCurso<T>(cargar: () => Promise<T>): () => Promise<T> {
+  let enCurso: Promise<T> | null = null;
+  return () =>
+    (enCurso ??= cargar().finally(() => {
+      enCurso = null;
+    }));
+}

@@ -84,3 +84,5 @@ Why: a reversible option after 15 min keeps work moving.
 - 1798361894 | ART-088 | follow-up of ART-008 by mauro-3: Mi pieza ensena la foto del dia y deja pedir avisos en el navegador | Why: same Paths, no scope change
 - 1798364299 | deadline lease/ART-037/1798364018 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 - 1798364299 | deadline abandoned/ART-037.lease/1798364018 | ABANDONED | ART-037 abandoned: lease expired 4 min ago; Claim kept, nothing released.
+- 1798365427 | deadline lease/ART-088/1798364678 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
+- 1798365427 | deadline abandoned/ART-088.lease/1798364678 | ABANDONED | ART-088 abandoned: lease expired 12 min ago; Claim kept, nothing released.

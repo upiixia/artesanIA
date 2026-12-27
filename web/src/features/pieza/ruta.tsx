@@ -107,12 +107,15 @@ export default function LaPieza() {
         />
       ) : (
         // Mientras no llega el modelo (ART-027), la jarra en pixeles ocupa su lugar sin dejar hueco.
-        <Taller fx={280} fy={135} ventana={300} ratio={1} className="self-start rounded-[var(--radius-lg)]" etiqueta={`${pieza.nombre} en su repisa, secando a la sombra`} />
+        // En 390 la escena va al 85 % del ancho: así "Apartar" queda sobre la barra fija, sin tapar.
+        <div className="mx-auto w-[85%] md:w-full">
+          <Taller fx={280} fy={135} ventana={300} ratio={1} className="rounded-[var(--radius-lg)]" etiqueta={`${pieza.nombre} en su repisa, secando a la sombra`} />
+        </div>
       )}
-      <Superficie className="flex flex-col gap-3">
+      <Superficie className="flex flex-col gap-2">
         <div className="flex flex-col gap-2">
           {pieza.taller.ficticio && <InsigniaDato>Ejemplo ficticio</InsigniaDato>}
-          <EncabezadoVista titulo={pieza.nombre} apoyo={`Hecha a mano en ${pieza.taller.nombre}.`} />
+          <EncabezadoVista titulo={pieza.nombre} apoyo="Hecha a mano en el taller." />
         </div>
         <div className="flex flex-wrap gap-x-6 gap-y-2">
           <span className="flex flex-col">
@@ -125,36 +128,38 @@ export default function LaPieza() {
           </span>
         </div>
         {lote && (
-          <p className="text-lg text-text">{`Quedan ${disponibles} ${disponibles === 1 ? "lugar" : "lugares"} en el lote`}</p>
+          <p className="text-base text-text">{`Quedan ${disponibles} ${disponibles === 1 ? "lugar" : "lugares"} en el lote`}</p>
         )}
 
         {puedeApartar ? (
-          <form onSubmit={alApartar} className="flex flex-col gap-3" noValidate>
+          <form onSubmit={alApartar} className="flex flex-col gap-2" noValidate>
             <label htmlFor="apodo" className="text-base text-text">
               Tu apodo, sin datos personales
             </label>
-            <input
-              id="apodo"
-              name="apodo"
-              type="text"
-              autoComplete="nickname"
-              maxLength={60}
-              value={apodo}
-              aria-describedby={mensaje ? "apodo-error" : undefined}
-              onChange={(e) => {
-                setApodo(e.target.value);
-                llave.current = null;
-              }}
-              className="min-h-[52px] rounded-[var(--radius-md)] border-2 border-text-2 bg-surface px-4 text-lg text-text"
-            />
+            <div className="flex flex-wrap gap-3">
+              <input
+                id="apodo"
+                name="apodo"
+                type="text"
+                autoComplete="nickname"
+                maxLength={60}
+                value={apodo}
+                aria-describedby={mensaje ? "apodo-error" : undefined}
+                onChange={(e) => {
+                  setApodo(e.target.value);
+                  llave.current = null;
+                }}
+                className="min-h-[52px] min-w-[10rem] flex-1 rounded-[var(--radius-md)] border-2 border-text-2 bg-surface px-4 text-lg text-text"
+              />
+              <Boton type="submit" tamano="md" disabled={enviando}>
+                {enviando ? "Apartando…" : boton}
+              </Boton>
+            </div>
             {mensaje && (
               <p id="apodo-error" role="alert" className="text-base text-bad">
                 {mensaje}
               </p>
             )}
-            <Boton type="submit" tamano="md" disabled={enviando}>
-              {enviando ? "Apartando…" : boton}
-            </Boton>
           </form>
         ) : (
           <div className="flex flex-col gap-3">

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Boton, Enlace } from "../../lib/ui/Button";
+import { Boton } from "../../lib/ui/Button";
 import { EstadoError } from "../../lib/ui/Estados";
 import { EncabezadoVista } from "../../lib/ui/Shell";
 import { EncabezadoSeccion, Estadistica, InsigniaDato, Superficie } from "../../lib/ui/Piezas";
@@ -7,7 +7,8 @@ import { Taller } from "../../lib/ui/taller/Taller";
 import {
   CLAVE_DEMO,
   CLAVE_PIEZA,
-  decidirDemoGuardada,
+  copiaAjena,
+  decidirAsegurar,
   demoDesdeRespuesta,
   enlacesDemo,
   espacioParaPieza,
@@ -19,7 +20,13 @@ import {
 // P1 · Inicio: la portada que abre el jurado. Receta `landing-story`, hero el encuadre de C4 en claro y cálido.
 // Cifras solo de IDEA.md §10, cada una con su fuente tal como está ahí.
 
-type Estado = { tipo: "inicio" } | { tipo: "preparando" } | { tipo: "lista"; demo: Demo } | { tipo: "error" };
+/** Qué botón se pulsó: "jarra" (Ver la jarra) o "maestra" (Soy la maestra). Los dos usan la misma demo. */
+type Accion = "jarra" | "maestra";
+type Estado =
+  | { tipo: "inicio" }
+  | { tipo: "preparando"; para: Accion }
+  | { tipo: "lista"; demo: Demo; aviso: boolean }
+  | { tipo: "error"; para: Accion };
 
 /** Una pieza de la demo sigue viva en el servidor. true: existe. false: ya no (404). null: no se pudo saber. */
 async function existePieza(id: number): Promise<boolean | null> {
@@ -28,6 +35,28 @@ async function existePieza(id: number): Promise<boolean | null> {
     if (r.status === 200) return true;
     if (r.status === 404) return false;
     return null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Asegura la demo: la guardada si sigue viva; si no, crea una. Un 5xx o un fallo de red lanza error
+ * sin crear copia ni pisar lo guardado. `aviso` avisa que La pieza tenía otra copia (sin clave de taller).
+ */
+async function asegurarDemo(): Promise<{ demo: Demo; aviso: boolean }> {
+  const guardada = leerDemo(localStorage.getItem(CLAVE_DEMO));
+  const existe = guardada ? await existePieza(guardada.piezaId) : null;
+  const decision = decidirAsegurar(guardada, existe);
+  if (decision.tipo === "reusar") return { demo: decision.demo, aviso: false };
+  if (decision.tipo === "fallar") throw new Error("sin comprobar la demo guardada");
+  const aviso = copiaAjena(guardada, safeGet(CLAVE_PIEZA));
+  return { demo: await crearDemo(), aviso };
+}
+
+function safeGet(clave: string): string | null {
+  try {
+    return localStorage.getItem(clave);
   } catch {
     return null;
   }
@@ -48,7 +77,7 @@ async function crearDemo(): Promise<Demo> {
   return d;
 }
 
-function Demostracion({ demo }: { demo: Demo }) {
+function Demostracion({ demo, aviso }: { demo: Demo; aviso: boolean }) {
   const e = enlacesDemo(demo);
   const [copiada, setCopiada] = useState(false);
   const copiar = async () => {
@@ -65,6 +94,11 @@ function Demostracion({ demo }: { demo: Demo }) {
         <InsigniaDato>Datos ficticios para probar</InsigniaDato>
         <EncabezadoSeccion titulo="Tu demostración" />
         <p className="text-lg text-text-2">Dura 48 horas. Abre cada enlace en otro celular para ver el mismo lote desde los dos lados.</p>
+        {aviso && (
+          <p role="status" className="text-lg font-semibold text-text">
+            Esta demostración es nueva: lo que apartaste antes quedó en otra copia.
+          </p>
+        )}
       </div>
 
       <div className="flex flex-col gap-2">
@@ -76,18 +110,25 @@ function Demostracion({ demo }: { demo: Demo }) {
         </div>
       </div>
 
+      {/* Cada enlace es una fila completa de 48 px o más: el dedo lo alcanza. */}
       <ul className="flex flex-col divide-y divide-line border-y border-line">
-        <li className="py-4">
-          <a href={e.taller} className="text-lg font-semibold text-accent underline-offset-4 hover:underline">Mi taller</a>
-          <p className="text-base text-text-2">Aquí la maestra escribe la clave del taller y avisa cada paso.</p>
+        <li>
+          <a href={e.taller} className="group flex min-h-[48px] flex-col justify-center gap-1 py-3 no-underline">
+            <span className="text-lg font-semibold text-accent group-hover:underline">Mi taller</span>
+            <span className="text-base text-text-2">Aquí la maestra escribe la clave del taller y avisa cada paso.</span>
+          </a>
         </li>
-        <li className="py-4">
-          <a href={e.lote} className="text-lg font-semibold text-accent underline-offset-4 hover:underline">El lote</a>
-          <p className="text-base text-text-2">Quién apartó y cuántos lugares quedan en el horno.</p>
+        <li>
+          <a href={e.lote} className="group flex min-h-[48px] flex-col justify-center gap-1 py-3 no-underline">
+            <span className="text-lg font-semibold text-accent group-hover:underline">El lote</span>
+            <span className="text-base text-text-2">Quién apartó y cuántos lugares quedan en el horno.</span>
+          </a>
         </li>
-        <li className="py-4">
-          <a href={e.miPieza} className="text-lg font-semibold text-accent underline-offset-4 hover:underline">Mi pieza de {demo.apodo}</a>
-          <p className="text-base text-text-2">Lo que ve la clienta. Ábrelo en otro celular.</p>
+        <li>
+          <a href={e.miPieza} className="group flex min-h-[48px] flex-col justify-center gap-1 py-3 no-underline">
+            <span className="text-lg font-semibold text-accent group-hover:underline">Mi pieza de {demo.apodo}</span>
+            <span className="text-base text-text-2">Lo que ve la clienta. Ábrelo en otro celular.</span>
+          </a>
         </li>
       </ul>
     </Superficie>
@@ -142,29 +183,35 @@ export default function Inicio() {
     if (!guardada) return;
     let vivo = true;
     void existePieza(guardada.piezaId).then((existe) => {
-      const d = decidirDemoGuardada(guardada, existe === true);
-      if (vivo && d) setEstado({ tipo: "lista", demo: d });
+      if (vivo && existe === true) setEstado({ tipo: "lista", demo: guardada, aviso: false });
     });
     return () => {
       vivo = false;
     };
   }, []);
 
-  const demostrar = async () => {
+  // Los dos botones pasan por aquí: una sola demo por navegador. "Ver la jarra" navega solo si la demo quedó lista.
+  const ejecutar = async (para: Accion) => {
     if (enCurso.current) return;
     enCurso.current = true;
     pedidoPorClic.current = true;
-    setEstado({ tipo: "preparando" });
+    let navegando = false;
+    setEstado({ tipo: "preparando", para });
     try {
-      const guardada = leerDemo(localStorage.getItem(CLAVE_DEMO));
-      const reutilizable = guardada ? decidirDemoGuardada(guardada, (await existePieza(guardada.piezaId)) === true) : null;
-      setEstado({ tipo: "lista", demo: reutilizable ?? (await crearDemo()) });
+      const { demo, aviso } = await asegurarDemo();
+      if (para === "jarra") {
+        navegando = true;
+        window.location.href = "/pieza";
+        return;
+      }
+      setEstado({ tipo: "lista", demo, aviso });
     } catch {
-      setEstado({ tipo: "error" });
+      setEstado({ tipo: "error", para });
     } finally {
-      enCurso.current = false;
+      if (!navegando) enCurso.current = false;
     }
   };
+  const ocupado = estado.tipo === "preparando";
 
   return (
     <div className="flex flex-col gap-16">
@@ -175,14 +222,16 @@ export default function Inicio() {
             apoyo="Aparta una jarra antes de que exista y mira en qué punto va."
           />
           <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <Enlace href="/pieza" className="whitespace-nowrap">Ver la jarra</Enlace>
+            <Boton onClick={() => ejecutar("jarra")} disabled={ocupado} className="whitespace-nowrap">
+              {estado.tipo === "preparando" && estado.para === "jarra" ? "Preparando…" : "Ver la jarra"}
+            </Boton>
             <Boton
               variante="linea"
-              onClick={demostrar}
-              disabled={estado.tipo === "preparando"}
+              onClick={() => ejecutar("maestra")}
+              disabled={ocupado}
               className="whitespace-nowrap disabled:shadow-[inset_0_0_0_2px_var(--color-line)]"
             >
-              {estado.tipo === "preparando" ? "Preparando la demostración…" : "Soy la maestra (demostración)"}
+              {estado.tipo === "preparando" && estado.para === "maestra" ? "Preparando la demostración…" : "Soy la maestra (demostración)"}
             </Boton>
           </div>
         </div>
@@ -202,10 +251,10 @@ export default function Inicio() {
 
       {(estado.tipo === "error" || estado.tipo === "lista") && (
         <div ref={panelRef} className="scroll-mt-6 md:max-w-[640px]">
-          {estado.tipo === "error" && <EstadoError onReintentar={demostrar} />}
+          {estado.tipo === "error" && <EstadoError onReintentar={() => ejecutar(estado.para)} />}
           {estado.tipo === "lista" && (
             <section aria-label="Tu demostración">
-              <Demostracion demo={estado.demo} />
+              <Demostracion demo={estado.demo} aviso={estado.aviso} />
             </section>
           )}
         </div>
@@ -246,7 +295,9 @@ export default function Inicio() {
 
       <footer className="flex flex-col gap-4 border-t border-line pt-8 md:flex-row md:items-center md:justify-between">
         <p className="text-base text-text-2">Los talleres y las personas de esta demostración son ficticios.</p>
-        <Enlace href="/pieza" variante="principal" tamano="sm">Ver la jarra</Enlace>
+        <Boton onClick={() => ejecutar("jarra")} disabled={ocupado} tamano="sm" className="whitespace-nowrap">
+          {estado.tipo === "preparando" && estado.para === "jarra" ? "Preparando…" : "Ver la jarra"}
+        </Boton>
       </footer>
     </div>
   );

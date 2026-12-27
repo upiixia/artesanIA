@@ -2,6 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   CLAVE_PIEZA,
+  copiaAjena,
+  decidirAsegurar,
   decidirDemoGuardada,
   demoDesdeRespuesta,
   enlacesDemo,
@@ -82,4 +84,23 @@ test("una demo guardada solo se reutiliza si el servidor todavía la tiene", () 
   assert.deepEqual(decidirDemoGuardada(d, true), d);
   assert.equal(decidirDemoGuardada(d, false), null, "si ya no existe, se crea otra");
   assert.equal(decidirDemoGuardada(null, true), null);
+});
+
+test("asegurar: sin guardada se crea; guardada viva se reúsa; 404 crea otra; sin saber no crea ni pisa", () => {
+  const d = demo();
+  assert.deepEqual(decidirAsegurar(null, null), { tipo: "crear" });
+  assert.deepEqual(decidirAsegurar(null, true), { tipo: "crear" }, "sin guardada no se consulta: se crea");
+  assert.deepEqual(decidirAsegurar(d, true), { tipo: "reusar", demo: d });
+  assert.deepEqual(decidirAsegurar(d, false), { tipo: "crear" }, "solo un 404 justifica otra copia");
+  assert.deepEqual(decidirAsegurar(d, null), { tipo: "fallar" }, "red o 5xx: no se crea ni se pisa lo guardado");
+});
+
+test("copiaAjena: avisa solo si la llave de La pieza tiene otra copia que no es la de Inicio", () => {
+  const d = demo();
+  const enLaPieza = JSON.stringify({ piezaId: 99, loteId: 98 });
+  assert.equal(copiaAjena(null, enLaPieza), true, "entró directo a /pieza y no hay demo de Inicio");
+  assert.equal(copiaAjena(d, enLaPieza), true, "la de La pieza no es la demo de Inicio");
+  assert.equal(copiaAjena(d, JSON.stringify({ piezaId: d.piezaId, loteId: d.loteId })), false, "es la misma demo");
+  assert.equal(copiaAjena(null, null), false);
+  assert.equal(copiaAjena(null, "no es json"), false);
 });

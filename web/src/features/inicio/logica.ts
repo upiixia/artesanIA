@@ -93,5 +93,34 @@ export function decidirDemoGuardada(guardada: Demo | null, existeEnServidor: boo
   return guardada && existeEnServidor ? guardada : null;
 }
 
+/**
+ * Una sola demo por navegador. Sin guardada: se crea. Guardada y viva: se reúsa. Guardada y el servidor
+ * responde 404: se crea otra (la anterior ya no existe). Si no se pudo saber (red o 5xx): no se crea
+ * ni se pisa lo guardado; se falla y se puede reintentar.
+ */
+export type DecisionDemo = { tipo: "reusar"; demo: Demo } | { tipo: "crear" } | { tipo: "fallar" };
+
+export function decidirAsegurar(guardada: Demo | null, existe: boolean | null): DecisionDemo {
+  if (!guardada) return { tipo: "crear" };
+  if (existe === true) return { tipo: "reusar", demo: guardada };
+  if (existe === false) return { tipo: "crear" };
+  return { tipo: "fallar" };
+}
+
+/**
+ * ¿La llave de La pieza guarda una copia que no es la de Inicio? Pasa si alguien entró directo a /pieza:
+ * esa copia no tiene clave de taller, así que la demo nueva la deja aparte y hay que avisarlo.
+ */
+export function copiaAjena(guardada: Demo | null, piezaTexto: string | null): boolean {
+  if (piezaTexto === null) return false;
+  try {
+    const v = JSON.parse(piezaTexto) as { piezaId?: unknown; loteId?: unknown };
+    if (!entero(v.piezaId) || !entero(v.loteId)) return false;
+    return guardada === null || v.piezaId !== guardada.piezaId;
+  } catch {
+    return false;
+  }
+}
+
 /** Mensaje de error sin códigos: qué pasó y qué hacer. */
 export const MENSAJE_ERROR_DEMO = "No pudimos abrir la demostración. Tu lugar no se pierde: vuelve a intentarlo.";

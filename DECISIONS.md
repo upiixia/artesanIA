@@ -23,3 +23,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1798345838 | plan | cristopher/cristopher | tasks added: ART-060 | Why: backlog without PR (Plan-Channel: claims)
 - 1798346205 | ART-061 | follow-up of ART-019 by cristopher-10: La prueba de la demo no se cuelga si el servidor muere | Why: same Paths, no scope change
 - 1798346207 | ART-062 | follow-up of ART-012 by cristopher-11: Las etiquetas del encargo se normalizan antes de comparar y guardar | Why: same Paths, no scope change
+- 1798346210 | ART-063 | follow-up of ART-017 by cristopher-12: La pieza publica no delata el paso reservado, reiniciar dos veces no deja copias sueltas y sus consultas se prueban en MySQL | Why: same Paths, no scope change

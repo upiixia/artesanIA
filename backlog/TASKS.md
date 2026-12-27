@@ -775,3 +775,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - Las etiquetas del encargo se normalizan antes de comparar y guardar
 - **Verify:** `npx tsx --test server/src/ia/ilustrar.test.ts`
+
+## ART-063 · La pieza publica no delata el paso reservado, reiniciar dos veces no deja copias sueltas y sus consultas se prueban en MySQL (follow-up of ART-017)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** ART-017
+- **Follow-up of:** ART-017
+- **Paths:** server/src/rutas/espacios.ts, server/src/rutas/piezas.ts, server/src/rutas/espacios.test.ts, server/src/db/consultas-espacios.ts
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - La pieza publica no delata el paso reservado, reiniciar dos veces no deja copias sueltas y sus consultas se prueban en MySQL
+- **Verify:** `npx tsx --test server/src/rutas/espacios.test.ts`

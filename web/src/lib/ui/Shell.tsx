@@ -17,22 +17,31 @@ export function Marca() {
  * a medias (la pista de que la barra se desliza) y la activa siempre se trae a la vista.
  */
 export function BarraVistas({ entradas }: { entradas: Entrada[] }) {
+  const lista = useRef<HTMLUListElement>(null);
   const activa = useRef<HTMLLIElement>(null);
   const idActiva = entradas.find((e) => e.activa)?.id;
-  useEffect(() => {
-    activa.current?.scrollIntoView({ block: "nearest", inline: "center" });
-  }, [idActiva]);
-  const ancho = entradas.length > 5 ? "w-[calc((100vw-1rem)/5.5)] flex-none" : "min-w-[64px] flex-1";
+  // Solo se desliza la barra, nunca la página.
+  const traer = (li: HTMLElement | null) => {
+    const ul = lista.current;
+    if (!ul || !li) return;
+    const caja = ul.getBoundingClientRect();
+    const r = li.getBoundingClientRect();
+    ul.scrollLeft += r.left - caja.left - (ul.clientWidth - r.width) / 2;
+  };
+  useEffect(() => traer(activa.current), [idActiva]);
+  const seis = entradas.length > 5;
+  const ancho = seis ? "w-[calc((100vw-28px)/5.5)] flex-none" : "min-w-[64px] flex-1";
   return (
     <nav aria-label="Vistas" className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface md:static md:border-t-0 md:bg-transparent">
-      <ul className="mx-auto flex max-w-[1200px] gap-1 overflow-x-auto p-2 md:justify-start md:gap-2 md:p-0">
+      <ul ref={lista} className="mx-auto flex max-w-[1200px] gap-1 overflow-x-auto p-2 md:justify-start md:gap-2 md:p-0">
         {entradas.map((e) => (
           <li key={e.id} ref={e.activa ? activa : undefined} className={`${ancho} md:w-auto md:min-w-0 md:flex-none`}>
             <button
               type="button"
               aria-current={e.activa ? "page" : undefined}
               onClick={e.onElegir}
-              className={`min-h-[48px] w-full rounded-[var(--radius-md)] px-1 text-[16px] leading-tight font-semibold text-balance md:w-auto md:whitespace-nowrap md:px-4 md:text-base md:leading-normal ${
+              onFocus={(ev) => traer(ev.currentTarget.parentElement)}
+              className={`min-h-[48px] w-full rounded-[var(--radius-md)] ${seis ? "px-0" : "px-1"} text-[16px] leading-tight font-semibold text-balance md:w-auto md:whitespace-nowrap md:px-4 md:text-base md:leading-normal ${
                 e.activa ? "bg-surface text-text shadow-[inset_0_-4px_0_var(--color-amber)]" : "text-text-2 hover:text-text"
               }`}
             >

@@ -1,7 +1,7 @@
 # STATE
 
 Phase: execution
-Updated: 1798367071
+Updated: 1798367169
 AVAILABLE: ART-047 ART-087 ART-089 ART-090 ART-091 ART-092 
 CLAIMED: ART-088 
 BLOCKED: -
@@ -18,11 +18,11 @@ ART-088 | CLAIMED | omar-8 | until 1798368694
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1798365469 | extend ART-045 | omar-5 | +server/src/proceso/almacen-mysql.ts | Why: conservar la voz al volver a aprobar, con su prueba en MySQL
 - 1798366051 | ART-089 | follow-up of ART-086 by omar-5: Mi taller deja publicar la voz de cada paso (monta PublicarVoz, despues de ART-045) | Why: same Paths, no scope change
 - 1798366091 | ART-090 | follow-up of ART-008 by omar-5: Mi pieza deja oir al taller en cada paso (monta VozDelPaso, despues de ART-045 y ART-088) | Why: same Paths, no scope chang
 - 1798366973 | ART-091 | follow-up of ART-030 by omar-9: Un doble toque en Aprobar el proceso no aprueba sin leer la confirmacion | Why: same Paths, no scope change
 - 1798366994 | ART-092 | follow-up of ART-069 by omar-9: La foto de un paso reservado no dice que la ve quien aparto | Why: same Paths, no scope change
+- 1798367169 | plan | joahan/joahan | tasks added: ART-093 | Why: backlog without PR (Plan-Channel: claims)
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.

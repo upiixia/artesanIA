@@ -91,3 +91,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1798366091 | ART-090 | follow-up of ART-008 by omar-5: Mi pieza deja oir al taller en cada paso (monta VozDelPaso, despues de ART-045 y ART-088) | Why: same Paths, no scope change
 - 1798366973 | ART-091 | follow-up of ART-030 by omar-9: Un doble toque en Aprobar el proceso no aprueba sin leer la confirmacion | Why: same Paths, no scope change
 - 1798366994 | ART-092 | follow-up of ART-069 by omar-9: La foto de un paso reservado no dice que la ve quien aparto | Why: same Paths, no scope change
+- 1798367169 | plan | joahan/joahan | tasks added: ART-093 | Why: backlog without PR (Plan-Channel: claims)

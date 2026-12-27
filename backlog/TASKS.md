@@ -823,3 +823,44 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - La prueba de la demo detecta los datos privados por su valor, no solo por su nombre
 - **Verify:** `npx tsx --test server/src/integracion/demo.int.ts`
+## ART-067 · Preguntas con fuente, pantalla
+
+- **Type:** feature
+- **Priority:** P0
+- **Estimate:** 30 min
+- **Rubric / Spec:** C4 · `IDEA.md` §5.2 paso 4, §5.7
+- **Depends on:** ART-005, ART-033
+- **Paths:** web/src/features/preguntas/
+- **Freeze-Allowed:** no
+- **Acceptance:** Recipe: flow · Hero: la pregunta con su fuente y su enlace, La maestra contesta, dice que no o la salta; con el MCP apagado no se ve nada roto, "Fuentes consultadas sobre el oficio" se ve aparte de lo que dijo el taller
+- **Tests:** la_pregunta_muestra_su_fuente_con_enlace, sin_preguntas_no_se_ve_la_seccion
+- **Verify:** `npm run build && npx tsx --test web/src/features/preguntas/*.test.ts* && bash .uak/bin/design-lint`
+- **Next step:** prueba de la vista en `web/src/features/preguntas/`
+
+## ART-068 · Avisos, pantalla: "Tu jarra está lista" y "Avísame"
+
+- **Type:** feature
+- **Priority:** P1
+- **Estimate:** 30 min
+- **Rubric / Spec:** C1 · `IDEA.md` §4 paso 5, §5.8
+- **Depends on:** ART-005, ART-035
+- **Paths:** web/src/features/avisos/
+- **Freeze-Allowed:** no
+- **Acceptance:** Recipe: list · Hero: el aviso "Tu jarra está lista", Quien no alcanzó lugar puede tocar "Avísame" y ve que su pedido quedó guardado
+- **Tests:** el_aviso_mas_reciente_se_ve_primero, avisame_dice_que_el_pedido_quedo_guardado
+- **Verify:** `npm run build && npx tsx --test web/src/features/avisos/*.test.ts* && bash .uak/bin/design-lint`
+- **Next step:** prueba de la vista en `web/src/features/avisos/`
+
+## ART-069 · Foto del día, pantalla: junto al dibujo del paso
+
+- **Type:** feature
+- **Priority:** P1
+- **Estimate:** 30 min
+- **Rubric / Spec:** C5 · `IDEA.md` §5.6, §9.2
+- **Depends on:** ART-005, ART-039
+- **Paths:** web/src/features/foto-del-dia/
+- **Freeze-Allowed:** no
+- **Acceptance:** Recipe: detail · Hero: la foto del taller con su fecha, La pantalla distingue "Dibujo del paso" y "Foto del taller, 12 de diciembre"
+- **Tests:** sin_foto_solo_se_ve_el_dibujo_del_paso, la_foto_se_distingue_del_dibujo_y_dice_su_fecha
+- **Verify:** `npm run build && npx tsx --test web/src/features/foto-del-dia/*.test.ts* && bash .uak/bin/design-lint`
+- **Next step:** prueba de la vista en `web/src/features/foto-del-dia/`

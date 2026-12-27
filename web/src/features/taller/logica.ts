@@ -20,21 +20,29 @@ export type Accion = { tipo: "empezo" | "termino" | "anulado"; pasoId?: string; 
 
 /**
  * Qué toca el botón grande. `punto.numero` es el índice del paso actual + 1 (0 si no ha empezado),
- * así que el siguiente paso está en el índice `numero`. Un paso reservado no tiene id real para el
- * cliente: en ese caso no se manda pasoId y el servidor toma el que sigue.
+ * así que el siguiente paso está en el índice `numero`. Siempre se manda el id real del paso: con la
+ * clave del taller la API lo devuelve también para los reservados. Sin id, una pantalla atrasada
+ * podría avanzar al paso que sigue y dar por hecho uno que nadie terminó.
  */
 export function accionDelBoton(l: Lote): Accion | null {
   const { punto } = l;
   if (punto.estado === "lista") return null;
   if (punto.estado === "en-curso") {
     const actual = l.pasos[punto.numero - 1];
-    if (!actual) return null;
-    return { tipo: "termino", ...(actual.reservado || actual.id === null ? {} : { pasoId: actual.id }), etiqueta: "Marcar como terminado" };
+    if (!actual || actual.id === null) return null;
+    return { tipo: "termino", pasoId: actual.id, etiqueta: "Marcar como terminado" };
   }
   const siguiente = l.pasos[punto.numero];
-  if (!siguiente) return null;
-  return { tipo: "empezo", ...(siguiente.reservado || siguiente.id === null ? {} : { pasoId: siguiente.id }), etiqueta: "Empezar siguiente paso" };
+  if (!siguiente || siguiente.id === null) return null;
+  return { tipo: "empezo", pasoId: siguiente.id, etiqueta: "Empezar siguiente paso" };
 }
+
+/** Error de red o del servidor sin respuesta de regla: reintentar con la misma llave es seguro. */
+export class ErrorDeRed extends Error {}
+/** El taller rechazó el aviso (409, 400, 403…): el lote cambió; no se reintenta, se recarga. */
+export class RechazoDelTaller extends Error {}
+
+export const puedeReintentar = (e: unknown): boolean => e instanceof ErrorDeRed;
 
 /** Cabeceras de cada toque: la clave del taller y una llave de idempotencia (la misma en un reintento). */
 export function cabecerasDelPedido(clave: string, llave: string): Record<string, string> {
@@ -81,6 +89,12 @@ export function pesos(n: number): string {
   return `${n < 0 ? "-" : ""}${digitos}`;
 }
 
+/** La cifra grande de las cuentas y su etiqueta: lo que se pinta en la pantalla. */
+export function cifraDeCuentas(c: Cuentas): { valor: string; etiqueta: string } {
+  if (c.sePaga) return { valor: pesos(c.libre), etiqueta: "pesos libres: el lote ya se paga" };
+  return { valor: pesos(-c.libre), etiqueta: "pesos que faltan para que se pague el lote" };
+}
+
 /** Lo que dice el lote: cuándo se paga, o cuánto falta. Cifras con coma de miles. */
 export function textoCuentas(c: Cuentas): string {
   if (c.sePaga) return c.libre > 0 ? `El lote ya se paga: ${pesos(c.libre)} pesos libres.` : "El lote ya se paga.";
@@ -110,3 +124,4 @@ export function preguntaDeTiempo(duracionDicha: string | null, desde: string, ah
   if (minutos === null) return false;
   return ahora.getTime() - new Date(desde).getTime() >= minutos * 60_000;
 }
+

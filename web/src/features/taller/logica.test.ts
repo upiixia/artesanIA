@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  cifraDeCuentas,
+  ErrorDeRed,
+  puedeReintentar,
+  RechazoDelTaller,
   accionDelBoton,
   cabecerasDelPedido,
   minutosDeDuracion,
@@ -122,4 +126,50 @@ test("como_dos_semanas_cuenta_como_dos_semanas", () => {
   assert.equal(minutosDeDuracion("como dos semanas"), 2 * 7 * 24 * 60);
   assert.equal(minutosDeDuracion("Unas tres horas"), 3 * 60);
   assert.equal(preguntaDeTiempo("como dos semanas", "2026-12-12T10:00:00.000Z", new Date("2026-12-28T10:00:00.000Z")), true);
+});
+
+test("un_paso_reservado_manda_su_id_real", () => {
+  const conReservado = lote({
+    pasos: [
+      { id: "amasar", titulo: "Amasar el barro", cita: null, duracionDicha: null, reservado: false },
+      { id: "primera-quema", titulo: "Primera quema", cita: null, duracionDicha: null, reservado: true },
+    ],
+    punto: { estado: "en-pausa", numero: 1, total: 2, pasoId: "amasar", titulo: "Amasar el barro", desde: "2026-12-20T10:00:00.000Z" },
+  });
+  const accion = accionDelBoton(conReservado);
+  assert.equal(accion?.pasoId, "primera-quema");
+  const { init } = pedidoDeEvento(7, "clave-taller", accion!, "llave-3");
+  assert.deepEqual(JSON.parse(init.body as string), { tipo: "empezo", pasoId: "primera-quema" });
+});
+
+test("una_pantalla_atrasada_no_puede_avanzar_al_paso_siguiente", () => {
+  // Pantalla vieja: cree que sigue "primera-quema" (reservado). Su toque lleva ese id, no el del paso que sigue.
+  const atrasada = lote({
+    pasos: [
+      { id: "secar", titulo: "Secando", cita: null, duracionDicha: null, reservado: false },
+      { id: "primera-quema", titulo: "Primera quema", cita: null, duracionDicha: null, reservado: true },
+      { id: "esmaltar", titulo: "Esmaltar", cita: null, duracionDicha: null, reservado: true },
+    ],
+    punto: { estado: "en-pausa", numero: 1, total: 3, pasoId: "secar", titulo: "Secando", desde: "2026-12-20T10:00:00.000Z" },
+  });
+  const accion = accionDelBoton(atrasada);
+  assert.equal(accion?.pasoId, "primera-quema");
+  assert.notEqual(accion?.pasoId, "esmaltar");
+});
+
+test("lo_que_se_pinta_de_las_cuentas_con_6_5_y_14", () => {
+  const seis = cifraDeCuentas({ costo: 1200, librePorPieza: 200, apartadas: 6, sePaga: true, libre: 0 });
+  assert.equal(seis.valor, "0");
+  assert.match(seis.etiqueta, /ya se paga/);
+  const cinco = cifraDeCuentas({ costo: 1200, librePorPieza: 200, apartadas: 5, sePaga: false, libre: -200 });
+  assert.equal(cinco.valor, "200");
+  assert.match(cinco.etiqueta, /faltan/);
+  const catorce = cifraDeCuentas({ costo: 1200, librePorPieza: 200, apartadas: 14, sePaga: true, libre: 1600 });
+  assert.equal(catorce.valor, "1,600");
+  assert.match(catorce.etiqueta, /libres/);
+});
+
+test("un_fallo_de_red_permite_reintentar_con_la_misma_llave", () => {
+  assert.equal(puedeReintentar(new ErrorDeRed("No pudimos conectar.")), true);
+  assert.equal(puedeReintentar(new RechazoDelTaller("Ese paso ya no es el que sigue.")), false);
 });

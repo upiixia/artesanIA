@@ -3,18 +3,31 @@ import { Boton } from "../../lib/ui/Button";
 import { EstadoCargando, EstadoError, EstadoVacio } from "../../lib/ui/Estados";
 import { Chip, EncabezadoSeccion, Estadistica, InsigniaDato, Superficie } from "../../lib/ui/Piezas";
 import { DisenoVista, EncabezadoVista } from "../../lib/ui/Shell";
-import { cargarLote, enviarAccion, ErrorDelTaller, type LoteVista } from "./api";
-import { accionDelBoton, nuevaLlave, pesos, preguntaDeTiempo, tocarAnular, type Accion } from "./logica";
+import { cargarLote, enviarAccion, type LoteVista } from "./api";
+import {
+  accionDelBoton,
+  cifraDeCuentas,
+  nuevaLlave,
+  preguntaDeTiempo,
+  puedeReintentar,
+  RechazoDelTaller,
+  tocarAnular,
+  type Accion,
+} from "./logica";
 
 // P5 · Mi taller (receta lista): los lotes abiertos en columnas, el botón grande de avisar el siguiente paso.
 // La clave del taller se escribe en el campo y vive solo en la memoria de la pestaña; nunca va en la URL.
 // Los lotes llegan en la URL como ?lotes=1,2 (los ids que devuelve POST /api/espacios).
 
-/** Turno de un lote: nada, pidiendo confirmación, enviando o con un error que se puede reintentar. */
+/**
+ * Turno de un lote. Mientras no esté "listo" no se puede tocar nada del lote: después de un aviso
+ * se pasa por "actualizando" hasta que llega el lote nuevo, así un segundo toque no usa datos viejos.
+ */
 type Turno =
   | { fase: "listo" }
   | { fase: "confirmando"; accion: Accion }
   | { fase: "enviando"; accion: Accion; llave: string }
+  | { fase: "actualizando"; accion: Accion }
   | { fase: "error"; accion: Accion; llave: string; mensaje: string };
 
 type Carga = { tipo: "cargando" } | { tipo: "listo"; lotes: LoteVista[] } | { tipo: "error"; mensaje: string };
@@ -107,6 +120,7 @@ export default function MiTaller() {
   const [carga, setCarga] = useState<Carga>({ tipo: "cargando" });
   const [recargas, setRecargas] = useState(0);
   const [turnos, setTurnos] = useState<Record<number, Turno>>({});
+  const [avisos, setAvisos] = useState<Record<number, string | null>>({});
   const [ahora, setAhora] = useState(() => new Date());
 
   useEffect(() => {
@@ -121,13 +135,13 @@ export default function MiTaller() {
       return;
     }
     let vigente = true;
-    // Una recarga después de un aviso no borra lo que ya se ve: solo la primera vez muestra "cargando".
+    // Una recarga del lote no borra lo que ya se ve: solo la primera vez muestra "cargando".
     setCarga((previo) => (previo.tipo === "listo" ? previo : { tipo: "cargando" }));
     Promise.all(ids.map((id) => cargarLote(id, clave)))
       .then((lotes) => vigente && setCarga({ tipo: "listo", lotes }))
       .catch((e: unknown) => {
         if (!vigente) return;
-        if (e instanceof ErrorDelTaller && /clave/i.test(e.message)) {
+        if (e instanceof RechazoDelTaller && /clave/i.test(e.message)) {
           setClave(null);
           setAviso(e.message);
           return;
@@ -152,24 +166,50 @@ export default function MiTaller() {
     setBorrador("");
     setCarga({ tipo: "cargando" });
     setTurnos({});
+    setAvisos({});
   }
 
   function ponerTurno(id: number, turno: Turno) {
     setTurnos((t) => ({ ...t, [id]: turno }));
   }
 
-  /** Manda el aviso con una llave. Un reintento reusa la misma llave: el servidor no lo registra dos veces. */
+  /** Trae el lote de nuevo y lo cambia en la lista. El turno vuelve a "listo" solo al terminar. */
+  async function refrescar(id: number) {
+    if (clave === null) return;
+    try {
+      const nuevo = await cargarLote(id, clave);
+      setCarga((previo) => (previo.tipo === "listo" ? { tipo: "listo", lotes: previo.lotes.map((l) => (l.id === id ? nuevo : l)) } : previo));
+    } catch {
+      setAvisos((a) => ({ ...a, [id]: "No pudimos traer lo último del taller. Recarga la página antes de avisar." }));
+    } finally {
+      ponerTurno(id, { fase: "listo" });
+    }
+  }
+
+  /**
+   * Manda el aviso con una llave. Un fallo de red deja reintentar con la misma llave (el servidor no lo
+   * registra dos veces). Un rechazo del taller (paso fuera de orden, lote terminado…) no se reintenta:
+   * se muestra su mensaje y se recarga el lote para ofrecer lo que toca ahora.
+   */
   async function confirmar(lote: LoteVista, accion: Accion, llave: string) {
     if (clave === null) return;
     ponerTurno(lote.id, { fase: "enviando", accion, llave });
     try {
       await enviarAccion(lote.id, clave, accion, llave);
-      ponerTurno(lote.id, { fase: "listo" });
-      setRecargas((n) => n + 1);
     } catch (e) {
       const mensaje = e instanceof Error ? e.message : "No pudimos avisar. Vuelve a intentarlo.";
-      ponerTurno(lote.id, { fase: "error", accion, llave, mensaje });
+      if (puedeReintentar(e)) {
+        ponerTurno(lote.id, { fase: "error", accion, llave, mensaje });
+        return;
+      }
+      setAvisos((a) => ({ ...a, [lote.id]: mensaje }));
+      ponerTurno(lote.id, { fase: "actualizando", accion });
+      await refrescar(lote.id);
+      return;
     }
+    setAvisos((a) => ({ ...a, [lote.id]: null }));
+    ponerTurno(lote.id, { fase: "actualizando", accion });
+    await refrescar(lote.id);
   }
 
   function avisar(lote: LoteVista, accion: Accion) {
@@ -218,7 +258,7 @@ export default function MiTaller() {
       {carga.tipo === "listo" && carga.lotes.length > 0 && (
         <div className="grid gap-6 md:grid-cols-2">
           {carga.lotes.map((lote) => {
-            const turno = turnos[lote.id] ?? { fase: "listo" as const };
+            const turno: Turno = turnos[lote.id] ?? { fase: "listo" };
             const accion = turno.fase === "listo" ? accionDelBoton(lote) : turno.accion;
             const pregunta = preguntaDelLote(lote, ahora);
             const enCurso = lote.punto.estado === "en-curso";
@@ -226,12 +266,13 @@ export default function MiTaller() {
               accion?.tipo === "anulado"
                 ? "¿Anular el último aviso?"
                 : accion?.tipo === "empezo"
-                  ? `¿Empezó "${tituloDelPaso(lote, accion) ?? "el siguiente paso"}"?`
+                  ? `¿Empezó "${(accion && tituloDelPaso(lote, accion)) ?? "el siguiente paso"}"?`
                   : `¿Terminó "${(accion && tituloDelPaso(lote, accion)) ?? "el paso en curso"}"?`;
             const detalle =
               accion?.tipo === "anulado"
                 ? `Se anula el aviso (${avisoAAnular(lote, accion.anulaId)}). No se borra nada: queda un aviso nuevo que lo anula.`
                 : "Revisa que sea el paso correcto antes de confirmar.";
+            const cifra = lote.cuentas ? cifraDeCuentas(lote.cuentas) : null;
             return (
               <Superficie key={lote.id} className="flex flex-col gap-6">
                 <div className="flex flex-col gap-3">
@@ -251,24 +292,38 @@ export default function MiTaller() {
 
                 {pregunta && <p className="rounded-[var(--radius-md)] bg-amber/25 p-4 text-lg text-text">{pregunta}</p>}
 
-                {turno.fase === "listo" && accion && (
-                  <Boton tamano="md" onClick={() => avisar(lote, accion)}>
-                    {accion.etiqueta}
-                  </Boton>
+                {avisos[lote.id] && <p role="alert" className="text-lg text-bad">{avisos[lote.id]}</p>}
+
+                {turno.fase === "actualizando" ? (
+                  <Boton tamano="md" disabled>Actualizando…</Boton>
+                ) : (
+                  turno.fase === "listo" &&
+                  accion && (
+                    <Boton tamano="md" onClick={() => avisar(lote, accion)}>
+                      {accion.etiqueta}
+                    </Boton>
+                  )
                 )}
 
                 <DialogoConfirmar
-                  abierto={turno.fase !== "listo"}
+                  abierto={turno.fase === "confirmando" || turno.fase === "enviando" || turno.fase === "error"}
                   titulo={titulo}
                   detalle={detalle}
                   fase={turno.fase}
                   mensaje={turno.fase === "error" ? turno.mensaje : undefined}
                   onConfirmar={() => {
-                    if (turno.fase === "listo") return;
-                    confirmar(lote, turno.accion, turno.fase === "error" ? turno.llave : nuevaLlave());
+                    if (turno.fase === "confirmando") confirmar(lote, turno.accion, nuevaLlave());
+                    if (turno.fase === "error") confirmar(lote, turno.accion, turno.llave);
                   }}
                   onCancelar={() => {
-                    if (turno.fase !== "enviando") ponerTurno(lote.id, { fase: "listo" });
+                    if (turno.fase === "enviando") return;
+                    if (turno.fase === "error") {
+                      // No se sabe si el taller registró el aviso: se trae el lote antes de dejar tocar.
+                      ponerTurno(lote.id, { fase: "actualizando", accion: turno.accion });
+                      refrescar(lote.id);
+                      return;
+                    }
+                    ponerTurno(lote.id, { fase: "listo" });
                   }}
                 />
 
@@ -289,17 +344,17 @@ export default function MiTaller() {
 
                 <div className="flex flex-wrap gap-8">
                   <Estadistica valor={lote.lugares.apartados} etiqueta={`personas esperan su pieza (de ${lote.lugares.paraApartar})`} />
-                  {lote.cuentas && (
-                    <Estadistica
-                      valor={pesos(Math.abs(lote.cuentas.libre))}
-                      etiqueta={lote.cuentas.sePaga ? "pesos libres: el lote ya se paga" : "pesos que faltan para que se pague el lote"}
-                    />
-                  )}
+                  {cifra && <Estadistica valor={cifra.valor} etiqueta={cifra.etiqueta} />}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3 text-base text-text-2">
                   <span>{lote.ultimaNoticia ? `Última noticia: ${formatoFecha(lote.ultimaNoticia)}` : "Todavía no hay avisos."}</span>
-                  <Boton variante="linea" tamano="sm" disabled={turno.fase !== "listo" || !lote.historial.some((e) => e.tipo !== "anulado" && !e.anulado)} onClick={() => tocarAnularEn(lote)}>
+                  <Boton
+                    variante="linea"
+                    tamano="sm"
+                    disabled={turno.fase !== "listo" || !lote.historial.some((e) => e.tipo !== "anulado" && !e.anulado)}
+                    onClick={() => tocarAnularEn(lote)}
+                  >
                     Anular el último aviso
                   </Boton>
                 </div>

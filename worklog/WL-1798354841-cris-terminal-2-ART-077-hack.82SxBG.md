@@ -6,7 +6,7 @@
 - Why: orden del coordinador
 - Failing: ninguno
 - Commands: verify del task; smoke --affected
-- Next: Humano: Lock perdido; candidato cancelado
+- Next: Integrated in main: fe4637f2676778c16a66026c9bec3fa069fc2e9d
 
 ## History
 - 1798354841 | CLAIMED | cris-terminal-2 | claim; next: prueba de la vista en `web/src/features/permisos/` | Harness: unknown | Model: unknown
@@ -16,3 +16,4 @@
 - 1798355676 | REVIEW | cris-terminal-2 | checkpoint; next: Wait for review of SHA 030f465 | Harness: claude-code | Model: claude-sonnet-5-6
 - 1798355840 | REVIEW | cristopher-1 | review; approve; SHA 030f465c069b3e0cb8baa8a6cf4846867ac1c959; reviewer cristopher-1 (checks green) | Harness: claude-code | Model: claude-sonnet-5-6
 - 1798356218 | REVIEW | cristopher-7 | merge rechazado; Lock perdido; candidato cancelado | Harness: claude-code | Model: claude-sonnet-5-6
+- 1798356246 | INTEGRATED | cristopher-7 | merge; smoke and Verify PASS (smoke: full); commit fe4637f2676778c16a66026c9bec3fa069fc2e9d; reviewer cristopher-1 | Harness: claude-code | Model: claude-sonnet-5-6

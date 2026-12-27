@@ -42,7 +42,9 @@ export default function PantallaPermisos() {
     try {
       setDatos(await leerPermisos(procesoId, nueva));
     } catch (e) {
-      olvidarClave(mensajeDe(e));
+      // Sin conexión la clave escrita se queda: solo se borra si el taller no la acepta.
+      if (e instanceof Rechazo && (e.estado === 401 || e.estado === 403)) olvidarClave(e.message);
+      else setAviso(mensajeDe(e));
     } finally {
       setCargando(false);
     }

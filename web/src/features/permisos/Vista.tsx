@@ -97,7 +97,7 @@ export function VistaPermisos({ datos, confirmando, guardando, errores, retirado
               {guardando === "biblioteca" ? "Guardando…" : "Ya no prestar más dibujos"}
             </Boton>
           ) : (
-            <Boton disabled={ocupado} onClick={() => onAccion("compartir")}>
+            <Boton variante="linea" disabled={ocupado} onClick={() => onAccion("compartir")}>
               {guardando === "biblioteca" ? "Guardando…" : "Sí, prestar mis dibujos"}
             </Boton>
           )}

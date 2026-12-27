@@ -20,5 +20,19 @@ const m003: Migracion = {
   ],
 };
 
+// La voz de la maestra en un paso. Solo hay renglón si ella dio su permiso, el día de `subido_en`; retirarlo lo borra.
+const m005: Migracion = {
+  nombre: "005-audios-paso",
+  sentencias: [
+    `CREATE TABLE IF NOT EXISTS audios_paso (
+       paso_id BIGINT UNSIGNED NOT NULL PRIMARY KEY,
+       datos MEDIUMBLOB NOT NULL,
+       mime VARCHAR(20) NOT NULL,
+       subido_en DATETIME(3) NOT NULL,
+       CONSTRAINT audios_paso_paso FOREIGN KEY (paso_id) REFERENCES pasos (id) ON DELETE CASCADE
+     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+  ],
+};
+
 /** En orden. Una migración publicada no se edita: los cambios van en un archivo nuevo, con el número siguiente. */
-export const migraciones: Migracion[] = [m001, m002, m003, m004];
+export const migraciones: Migracion[] = [m001, m002, m003, m004, m005];

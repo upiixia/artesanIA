@@ -39,7 +39,8 @@ before(async () => {
   api = `http://127.0.0.1:${puerto}/api`;
   for (let i = 0; ; i++) {
     if (await fetch(`${api}/salud`).then((r) => r.ok, () => false)) break;
-    assert.ok(i < 150 && sigueVivo(servidor), `El servidor no arrancó:\n${salida}`);
+    assert.ok(sigueVivo(servidor), `El servidor murió al arrancar:\n${salida}`);
+    assert.ok(i < 150 && servidor.exitCode === null, `El servidor no arrancó:\n${salida}`);
     await new Promise((r) => setTimeout(r, 100));
   }
 });

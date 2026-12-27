@@ -892,3 +892,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Tests:** aprobar_cambia_el_dibujo_sin_recargar, como_se_dibujo_dice_los_numeros_contados
 - **Verify:** `npm run build && npx tsx --test web/src/features/dibujos/*.test.ts* && bash .uak/bin/design-lint`
 - **Next step:** prueba de la vista en `web/src/features/dibujos/`
+
+## ART-072 · Los dibujos que faltan se mandan a dibujar solos y quedan como borrador (follow-up of ART-029)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** ART-029
+- **Follow-up of:** ART-029
+- **Paths:** server/src/proceso/, server/src/ia/prompts/, server/src/rutas/procesos.ts
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - Los dibujos que faltan se mandan a dibujar solos y quedan como borrador
+- **Verify:** `npx tsx --test server/src/proceso/*.test.ts`

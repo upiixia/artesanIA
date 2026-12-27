@@ -41,3 +41,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1798351326 | extend ART-035 | mauro-2 | +server/src/db/consultas-lotes.ts | Why: registrarEvento crea los avisos en la misma transacción que guarda el último paso
 - 1798351883 | deadline lease/ART-005/1798351863 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 - 1798351883 | deadline abandoned/ART-005.lease/1798351863 | ABANDONED | ART-005 abandoned: lease expired 0 min ago; Claim kept, nothing released.
+- 1798352012 | ART-072 | follow-up of ART-029 by cristopher-18: Los dibujos que faltan se mandan a dibujar solos y quedan como borrador | Why: same Paths, no scope change

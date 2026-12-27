@@ -9,9 +9,9 @@
 - Referencias: el encuadre de cámara fija de C4 (ronda R3 v4), capturas en `web/public/design-lock/rondas/C4-1280.png` y `C4-390.png`. Sin referencias de productos ajenos.
 
 ## Type
-- Families: display `DM Serif Display` (títulos, cifras grandes) · body `Albert Sans` (texto y controles). Ninguna es Inter, Roboto, Arial ni Geist.
+- Families: display `Fredoka` 500 (títulos, nombre de la app, cifras grandes; redonda y cercana) · body `Albert Sans` (texto y controles). Ninguna es Inter, Roboto, Arial ni Geist. Fredoka llega con ART-095 (`web/src/tipografia.css`, en revisión); hasta que se una a `main`, los títulos siguen en `DM Serif Display`.
 - Scale (px, ratio ≥ 1.25, 6 pasos): `16 / 18 / 20 / 28 / 40 / 56`
-- Body: `18` px · line height `1.5` · hero display `56` px en escritorio, `40` px en 390 · cifras tabulares en los números (lote, conteos): sí
+- Body: `18` px · line height `1.5` · titular de la portada `40` px en todos los anchos (token `--text-titular`; en escritorio va en la misma franja que los botones, para que la escena entre en la primera vista) · cifras tabulares en los números (lote, conteos): sí
 - Mínimo: texto de cuerpo y etiquetas en 16 px o más. Botones de 48 px (sm) y 52 px (md) de alto mínimo.
 
 ## Space and shape
@@ -25,19 +25,21 @@
 | `--bg` | `#f6efe2` | página: papel cálido, taller de día |
 | `--surface` | `#fffaf1` | el único nivel de contenedor |
 | `--text` / `--text-2` | `#1d1a16` / `#5b5147` | texto principal / apoyo (6:1 sobre `--bg`) |
-| `--accent` | `#2446c8` | cobalto de pincel: la acción principal y la marca |
-| `--accent-ink` | `#ffffff` | texto sobre cobalto (≥ 4.5:1) |
+| `--accent` | `#9a4426` | barro cocido quemado: la acción principal, los enlaces y la marca. 6.5:1 con `--accent-ink` y 5.7:1 sobre `--bg` (AA) |
+| `--accent-ink` | `#ffffff` | texto sobre el acento (6.5:1) |
 | `--amber` | `#f2a33a` | luz de horno y de ventana: el momento de marca y lo "ahorita" |
 | `--amber-ink` | `#1d1a16` | texto sobre ámbar (≥ 4.5:1) |
 | `--ok` / `--warn` / `--bad` | `#2f6b43` / `#b7791f` / `#a13d2d` | estados de datos (verde de la planta, por confirmar, sin lugar) |
 | `--ok-ink` / `--warn-ink` / `--bad-ink` | `#ffffff` / `#1d1a16` / `#ffffff` | texto sobre cada estado (≥ 4.5:1) |
 | `--clay` / `--wood` / `--dark` | `#c9a77a` / `#d9b98a` / `#14120f` | barro crudo, madera clara, marco de la escena |
 Disabled: fondo `--line` con texto `--text-2`, nunca el acento con opacidad.
+El azul de la jarra del dibujo (`#2446c8`, `P.azul` en `pixeles.ts`) es contenido, no acento: no depende del token, así que el cambio de acento no lo toca.
+Cobalto de referencia (no usar como acento): `#2446c8`, la versión anterior.
 
 ## Shell (owned by the design lock task)
 - `AppShell` · `BarraVistas` (píldoras en la cabecera, máximo 6 entradas; el resto irá a un menú) · `EncabezadoVista` · `DisenoVista` (recetas `panel`, `flujo`, `lista`)
 - En 390 y 360 de ancho: la barra de vistas es una barra fija abajo. Hasta seis entradas caben sin desplazarse, botones de 48 px de alto y letra de 16 px; si una etiqueta no cabe, se parte en dos líneas, nunca se corta. Si no caben, la barra se desplaza en horizontal y la vista activa queda a la vista.
-- El nombre de la marca: "ArtesanIA", con IA en el cobalto. Siempre así.
+- El nombre de la marca: "ArtesanIA", con IA en el acento (barro cocido). Siempre así. El nombre va en Fredoka 500 cuando ART-095 esté en `main`.
 
 ## Pixel art (regla del taller)
 - Nivel de detalle: cuadrícula de 480 x 270 (el triple de la escena de C4), escalada por enteros: 2x en escritorio (960 x 540) y 1x recortado alrededor de la pieza en 390 px. Nunca un escalado no entero.
@@ -54,7 +56,7 @@ Disabled: fondo `--line` con texto `--text-2`, nunca el acento con opacidad.
 | P3 Mi pieza (locked) | panel: escena arriba, texto y pasos a la derecha | la escena del paso actual, lo primero que se ve en 390 y 1280 |
 | P4 El lote (locked) | flujo: horno de 40 lugares + cifras | el horno de 40 lugares que se llena en vivo |
 | P2 La pieza (locked) | flujo: escena y precio/botones | la jarra en su repisa, con "Apartar" |
-| P1 Inicio (landing, feature `landing`) | `landing-story` | el encuadre de C4: la escena del taller con la jarra secando |
+| P1 Inicio (feature `inicio`) | `landing-story` | la escena entera del taller a 2x (960 px en escritorio, sin recortar objetos) justo debajo del titular y los dos botones; en 390 la escena completa a su ancho |
 | P5 Mi taller (feature) | lista: pasos y lotes en columnas | el botón de avisar el siguiente paso |
 | P6 Crear proceso (feature) | flujo: relato a pasos, una pregunta a la vez | el relato convertido en la línea de pasos |
 
@@ -68,7 +70,7 @@ Los locked (P3, P4, P2) están en `web/public/design-lock/screens/` a 1280x720 y
 | Error | `EstadoError` | "No pudimos traer esto", sin códigos; "Tu lugar no se pierde" | "Reintentar" |
 
 ### Foco
-Anillo de foco en cobalto (`--color-accent`, 3px, offset 3px): contraste mayor de 3:1 sobre `--bg` y `--surface`. La pestaña activa se marca con subrayado ámbar y fondo de superficie; el botón principal sigue siendo cobalto sólido.
+Anillo de foco en el acento (`--color-accent`, 3px, offset 3px): contraste mayor de 3:1 sobre `--bg` y `--surface`. La pestaña activa se marca con subrayado ámbar y fondo de superficie; el botón principal sigue siendo sólido en el acento.
 
 ## AI tells we refuse
 - Una franja de color a un lado de filas o tarjetas · una tarjeta dentro de otra · una cuadrícula de cajas iguales

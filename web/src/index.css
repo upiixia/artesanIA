@@ -8,7 +8,7 @@
   --color-text: #1d1a16;
   --color-text-2: #5b5147;      /* 6:1 sobre --bg */
   --color-line: #d9ccb4;        /* hairline 1px */
-  --color-accent: #2446c8;      /* cobalto de pincel: la acción principal */
+  --color-accent: #9a4426;      /* barro cocido quemado: la acción principal (6.5:1 con blanco, 5.7:1 sobre --bg) */
   --color-accent-ink: #ffffff;
   --color-amber: #f2a33a;       /* luz de horno y ventana: el momento de marca */
   --color-amber-ink: #1d1a16;
@@ -24,6 +24,7 @@
 
   --font-display: "DM Serif Display", Georgia, serif;
   --font-body: "Albert Sans", system-ui, sans-serif;
+  --text-titular: 40px;         /* paso 40 de la escala: titular de la portada en cualquier ancho */
 
   --radius-sm: 8px;
   --radius-md: 14px;

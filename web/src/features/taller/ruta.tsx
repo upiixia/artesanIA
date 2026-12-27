@@ -4,6 +4,8 @@ import { EstadoCargando, EstadoError, EstadoVacio } from "../../lib/ui/Estados";
 import { Chip, EncabezadoSeccion, Estadistica, InsigniaDato, Superficie } from "../../lib/ui/Piezas";
 import { DisenoVista, EncabezadoVista } from "../../lib/ui/Shell";
 import { cargarLote, enviarAccion, type LoteVista } from "./api";
+import { DiarioDelLote } from "./DiarioDelLote";
+import { conLoteNuevo, recargarLote } from "./diario";
 import {
   accionDelBoton,
   cifraDeCuentas,
@@ -204,14 +206,19 @@ export default function MiTaller() {
   /** Trae el lote de nuevo y lo cambia en la lista. El turno vuelve a "listo" solo al terminar. */
   async function refrescar(id: number) {
     if (clave === null) return;
-    try {
-      const nuevo = await cargarLote(id, clave);
-      setCarga((previo) => (previo.tipo === "listo" ? { tipo: "listo", lotes: previo.lotes.map((l) => (l.id === id ? nuevo : l)) } : previo));
-    } catch {
-      setAvisos((a) => ({ ...a, [id]: "No pudimos traer lo último del taller. Recarga la página antes de avisar." }));
-    } finally {
-      ponerTurno(id, { fase: "listo" });
-    }
+    await recargarLote(id, {
+      cargar: (cual) => cargarLote(cual, clave),
+      alTener: (nuevo) => setCarga((previo) => (previo.tipo === "listo" ? { tipo: "listo", lotes: conLoteNuevo(previo.lotes, nuevo) } : previo)),
+      alFallar: () => setAvisos((a) => ({ ...a, [id]: "No pudimos traer lo último del taller. Recarga la página antes de avisar." })),
+    });
+    ponerTurno(id, { fase: "listo" });
+  }
+
+  /** Después de un aviso por voz o texto: el lote se vuelve a pedir y mientras tanto no se puede avisar. */
+  function releer(id: number) {
+    setAvisos((a) => ({ ...a, [id]: null }));
+    ponerTurno(id, { fase: "actualizando", accion: { tipo: "empezo", etiqueta: "Actualizando…" } });
+    void refrescar(id);
   }
 
   /**
@@ -345,6 +352,8 @@ export default function MiTaller() {
                     </Boton>
                   )
                 )}
+
+                <DiarioDelLote lote={lote} clave={clave} alCambiarElLote={() => releer(lote.id)} />
 
                 <DialogoConfirmar
                   abierto={turno.fase === "confirmando" || turno.fase === "enviando" || turno.fase === "error"}

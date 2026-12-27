@@ -10,3 +10,4 @@ Append-only. Format: - N | epoch | agent | task | paths | text. `uak recall` and
 - 6 | 1798344799 | cristopher-1 | ART-028 | server/src/trabajos/ | Cola: mysql2 entrega las columnas JSON ya leidas; no volver a hacer JSON.parse y probar entradas que no sean objetos contra MySQL real
 - 7 | 1798345181 | cristopher-5 | ART-029 | server/src/proceso/,server/src/ia/prompts/,server/src/rutas/procesos.ts | DELETE e INSERT de pasos en paralelo se interbloquean y leer-modificar-guardar pierde cambios · server/src/proceso/ · probar con MySQL real y peticiones a la vez
 - 8 | 1798345333 | cristopher-5 | ART-040 | server/src/fila/ | una pieza rota no puede volver a contar como lugar libre · server/src/fila/ y rutas/apartados.ts · restar las rotas al calcular libres
+- 9 | 1798346071 | joahan-2 | ART-013 | server/src/mcp/ | Ciclo de imports ESM oculto por el orden de la prueba · server/src/mcp · probar el módulo de entrada importado primero (o node -e import del dist)

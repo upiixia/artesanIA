@@ -29,10 +29,16 @@ export const puedeAprobar = (p: Pick<VistaProceso, "estado" | "pasos">) =>
 export type Aprobacion = "listo" | "confirmando" | "enviando";
 export type Toque = "aprobar" | "confirmar" | "cancelar";
 
+/** Tiempo mínimo desde que se abre la pregunta hasta que "Sí, aprobar" acepta un toque. */
+export const ESPERA_CONFIRMAR_MS = 600;
+
+/** Un toque de confirmar que llega antes de la espera es el segundo del doble toque sobre "Aprobar el proceso". */
+export const confirmacionLista = (abiertaEn: number, ahora: number): boolean => ahora - abiertaEn >= ESPERA_CONFIRMAR_MS;
+
 /** Aprobar no se manda con un solo toque: primero se pregunta. `enviar` es true una sola vez. */
-export function tocarAprobacion(fase: Aprobacion, toque: Toque): { fase: Aprobacion; enviar: boolean } {
+export function tocarAprobacion(fase: Aprobacion, toque: Toque, puedeConfirmar = true): { fase: Aprobacion; enviar: boolean } {
   if (fase === "listo" && toque === "aprobar") return { fase: "confirmando", enviar: false };
-  if (fase === "confirmando" && toque === "confirmar") return { fase: "enviando", enviar: true };
+  if (fase === "confirmando" && toque === "confirmar") return puedeConfirmar ? { fase: "enviando", enviar: true } : { fase, enviar: false };
   if (fase === "confirmando" && toque === "cancelar") return { fase: "listo", enviar: false };
   return { fase, enviar: false };
 }

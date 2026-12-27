@@ -36,7 +36,7 @@ Disabled: fondo `--line` con texto `--text-2`, nunca el acento con opacidad.
 
 ## Shell (owned by the design lock task)
 - `AppShell` · `BarraVistas` (píldoras en la cabecera, máximo 6 entradas; el resto irá a un menú) · `EncabezadoVista` · `DisenoVista` (recetas `panel`, `flujo`, `lista`)
-- En 390 y 360 de ancho: la barra de vistas es una barra fija abajo. Cinco entradas se reparten el ancho sin desplazarse, botones de 48 px de alto y letra de 16 px; si una etiqueta no cabe, se parte en dos líneas, nunca se corta. Si llega a haber una sexta, la barra se desplaza en horizontal para que siga alcanzable.
+- En 390 y 360 de ancho: la barra de vistas es una barra fija abajo. Hasta seis entradas caben sin desplazarse, botones de 48 px de alto y letra de 16 px; si una etiqueta no cabe, se parte en dos líneas, nunca se corta. Si no caben, la barra se desplaza en horizontal y la vista activa queda a la vista.
 - El nombre de la marca: "ArtesanIA", con IA en el cobalto. Siempre así.
 
 ## Pixel art (regla del taller)

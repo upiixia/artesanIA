@@ -4,7 +4,7 @@ import { crearGrabadora, type EstadoGrabadora, type Microfono, type Transcripcio
 /** Se detiene sola: a esta duración la nota queda muy por debajo de los 10 MB. */
 const MAXIMO_MS = 3 * 60_000;
 
-const microfonoDelNavegador: Microfono = {
+export const microfonoDelNavegador: Microfono = {
   async abrir() {
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") throw new Error("Sin micrófono");
     const flujo = await navigator.mediaDevices.getUserMedia({ audio: true });

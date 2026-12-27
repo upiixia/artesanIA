@@ -88,3 +88,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1798365427 | deadline abandoned/ART-088.lease/1798364678 | ABANDONED | ART-088 abandoned: lease expired 12 min ago; Claim kept, nothing released.
 - 1798365469 | extend ART-045 | omar-5 | +server/src/proceso/almacen-mysql.ts | Why: conservar la voz al volver a aprobar, con su prueba en MySQL
 - 1798366051 | ART-089 | follow-up of ART-086 by omar-5: Mi taller deja publicar la voz de cada paso (monta PublicarVoz, despues de ART-045) | Why: same Paths, no scope change
+- 1798366091 | ART-090 | follow-up of ART-008 by omar-5: Mi pieza deja oir al taller en cada paso (monta VozDelPaso, despues de ART-045 y ART-088) | Why: same Paths, no scope change

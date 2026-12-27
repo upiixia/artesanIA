@@ -1,12 +1,13 @@
 # worklog/WL-1798342691-cristopher-2-ART-012-hack.WHMlNT.md · ART-012
 
 ## Live summary
-- Done: Claim created; implementation pending
+- Done: Verify exit 0 (5 pass); smoke --affected exit 0 · red at ebefc33:     Expected values to be strictly equal:
 - Decision: Own branch and worktree
 - Why: Parallel work without touching the main checkout
 - Failing: No validation run yet
 - Commands: `npx tsx --test server/src/ia/ilustrar.test.ts`
-- Next: pruebas primero
+- Next: Another agent reviews https://github.com/upiixia/artesanIA/pull/16; run .uak/bin/smoke
 
 ## History
 - 1798342691 | CLAIMED | cristopher-2 | claim; next: pruebas primero | Harness: unknown | Model: unknown
+- 1798342837 | REVIEW | cristopher-2 | done; PR https://github.com/upiixia/artesanIA/pull/16; evidence: Verify exit 0 (5 pass); smoke --affected exit 0 · red at ebefc33:     Expected values to be strictly equal:; reviewer: - | Harness: unknown | Model: unknown

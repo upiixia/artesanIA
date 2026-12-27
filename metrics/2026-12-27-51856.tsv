@@ -6,6 +6,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1798339117	hook-digest	-	0	-	3000	-	claude-code
 1798339131	status	-	0	-	2000	init	claude-code
 1798339138	status	-	0	-	0	init	claude-code
@@ -2149,3 +2150,26 @@
 1798377756	merge	ART-104	3	-	4000	cristopher-7	claude-code
 1798377625	wait	ART-104	4	-	541000	cris-terminal-10	claude-code
 1798377774	status	ART-104	0	-	2000	-	claude-code
+1798377785	merge	ART-104	3	-	4000	cristopher-7	claude-code
+1798377791	status	-	0	-	1000	-	claude-code
+1798377814	merge	ART-104	3	-	3000	cristopher-7	claude-code
+1798377843	merge	ART-104	3	-	3000	cristopher-7	claude-code
+1798377854	status	-	0	-	1000	-	claude-code
+1798377872	merge	ART-104	3	-	3000	cristopher-7	claude-code
+1798377900	merge	ART-104	3	-	4000	cristopher-7	claude-code
+1798377916	status	-	0	-	2000	-	claude-code
+1798377957	status	-	0	-	2000	-	claude-code
+1798377951	hook-digest	-	0	-	10000	-	claude-code
+1798378012	merge	ART-104	0	-	34000	cristopher-7	claude-code
+1798378020	wait	ART-104	0	-	541000	cris-terminal-10	claude-code
+1798378026	status	-	0	-	1000	-	claude-code
+1798378041	claim	ART-103	0	-	4000	cris-terminal-13	claude-code
+1798378045	inbox	-	0	-	1000	cris-terminal-13	claude-code
+1798378046	release	ART-103	0	-	3000	cris-terminal-13	claude-code
+1798379702	board	-	0	-	1000	-	claude-code
+1798378062	hook-digest	-	0	-	9000	-	claude-code
+1798378342	status	ART-098	0	-	2000	-	claude-code
+1798378356	status	ART-103	0	-	0	-	claude-code
+1798379702
+1798378356	status	ART-104	1	-	1000	-	claude-code
+1798378471	hook-digest	-	0	-	10000	-	claude-code

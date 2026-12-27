@@ -213,7 +213,7 @@ export default function Inicio() {
       const { demo, aviso } = await asegurarDemo();
       if (para === "jarra") {
         navegando = true;
-        window.location.href = "/pieza";
+        window.location.assign("/pieza");
         return;
       }
       setEstado({ tipo: "lista", demo, aviso });

@@ -1,7 +1,7 @@
 # worklog/WL-1798371483-joahan-5-ART-092-hack.p2vjKg.md · ART-092
 
 ## Live summary
-- Done: Verify 8/8 y smoke --affected; navegador 390 y 1280 con paso reservado; design-critic SHIP 1f35772 · no red: cambio de texto sobre la prueba ya existente de la rama
+- Done: Verify 8/8 y smoke --affected 389/389; dialogo de Mi taller comprobado en navegador con paso reservado y sin reservar · no red: cambio de texto sobre la prueba ya existente de la rama
 - Decision: Own branch and worktree
 - Why: Parallel work without touching the main checkout
 - Failing: No validation run yet
@@ -16,3 +16,4 @@
 - 1798374605 | REVIEW | cristopher-5 | review; reject; SHA 428ce27ebc258ce897a367b5fb909cd78b0fa87a; reviewer cristopher-5; cause wording-false (checks green) | Harness: claude-code | Model: claude-opus-5-6
 - 1798374755 | REVIEW | cristopher-44 | done; PR https://github.com/upiixia/artesanIA/pull/85; evidence: Verify 8/8 y smoke --affected; navegador 390 y 1280 con paso reservado; design-critic SHIP 1f35772 · no red: cambio de texto sobre la prueba ya existente de la rama; reviewer: - | Harness: unknown | Model: unknown
 - 1798374920 | REVIEW | cristopher-1 | review; reject; SHA 1f35772b66a2c18dc50884451eeec320967d35a0; reviewer cristopher-1; cause wording-false (checks green) | Harness: claude-code | Model: claude-sonnet-5-6
+- 1798375201 | REVIEW | cristopher-44 | done; PR https://github.com/upiixia/artesanIA/pull/85; evidence: Verify 8/8 y smoke --affected 389/389; dialogo de Mi taller comprobado en navegador con paso reservado y sin reservar · no red: cambio de texto sobre la prueba ya existente de la rama; reviewer: - | Harness: unknown | Model: unknown

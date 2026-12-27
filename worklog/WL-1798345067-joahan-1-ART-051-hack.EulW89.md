@@ -1,12 +1,13 @@
 # worklog/WL-1798345067-joahan-1-ART-051-hack.EulW89.md · ART-051
 
 ## Live summary
-- Done: Claim created; implementation pending
+- Done: npx tsx --test server/src/rutas/lotes.test.ts exit 0 (8 pass, 2 nuevas); npm run build ok; smoke --affected pass. No incluye ocultar el id del paso reservado: la prueba integrada un_paso_reservado_no_sale_en_la_respuesta_publica exige ese id · red at 177abd5:   name: 'AssertionError' · red at 177abd5:   name: 'AssertionError'
 - Decision: Own branch and worktree
 - Why: Parallel work without touching the main checkout
 - Failing: No validation run yet
 - Commands: `npx tsx --test server/src/rutas/lotes.test.ts`
-- Next: Write its tests, see them fail (uak red ART-051), then implement until this passes: `npx tsx --test server/src/rutas/lotes.test.ts`
+- Next: Another agent reviews https://github.com/upiixia/artesanIA/pull/27; run .uak/bin/smoke
 
 ## History
 - 1798345067 | CLAIMED | joahan-1 | claim; next: Write its tests, see them fail (uak red ART-051), then implement until this passes: `npx tsx --test server/src/rutas/lotes.test.ts` | Harness: claude-code | Model: unknown
+- 1798345191 | REVIEW | joahan-1 | done; PR https://github.com/upiixia/artesanIA/pull/27; evidence: npx tsx --test server/src/rutas/lotes.test.ts exit 0 (8 pass, 2 nuevas); npm run build ok; smoke --affected pass. No incluye ocultar el id del paso reservado: la prueba integrada un_paso_reservado_no_sale_en_la_respuesta_publica exige ese id · red at 177abd5:   name: 'AssertionError' · red at 177abd5:   name: 'AssertionError'; reviewer: - | Harness: claude-code | Model: unknown

@@ -702,3 +702,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - Agregar el SDK oficial de Claude (@anthropic-ai/sdk) a las dependencias
 - **Verify:** `npm run build && npx tsx --test server/src/app.test.ts`
+
+## ART-050 · La base trabaja en hora UTC y el registro de errores no guarda claves privadas (follow-up of ART-001)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** ART-001
+- **Follow-up of:** ART-001
+- **Paths:** package.json, package-lock.json, .env.example, server/tsconfig.json, server/src/index.ts, server/src/app.ts, server/src/app.test.ts, server/src/db/conexion.ts, web/index.html, web/vite.config.ts, web/tsconfig.json, web/src/main.tsx, web/src/minima/
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - La base trabaja en hora UTC y el registro de errores no guarda claves privadas
+- **Verify:** `npm run build && npx tsx --test server/src/app.test.ts`

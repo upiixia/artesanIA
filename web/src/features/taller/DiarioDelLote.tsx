@@ -29,7 +29,7 @@ function Ventana({ abierta, nombre, onCerrar, children }: { abierta: boolean; no
         if (abierta) onCerrar();
       }}
       // El aviso trae su propio marco: aquí se le quita, para que la ventana sea el único.
-      className="m-auto max-h-[90dvh] w-[min(92vw,560px)] overflow-y-auto rounded-[var(--radius-md)] bg-surface p-6 text-text backdrop:bg-dark/50 [&_section]:border-0 [&_section]:bg-transparent [&_section]:p-0"
+      className="m-auto max-h-[90dvh] w-[min(92vw,560px)] overflow-y-auto rounded-[var(--radius-md)] bg-surface p-6 text-text backdrop:bg-dark/50 [&_img]:max-h-[40dvh] [&_section]:border-0 [&_section]:bg-transparent [&_section]:p-0"
     >
       {abierta && (
         <div className="flex flex-col gap-4">

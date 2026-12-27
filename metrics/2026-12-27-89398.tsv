@@ -2,6 +2,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1798336323	hook-digest	-	0	-	2255	-	claude-code
 1798336419	hook-digest	-	0	-	2287	-	claude-code
 1798336707	next	-	0	-	5864	-	claude-code
@@ -469,3 +470,4 @@
 1798367695	timeline	ART-093	0	-	2931	joahan-2	claude-code
 1798367697	status	ART-093	0	-	483	joahan-2	claude-code
 1798367852	review	ART-093	0	-	7128	joahan-2	claude-code
+1798368455	merge	ART-093	0	-	123780	joahan-3	claude-code

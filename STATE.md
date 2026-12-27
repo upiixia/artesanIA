@@ -1,8 +1,8 @@
 # STATE
 
 Phase: execution
-Updated: 1798348768
-AVAILABLE: (21; last 12) ... ART-034 ART-035 ART-036 ART-037 ART-039 ART-042 ART-043 ART-044 ART-045 ART-046 ART-047 ART-064 
+Updated: 1798348771
+AVAILABLE: (22; last 12) ... ART-035 ART-036 ART-037 ART-039 ART-042 ART-043 ART-044 ART-045 ART-046 ART-047 ART-064 ART-065 
 CLAIMED: ART-005 ART-060 
 BLOCKED: -
 REVIEW: ART-029 
@@ -16,11 +16,11 @@ ART-060 | CLAIMED | mauro-2 | until 1798351252
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1798347996 | deadline lease/ART-005/1798347709 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 - 1798347996 | deadline abandoned/ART-005.lease/1798347709 | ABANDONED | ART-005 abandoned: lease expired 4 min ago; Claim kept, nothing released.
 - 1798348298 | allow | cristopher | test change: ART-063 | Why: El identificador real delata el paso reservado; ahora se espera reservado-5
 - 1798348623 | ART-064 | follow-up of ART-051 by cristopher-13: El lote y Mi pieza no dicen cual es el paso reservado | Why: same Paths, no scope change
 - 1798348768 | ART-065 | follow-up of ART-052 by cristopher-14: Al reordenar los pasos, cada uno conserva su escena grabada | Why: same Paths, no scope change
+- 1798348771 | ART-066 | follow-up of ART-061 by cristopher-15: La prueba de la demo detecta los datos privados por su valor, no solo por su nombre | Why: same Paths, no scope chan
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.

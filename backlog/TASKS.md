@@ -811,3 +811,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - Al reordenar los pasos, cada uno conserva su escena grabada
 - **Verify:** `npx tsx --test server/src/ia/fakes.test.ts`
+
+## ART-066 · La prueba de la demo detecta los datos privados por su valor, no solo por su nombre (follow-up of ART-061)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** ART-061
+- **Follow-up of:** ART-061
+- **Paths:** server/src/integracion/
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - La prueba de la demo detecta los datos privados por su valor, no solo por su nombre
+- **Verify:** `npx tsx --test server/src/integracion/demo.int.ts`

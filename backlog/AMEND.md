@@ -474,3 +474,17 @@ Append-only; the last section of an ID replaces its section in the backlog. Why:
 - **Tests:** sin_permiso_de_biblioteca_los_dibujos_no_salen_de_su_espacio, retirar_el_relato_oculta_el_proceso_publico, los_dos_permisos_se_guardan_por_separado
 - **Verify:** `npx tsx --test server/src/rutas/permisos.test.ts && npx tsx --test server/src/rutas/permisos.int.test.ts`
 - **Next step:** `server/src/rutas/permisos.test.ts` con almacén Fake
+## ART-014 · P1 Inicio: la portada que abre el jurado
+
+- **Type:** feature
+- **Priority:** P0
+- **Estimate:** 60 min
+- **Rubric / Spec:** C2 · `IDEA.md` §1, §10, §12
+- **Depends on:** ART-001
+- **Uses contract:** ART-020, ART-024
+- **Paths:** web/src/features/inicio/
+- **Freeze-Allowed:** yes
+- **Test-First:** no (landing: se arma con la skill `landing-story` y la variante que eligió Joahan)
+- **Acceptance:** Recipe: detail · Hero: una pieza haciéndose (jarra azul, Taller Barro Vivo, paso 3 de 7, secando a la sombra), Dos entradas: "Ver la jarra" y "Soy la maestra (demostración)"; abre en ventana privada, sin sesión (A16), Cifras solo de §10, cada una con su fuente. Se entiende en 5 segundos en 390x844 y 1280x720
+- **Verify:** `npm run build && bash .uak/bin/design-lint`
+- **Next step:** `web/src/features/inicio/ruta.tsx` con la landing elegida en el design lock

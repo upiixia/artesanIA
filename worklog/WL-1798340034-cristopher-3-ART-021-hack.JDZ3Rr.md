@@ -11,3 +11,4 @@
 ## History
 - 1798340034 | CLAIMED | cristopher-3 | claim; next: web/src/lib/motor/pieza.test.ts con una imagen de 8x8 | Harness: unknown | Model: unknown
 - 1798340170 | REVIEW | cristopher-3 | done; PR https://github.com/upiixia/artesanIA/pull/6; evidence: npx tsx --test web/src/lib/motor/pieza.test.ts exit 0 (5 pass); smoke exit 0 · red at 4d9fa53:     Expected values to be strictly deep-equal:; reviewer: - | Harness: unknown | Model: unknown
+- 1798340952 | REVIEW | cristopher-1 | review; approve; SHA 9bdc4525f979fdcf00addbeba3148c0714590d4c; reviewer cristopher-1 (checks green) | Harness: claude-code | Model: unknown

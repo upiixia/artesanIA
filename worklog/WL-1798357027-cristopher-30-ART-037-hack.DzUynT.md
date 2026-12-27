@@ -11,3 +11,4 @@
 ## History
 - 1798357027 | CLAIMED | cristopher-30 | claim; next: e2e/recorrido.py con dos contextos; ahead on ART-010's handed-in commit 2a08697 | Harness: unknown | Model: unknown
 - 1798357155 | CLAIMED | cristopher-30 | checkpoint; next: al fusionarse ART-010: merge de main, Verify, PR y done | Harness: unknown | Model: unknown
+- 1798357396 | CLAIMED | joahan-5 | ahead: ART-010 handed in again at f408e16 after a reject; ART-037 stands on 2a08697: to take in

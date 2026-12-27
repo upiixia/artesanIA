@@ -1,12 +1,13 @@
 # worklog/WL-1798339620-joahan-4-ART-005-hack.P7Mr8l.md · ART-005
 
 ## Live summary
-- Done: Claim created; implementation pending
-- Decision: Own branch and worktree
-- Why: Parallel work without touching the main checkout
-- Failing: No validation run yet
-- Commands: `test -s web/DESIGN.md && ls web/public/design-lock/screens/*-1280.png && bash .uak/bin/uak lint`
-- Next: rondas A y B de la landing
+- Done: claim y lectura; sin rondas (costo estimado)
+- Decision: ALTO antes de gastar: rondas A+B estiman 705k tokens (A 356k, B 349k) vs tope de 480k
+- Why: el brief pide detenerse si las dos rondas cuestan bastante mas de 480k
+- Failing: ninguno; design round sin --yes no escribe nada
+- Commands: uak design round ... (sin --yes, solo estimacion)
+- Next: esperar decision de Joahan: bajar a una ronda, subir tope o autorizar
 
 ## History
 - 1798339620 | CLAIMED | joahan-4 | claim; next: rondas A y B de la landing | Harness: claude-code | Model: claude-sonnet-5-6
+- 1798339649 | CLAIMED | joahan-4 | checkpoint; next: esperar decision de Joahan: bajar a una ronda, subir tope o autorizar | Harness: claude-code | Model: claude-sonnet-5-6

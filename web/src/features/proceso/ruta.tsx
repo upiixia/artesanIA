@@ -25,10 +25,8 @@ export const orden = 5;
 const api = crearApi();
 /** Se conserva al cambiar de vista; al recargar la página se pide otra vez. */
 let claveEnMemoria: string | null = null;
-
-// Las preguntas y los dibujos nuevos tienen su propia pantalla: se enlazan en cuanto existan.
-const OTRAS_PANTALLAS = Object.keys(import.meta.glob("../{preguntas,dibujos}/ruta.tsx"));
-const existe = (carpeta: string) => OTRAS_PANTALLAS.some((r) => r.includes(`/${carpeta}/`));
+/** La del taller de ejemplo recién creado: quien lo abrió la necesita para volver o entrar a otra pantalla. */
+let claveDeEjemplo: string | null = null;
 
 const mensajeDe = (e: unknown) => (e instanceof Error ? e.message : "Algo salió mal. Vuelve a intentarlo.");
 
@@ -220,7 +218,8 @@ export default function CrearProceso() {
     setProceso(null);
     setPieza(null);
     irA({ pieza: primera.id, proceso: null });
-    entrar(copia.taller.claveMaestro);
+    claveDeEjemplo = copia.taller.claveMaestro;
+    entrar(claveDeEjemplo);
   });
 
   if (clave === null)
@@ -235,10 +234,18 @@ export default function CrearProceso() {
     </div>
   );
   const salir = (
-    <button type="button" className="min-h-12 self-start text-base font-semibold text-accent underline"
-      onClick={() => { setProceso(null); entrar(null); }}>
-      Salir del taller
-    </button>
+    <div className="flex flex-col items-start gap-1">
+      {clave === claveDeEjemplo && (
+        <details>
+          <summary className="flex min-h-12 cursor-pointer items-center text-base font-semibold text-accent">Ver la clave de tu taller de ejemplo</summary>
+          <p className="text-base break-all text-text select-all">{clave}</p>
+        </details>
+      )}
+      <button type="button" className="min-h-12 text-base font-semibold text-accent underline"
+        onClick={() => { setProceso(null); entrar(null); }}>
+        Salir del taller
+      </button>
+    </div>
   );
 
   // 1 · Contar
@@ -362,7 +369,6 @@ export default function CrearProceso() {
   }
 
   const pendientes = proceso.preguntas.filter((q) => q.estado === "pendiente");
-  const porDibujar = pasos.some((p) => p.escena.faltantes.length > 0);
 
   return (
     <div className="flex flex-col gap-6">
@@ -404,8 +410,9 @@ export default function CrearProceso() {
           {!aprobado && pasos.length < MINIMO_PASOS && (
             <p className="text-lg text-text-2">Con {MINIMO_PASOS} pasos o más puedes aprobar el proceso.</p>
           )}
-          {porDibujar && existe("dibujos") && (
-            <Enlace variante="linea" href={`/dibujos${window.location.search}`}>Ver los dibujos nuevos</Enlace>
+          {/* Los dibujos y las preguntas tienen su pantalla: ahí se pide otra vez la clave. */}
+          {pasos.length > 0 && (
+            <Enlace variante="linea" href={`/dibujos/${proceso.id}${window.location.search}`}>Cómo se dibujó</Enlace>
           )}
           {pendientes.length > 0 && (
             <section aria-label="Preguntas sobre tu oficio" className="flex flex-col gap-3">
@@ -413,7 +420,7 @@ export default function CrearProceso() {
               <ul className="flex flex-col gap-2 text-lg text-text-2">
                 {pendientes.map((q) => <li key={q.id}>{q.texto}</li>)}
               </ul>
-              {existe("preguntas") && <Enlace variante="linea" href={`/preguntas${window.location.search}`}>Contestar</Enlace>}
+              <Enlace variante="linea" href={`/preguntas/${proceso.id}${window.location.search}`}>Contestar preguntas</Enlace>
             </section>
           )}
           {aprobado && (

@@ -9,12 +9,28 @@ export type Lugar = {
   turno: number;
   estado: "en-fila" | "apartado" | "confirmado" | "cancelado" | "entregado";
 };
-export type Lote = { lugares: number; guardadosPuesto: number; guardadosRotura: number; apartados: Lugar[] };
+export type Lote = {
+  lugares: number;
+  guardadosPuesto: number;
+  guardadosRotura: number;
+  /** Cuántas van rotas en todo el lote, no las de hoy. */
+  rotas: number;
+  apartados: Lugar[];
+};
 /** Un renglón de `apartados` que cambia. `resultado` dice por qué. */
 export type Cambio = { id: number; estado: Lugar["estado"]; resultado: "no-confirmo" | "se-rompio" | null };
 
 const porTurno = (a: Lugar, b: Lugar) => a.turno - b.turno;
 const tieneLugar = (a: Lugar) => a.estado === "apartado" || a.estado === "confirmado" || a.estado === "entregado";
+
+/**
+ * Cuántas piezas pueden tener dueño. Las rotas gastan primero las guardadas por si algo se rompe; de ahí en
+ * adelante cada una es un lugar menos, que no se le puede dar a nadie más.
+ */
+export function paraApartar({ lugares, guardadosPuesto, guardadosRotura, rotas }: Lote): number {
+  if (!Number.isInteger(rotas) || rotas < 0 || rotas > lugares) throw new Error(`Las piezas rotas van de 0 a ${lugares}`);
+  return Math.max(0, lugares - guardadosPuesto - Math.max(guardadosRotura, rotas));
+}
 
 /** Ya se llegó al paso que eligió la maestra. Sale de lo que confirmó el taller, nunca del reloj. */
 export function hayQueConfirmar(pasos: string[], eventos: EventoPaso[], pasoLimite: string | null): boolean {
@@ -33,7 +49,7 @@ export function cederLugares(lote: Lote, sinConfirmar: number[]): Cambio[] {
   const ceden = lote.apartados.filter((a) => a.estado === "apartado" && sinConfirmar.includes(a.id)).sort(porTurno);
   if (!ceden.length) return [];
   const ocupados = lote.apartados.filter(tieneLugar).length - ceden.length;
-  const libres = Math.max(0, lote.lugares - lote.guardadosPuesto - lote.guardadosRotura - ocupados);
+  const libres = Math.max(0, paraApartar(lote) - ocupados);
   const suben = lote.apartados.filter((a) => a.estado === "en-fila").sort(porTurno).slice(0, libres);
   return [
     ...ceden.map((a): Cambio => ({ id: a.id, estado: "cancelado", resultado: "no-confirmo" })),
@@ -42,16 +58,13 @@ export function cederLugares(lote: Lote, sinConfirmar: number[]): Cambio[] {
 }
 
 /**
- * `rotas`: cuántas van en todo el lote. Las cubren las guardadas por si algo se rompe y las que no tienen dueño;
+ * Las rotas las cubren las guardadas por si algo se rompe y las que no tienen dueño;
  * las del puesto de la maestra no se tocan. Si no alcanzan, se quedan sin pieza quienes apartaron al último.
  * Devuelve a quienes se quedan sin pieza. Vacío: todas quedaron cubiertas.
  */
-export function repartirRotas(lote: Lote, rotas: number): Cambio[] {
-  if (!Number.isInteger(rotas) || rotas < 0 || rotas > lote.lugares)
-    throw new Error(`Las piezas rotas van de 0 a ${lote.lugares}`);
+export function repartirRotas(lote: Lote): Cambio[] {
   const conLugar = lote.apartados.filter(tieneLugar);
-  const buenas = lote.lugares - lote.guardadosPuesto - rotas;
-  const faltan = Math.max(0, conLugar.length - buenas);
+  const faltan = Math.max(0, conLugar.length - paraApartar(lote));
   const pendientes = conLugar.filter((a) => a.estado !== "entregado").sort(porTurno);
   return pendientes
     .slice(Math.max(0, pendientes.length - faltan))
@@ -59,9 +72,9 @@ export function repartirRotas(lote: Lote, rotas: number): Cambio[] {
 }
 
 /** Con quiénes abre el siguiente lote: los que se quedaron sin pieza y dijeron que sí, en el orden en que habían apartado. */
-export function primerosDelSiguienteLote(sinPieza: Lugar[], quieren: number[], paraApartar: number) {
+export function primerosDelSiguienteLote(sinPieza: Lugar[], quieren: number[], lugares: number) {
   return sinPieza
     .filter((a) => quieren.includes(a.clienteId))
     .sort(porTurno)
-    .map((a, i) => ({ clienteId: a.clienteId, turno: i + 1, estado: i < paraApartar ? ("apartado" as const) : ("en-fila" as const) }));
+    .map((a, i) => ({ clienteId: a.clienteId, turno: i + 1, estado: i < lugares ? ("apartado" as const) : ("en-fila" as const) }));
 }

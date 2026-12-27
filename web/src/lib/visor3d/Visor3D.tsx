@@ -1,12 +1,17 @@
-import { createElement, useEffect, useRef, useState, type ReactNode } from "react";
+import { createElement, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { cargarAlAcercarse } from "./carga";
-import { cuadroDeTransicion, type Cuadro } from "./transicion";
+import { correrTransicion, type Cuadro, type RelojDeTransicion } from "./transicion";
 
 const ETIQUETAS = {
   escaneo: "Escaneo de la pieza real",
   modelo: "Modelo de ejemplo hecho por el equipo",
 } as const;
 const SOLO_PIXELES: Cuadro = { pixeles: 1, modelo: 0, termino: false };
+const reloj: RelojDeTransicion = {
+  ahora: () => performance.now(),
+  pedir: (f) => requestAnimationFrame(f),
+  cancelar: (id) => cancelAnimationFrame(id),
+};
 const menosMovimiento = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export type Visor3DProps = {
@@ -17,7 +22,7 @@ export type Visor3DProps = {
   origen: keyof typeof ETIQUETAS;
   /** El dibujo de pixeles de la pieza: se ve mientras carga, y si algo falla. */
   pixeles: ReactNode;
-  /** true al terminar la última quema: los pixeles se convierten poco a poco en la pieza. */
+  /** true al terminar la última quema: los pixeles se convierten en la pieza, aunque el modelo ya estuviera a la vista. */
   convertir?: boolean;
   /** Realidad aumentada. Se enciende solo cuando ya se probó en un Android y en un iPhone. */
   ar?: boolean;
@@ -26,6 +31,7 @@ export type Visor3DProps = {
 export function Visor3D({ src, descripcion, origen, pixeles, convertir = false, ar = false }: Visor3DProps) {
   const caja = useRef<HTMLDivElement>(null);
   const modelo = useRef<HTMLElement>(null);
+  const omitir = useRef(() => {});
   const [estado, setEstado] = useState<"lejos" | "cargando" | "listo" | "falla">("lejos");
   const [cuadro, setCuadro] = useState(SOLO_PIXELES);
 
@@ -60,17 +66,13 @@ export function Visor3D({ src, descripcion, origen, pixeles, convertir = false, 
     };
   }, [estado]);
 
-  useEffect(() => {
-    if (estado !== "listo" || cuadro.termino) return;
-    const inicio = performance.now();
-    const avanzar = () => {
-      const siguiente = cuadroDeTransicion(performance.now() - inicio, { omitida: !convertir, reducido: menosMovimiento() });
-      setCuadro(siguiente);
-      if (!siguiente.termino) pedido = requestAnimationFrame(avanzar);
-    };
-    let pedido = requestAnimationFrame(avanzar);
-    return () => cancelAnimationFrame(pedido);
-  }, [estado, convertir, cuadro.termino]);
+  // También corre si `convertir` cambia con la página abierta: la última quema puede terminar mientras se mira.
+  useLayoutEffect(() => {
+    if (estado !== "listo") return;
+    const t = correrTransicion(reloj, setCuadro, { omitida: !convertir, reducido: menosMovimiento() });
+    omitir.current = t.omitir;
+    return t.detener;
+  }, [estado, convertir]);
 
   const conModelo = estado === "cargando" || estado === "listo";
   const convirtiendo = estado === "listo" && convertir && !cuadro.termino;
@@ -100,7 +102,7 @@ export function Visor3D({ src, descripcion, origen, pixeles, convertir = false, 
           <button
             type="button"
             className="absolute right-2 bottom-2 min-h-12 px-4"
-            onClick={() => setCuadro(cuadroDeTransicion(0, { omitida: true }))}
+            onClick={() => omitir.current()}
           >
             Omitir
           </button>

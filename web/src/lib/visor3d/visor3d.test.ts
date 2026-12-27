@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ajustarGlb, MAXIMO_BYTES, medirGlb } from "../../../../scripts/ajustar-glb.js";
 import { cargarAlAcercarse } from "./carga.js";
-import { cuadroDeTransicion, DURACION_MS } from "./transicion.js";
+import { correrTransicion, cuadroDeTransicion, DURACION_MS, type Cuadro } from "./transicion.js";
 
 const tick = () => new Promise((r) => setImmediate(r));
 
@@ -94,4 +94,35 @@ test("ajustar_deja_la_pieza_en_metros_centrada_y_con_la_base_en_el_piso", () => 
   assert.deepEqual([...listo.subarray(-36)], Array(36).fill(7)); // la geometría y las texturas no se tocan
   // Ajustar dos veces da lo mismo.
   cerca(medirGlb(ajustarGlb(listo, { alturaCm: 24 })).maximo, [0.06, 0.24, 0.06]);
+});
+
+test("si_la_quema_termina_con_la_pagina_abierta_la_conversion_se_ve_completa", () => {
+  let ahora = 0;
+  let pendiente: (() => void) | null = null;
+  const reloj = { ahora: () => ahora, pedir: (f: () => void) => ((pendiente = f), 1), cancelar: () => void (pendiente = null) };
+  const vistos: Cuadro[] = [];
+  const correr = (o: { omitida?: boolean; reducido?: boolean }) => correrTransicion(reloj, (c) => vistos.push(c), o);
+  const cuadro = (ms: number) => { ahora += ms; const f = pendiente; pendiente = null; f?.(); };
+  const fin = { pixeles: 0, modelo: 1, termino: true };
+
+  correr({ omitida: true }); // la pieza aún no toca convertirse: se ve directo el modelo
+  assert.deepEqual(vistos, [fin]);
+  assert.equal(pendiente, null);
+
+  ahora = 60_000; // un minuto después termina la quema
+  const t = correr({});
+  assert.deepEqual(vistos.at(-1), { pixeles: 1, modelo: 0, termino: false });
+  cuadro(DURACION_MS / 2);
+  assert.equal(vistos.at(-1)!.termino, false);
+  t.omitir();
+  assert.deepEqual(vistos.at(-1), fin);
+  assert.equal(pendiente, null);
+
+  correr({});
+  cuadro(DURACION_MS);
+  assert.deepEqual(vistos.at(-1), fin);
+  assert.equal(pendiente, null);
+  const u = correr({});
+  u.detener();
+  assert.equal(pendiente, null);
 });

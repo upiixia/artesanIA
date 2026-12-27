@@ -666,3 +666,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Tests:** sin_permiso_de_biblioteca_los_dibujos_no_salen_de_su_espacio, retirar_el_relato_oculta_el_proceso_publico, los_dos_permisos_se_guardan_por_separado
 - **Verify:** `npm run build && npx tsx --test server/src/rutas/permisos.test.ts && bash .uak/bin/design-lint`
 - **Next step:** `server/src/rutas/permisos.test.ts` con almacén Fake
+
+## ART-047 · npm start corre las migraciones al arrancar si hay base de datos (follow-up of ART-001)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** ART-001
+- **Follow-up of:** ART-001
+- **Paths:** package.json, package-lock.json, .env.example, server/tsconfig.json, server/src/index.ts, server/src/app.ts, server/src/app.test.ts, server/src/db/conexion.ts, web/index.html, web/vite.config.ts, web/tsconfig.json, web/src/main.tsx, web/src/minima/
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - npm start corre las migraciones al arrancar si hay base de datos
+- **Verify:** `npm run build && npx tsx --test server/src/app.test.ts`

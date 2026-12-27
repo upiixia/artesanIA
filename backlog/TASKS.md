@@ -738,3 +738,16 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - El motor grabado devuelve cada escena con el id del paso que se le dio, por orden
 - **Verify:** `npx tsx --test server/src/ia/fakes.test.ts`
+## ART-060 · Conectar la fila: piezas rotas y lugares sin confirmar, con la base y sus rutas
+
+- **Type:** feature
+- **Priority:** P1
+- **Estimate:** 60 min
+- **Rubric / Spec:** C1 · `IDEA.md` §5.8
+- **Depends on:** ART-017, ART-018, ART-040, ART-051
+- **Paths:** server/src/db/migraciones/, server/src/db/consultas-fila.ts, server/src/db/consultas-apartados.ts, server/src/db/consultas-lotes.ts, server/src/db/consultas-espacios.ts, server/src/rutas/fila.ts, server/src/rutas/fila.test.ts, server/src/rutas/fila.int.test.ts, server/src/rutas/apartados.ts, server/src/rutas/lotes.ts, server/src/rutas/piezas.ts
+- **Freeze-Allowed:** no
+- **Acceptance:** `lotes` guarda cuántas piezas van rotas en total, en una migración nueva, Solo la maestra, con su clave y un botón, registra rotas y cierra la lista de quienes no confirmaron, con el lote bloqueado y las reglas de `server/src/fila/`, Si no alcanzan las guardadas por rotura ni las que no tienen dueño, se queda sin pieza quien apartó al último y las del puesto no se tocan (decidido por Cristopher), Apartar, el lote y la pieza descuentan las rotas al decir cuántos lugares quedan
+- **Tests:** registrar_rotas_deja_sin_pieza_al_ultimo_en_apartar, el_lugar_de_una_pieza_rota_no_se_puede_apartar, cerrar_la_lista_pasa_los_lugares_a_la_fila, sin_la_clave_del_taller_no_se_registra_nada
+- **Verify:** `npx tsx --test server/src/rutas/fila.test.ts && npx tsx --test server/src/rutas/fila.int.test.ts`
+- **Next step:** `server/src/rutas/fila.test.ts` con un almacén Fake

@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { Router, type NextFunction, type Request, type Response } from "express";
 import type { Pool } from "mysql2/promise";
 import { cuentas, puntoActual } from "../../../shared/reglas/reglas.js";
+import { paraApartar as lugaresParaApartar } from "../fila/reglas.js";
 import { almacenLotesMysql, type AlmacenLotes, type DatosLote, type EventoNuevo } from "../db/consultas-lotes.js";
 
 /** Una regla del taller que no deja hacer lo pedido. El mensaje dice qué hacer. */
@@ -57,8 +58,9 @@ export function vistaPublica(lote: DatosLote, verReservados = false) {
   const paso = punto.indice >= 0 ? lote.pasos[punto.indice] : null;
   const { anulados, lista } = vigentes(lote);
   const ocupados = lote.apartados.filter((a) => ACTIVOS.has(a.estado)).sort((a, b) => a.turno - b.turno);
-  const guardados = lote.guardadosPuesto + lote.guardadosRotura;
-  const paraApartar = lote.lugares - guardados;
+  // Con más rotas que guardadas por si algo se rompe, hay menos lugares que dar.
+  const paraApartar = lugaresParaApartar({ ...lote, rotas: lote.rotas ?? 0, apartados: [] });
+  const guardados = lote.lugares - paraApartar;
   const oculto = (reservado: boolean) => reservado && !verReservados;
   return {
     id: lote.id,

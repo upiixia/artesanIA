@@ -17,6 +17,8 @@ export type DatosLote = {
   taller: { nombre: string; oficio: string; localidad: string; ficticio: boolean; claveMaestro: string };
   pieza: { id: number; nombre: string; color: string; precio: number; alturaCm: number; librePorPieza: number };
   lugares: number; guardadosPuesto: number; guardadosRotura: number;
+  /** Cuántas van rotas en todo el lote. Sin decirlo, ninguna. */
+  rotas?: number;
   costo: number;
   pasoLimite: string | null;
   pasos: PasoDeLote[];
@@ -55,7 +57,7 @@ const json = (valor: unknown) => (typeof valor === "string" ? JSON.parse(valor) 
 
 async function leerLote(db: Lector, id: number, bloquear: boolean): Promise<DatosLote | null> {
   const [lotes] = await db.query<RowDataPacket[]>(
-    `SELECT l.id, l.estado, l.lugares, l.guardados_puesto, l.guardados_rotura, l.costo, l.paso_limite, l.proceso_id,
+    `SELECT l.id, l.estado, l.lugares, l.guardados_puesto, l.guardados_rotura, l.rotas, l.costo, l.paso_limite, l.proceso_id,
             t.nombre AS taller, t.oficio, t.localidad, t.ficticio, t.clave_maestro,
             p.id AS pieza_id, p.nombre AS pieza, p.color, p.precio, p.altura_cm, p.libre_por_pieza
        FROM lotes l JOIN talleres t ON t.id = l.taller_id JOIN piezas p ON p.id = l.pieza_id
@@ -73,7 +75,7 @@ async function leerLote(db: Lector, id: number, bloquear: boolean): Promise<Dato
     id: l.id, estado: l.estado,
     taller: { nombre: l.taller, oficio: l.oficio, localidad: l.localidad, ficticio: Boolean(l.ficticio), claveMaestro: l.clave_maestro },
     pieza: { id: l.pieza_id, nombre: l.pieza, color: l.color, precio: l.precio, alturaCm: l.altura_cm, librePorPieza: l.libre_por_pieza },
-    lugares: l.lugares, guardadosPuesto: l.guardados_puesto, guardadosRotura: l.guardados_rotura,
+    lugares: l.lugares, guardadosPuesto: l.guardados_puesto, guardadosRotura: l.guardados_rotura, rotas: l.rotas,
     costo: l.costo, pasoLimite: l.paso_limite,
     pasos: pasos.map((p) => ({ id: p.slug, titulo: p.titulo, cita: p.cita, duracionDicha: p.duracion_dicha, reservado: Boolean(p.reservado), escena: json(p.escena) })),
     eventos: eventos.map(aEvento),

@@ -2,8 +2,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import { after, test } from "node:test";
+import mysql from "mysql2/promise";
 import { crearApp } from "../app.js";
-import type { AlmacenEspacios, Claves, DatosPieza, Espacio } from "../db/consultas-espacios.js";
+import { crearPool } from "../db/conexion.js";
+import { almacenEspaciosMysql, type AlmacenEspacios, type Claves, type DatosPieza, type Espacio } from "../db/consultas-espacios.js";
+import { migrar } from "../db/migrar.js";
+import { sembrar } from "../db/sembrar.js";
 import { limpiarVisitas, rutaEspacios } from "./espacios.js";
 import { rutaPiezas } from "./piezas.js";
 
@@ -50,7 +54,7 @@ function almacenFake() {
     },
     claves: async (id) => espacios.find((e) => e.id === id)?.claves ?? null,
     visitaPorClave: async (c) => espacios.find((e) => e.clave === c && e.tipo === "visita") ?? null,
-    async borrarVisita(id) { borrar((e) => e.id === id && e.tipo === "visita"); },
+    borrarVisita: async (id) => borrar((e) => e.id === id && e.tipo === "visita") > 0,
     borrarVisitasViejas: async (horas) => borrar((e) => e.tipo === "visita" && e.creadoEn.getTime() < reloj.ahora - horas * HORA),
     pieza: async (id) => espacios.find((e) => e.pieza?.id === id)?.pieza ?? null,
   };
@@ -144,7 +148,7 @@ test("la_pieza_publica_no_trae_libre_por_pieza_ni_costo", async () => {
   const paso = espacios[0].pieza!.proceso!.pasos[4];
   paso.reservado = true;
   const guardado = (await pedir("GET", ruta)).json.proceso.pasos[4];
-  assert.deepEqual(guardado, { id: paso.id, titulo: null, cita: null, duracionDicha: null, reservado: true, escena: null });
+  assert.deepEqual(guardado, { id: "reservado-5", titulo: null, cita: null, duracionDicha: null, reservado: true, escena: null });
 });
 
 test("una_pieza_que_no_esta_publicada_no_se_ve", async () => {
@@ -160,4 +164,90 @@ test("una_pieza_que_no_esta_publicada_no_se_ve", async () => {
   const sinBase = servidor(null);
   assert.equal((await sinBase("POST", "/espacios")).estado, 503);
   assert.equal((await sinBase("GET", "/piezas/1")).estado, 503);
+});
+
+test("un_paso_reservado_no_dice_cual_es_en_ninguna_parte", async () => {
+  const { almacen, espacios } = almacenFake();
+  const pedir = servidor(almacen);
+  const { piezas: [{ id }] } = (await pedir("POST", "/espacios")).json;
+  const { proceso, lote } = espacios[0].pieza!;
+  // También cuando es el paso hasta el que se puede apartar.
+  const reservado = proceso!.pasos.find((p) => p.id === lote!.pasoLimite)!;
+  Object.assign(reservado, { id: "receta-de-la-abuela", reservado: true });
+  lote!.pasoLimite = "receta-de-la-abuela";
+  const { json } = await pedir("GET", `/piezas/${id}`);
+  assert.ok(!JSON.stringify(json).includes("receta-de-la-abuela"));
+  const guardado = json.proceso.pasos.find((p: { reservado: boolean }) => p.reservado);
+  assert.equal(json.lote.pasoLimite, guardado.id);
+  assert.equal(new Set(json.proceso.pasos.map((p: { id: string }) => p.id)).size, 7);
+});
+
+test("reiniciar_dos_veces_a_la_vez_deja_una_sola_copia", async () => {
+  const { almacen, espacios } = almacenFake();
+  // Los dos toques encuentran la copia vieja antes de que alguno la borre.
+  let llegaron = 0, abrir = () => {};
+  const juntos = new Promise<void>((r) => (abrir = r));
+  const aLaVez: AlmacenEspacios = {
+    ...almacen,
+    async visitaPorClave(clave) {
+      const e = await almacen.visitaPorClave(clave);
+      if (++llegaron === 2) abrir();
+      await juntos;
+      return e;
+    },
+  };
+  const pedir = servidor(aLaVez);
+  const mia = (await pedir("POST", "/espacios")).json;
+  const r = await Promise.all([1, 2].map(() => pedir("POST", "/espacios/reiniciar", mia.espacio.clave)));
+  assert.deepEqual(r.map((x) => x.estado).sort(), [201, 409]);
+  assert.equal(r.find((x) => x.estado === 409)!.json.error.codigo, "ya-se-reinicio");
+  assert.deepEqual(espacios.map((e) => e.clave), [r.find((x) => x.estado === 201)!.json.espacio.clave]);
+});
+
+// Las consultas de verdad. Solo corre si hay DATABASE_URL (un usuario que pueda crear bases); usa una base nueva y la borra.
+const url = process.env.DATABASE_URL;
+if (url) test("las_consultas_de_espacios_funcionan_en_mysql", async () => {
+  const base = `artesania_prueba_${Date.now().toString(36)}_${process.pid}`;
+  const raiz = mysql.createPool({ uri: url, connectionLimit: 1 });
+  await raiz.query(`CREATE DATABASE \`${base}\` CHARACTER SET utf8mb4`);
+  const destino = new URL(url);
+  destino.pathname = `/${base}`;
+  const pool = crearPool(destino.toString())!;
+  try {
+    await migrar(pool);
+    const almacen = almacenEspaciosMysql(pool, sembrar);
+    const pedir = servidor(almacen);
+    const cuantas = async (tabla: string) =>
+      Number((await pool.query<mysql.RowDataPacket[]>(`SELECT COUNT(*) AS n FROM ${tabla}`))[0][0].n);
+
+    const mia = (await pedir("POST", "/espacios")).json;
+    const pieza = await pedir("GET", `/piezas/${mia.piezas[0].id}`);
+    assert.equal(pieza.estado, 200);
+    assert.equal(pieza.json.proceso.pasos.length, 7);
+
+    // Un paso reservado no dice cuál es, tampoco como límite del lote.
+    const limite = pieza.json.lote.pasoLimite;
+    await pool.query("UPDATE pasos SET reservado = 1 WHERE slug = ?", [limite]);
+    const oculta = (await pedir("GET", `/piezas/${mia.piezas[0].id}`)).json;
+    assert.match(oculta.lote.pasoLimite, /^reservado-\d$/);
+    assert.ok(!oculta.proceso.pasos.some((p: { id: string }) => p.id === limite));
+
+    // Dos reinicios a la vez: queda una copia, con todo lo suyo, y nada de la anterior.
+    const r = await Promise.all([1, 2].map(() => pedir("POST", "/espacios/reiniciar", mia.espacio.clave)));
+    assert.equal(r.filter((x) => x.estado === 201).length, 1);
+    assert.deepEqual([await cuantas("espacios"), await cuantas("talleres"), await cuantas("lotes")], [1, 1, 1]);
+
+    // La limpieza borra la visita vieja, y ni la reciente ni el espacio de la presentación.
+    const otra = (await pedir("POST", "/espacios")).json;
+    await pool.query("UPDATE espacios SET creado_en = NOW(3) - INTERVAL 49 HOUR WHERE clave <> ?", [otra.espacio.clave]);
+    await pool.query("INSERT INTO espacios (clave, tipo, creado_en) VALUES (?, 'presentacion', NOW(3) - INTERVAL 90 HOUR)", ["f".repeat(32)]);
+    assert.equal(await almacen.borrarVisitasViejas(48), 1);
+    assert.deepEqual([await cuantas("espacios"), await cuantas("talleres")], [2, 1]);
+    assert.ok(await almacen.visitaPorClave(otra.espacio.clave));
+    assert.equal(await almacen.visitaPorClave("f".repeat(32)), null);
+  } finally {
+    await pool.end();
+    await raiz.query(`DROP DATABASE IF EXISTS \`${base}\``);
+    await raiz.end();
+  }
 });

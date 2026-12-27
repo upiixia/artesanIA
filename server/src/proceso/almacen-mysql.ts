@@ -113,8 +113,10 @@ export function almacenProcesosMysql(pool: Pool): AlmacenProcesos {
         const { proceso, preguntasNuevas = [] }: Cambio = cambiar(actual);
 
         await c.query("UPDATE procesos SET estado = ? WHERE id = ?", [proceso.estado, id]);
-        await c.query("DELETE FROM pasos WHERE proceso_id = ?", [id]);
-        if (proceso.pasos.length)
+        // Si los pasos no cambiaron, no se reescriben: un renglón nuevo perdería la voz publicada de la maestra.
+        const cambiaron = proceso.pasos !== actual.pasos;
+        if (cambiaron) await c.query("DELETE FROM pasos WHERE proceso_id = ?", [id]);
+        if (cambiaron && proceso.pasos.length)
           await c.query(
             "INSERT INTO pasos (proceso_id, orden, slug, titulo, cita, duracion_dicha, reservado, escena) VALUES ?",
             [proceso.pasos.map((p) => [

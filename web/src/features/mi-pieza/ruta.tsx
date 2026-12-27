@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Boton, Enlace } from "../../lib/ui/Button";
 import { Chip, EncabezadoSeccion, InsigniaDato, Superficie } from "../../lib/ui/Piezas";
 import { EstadoCargando, EstadoError, EstadoVacio } from "../../lib/ui/Estados";
@@ -113,6 +113,14 @@ function useMiPieza(clave: string | null, version: number): Estado {
   return estado;
 }
 
+const MOVIL = "(max-width: 767px)";
+const enMovil = () => window.matchMedia(MOVIL).matches;
+function alCambiarDeTamano(avisar: () => void) {
+  const medida = window.matchMedia(MOVIL);
+  medida.addEventListener("change", avisar);
+  return () => medida.removeEventListener("change", avisar);
+}
+
 function SinDibujo({ texto }: { texto: string }) {
   return (
     <div className="flex aspect-[176/112] items-center justify-center rounded-[var(--radius-lg)] bg-surface p-6 text-center text-lg text-text-2">
@@ -162,13 +170,28 @@ function PiezaMiPieza({ pieza, apodo, avisame }: { pieza: PiezaVista; apodo: str
   const elegirPaso = (numero: number) => {
     setElegido(numero === numeroActual ? null : numero);
     // En celular la escena va arriba y la lista abajo: al tocar un paso se lleva la escena a la vista.
-    if (window.matchMedia("(max-width: 767px)").matches)
+    if (enMovil())
       ancla.current?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
 
+  // En celular la foto empujaría el nombre y el paso fuera de la primera vista: van antes que ella.
+  const arriba = useSyncExternalStore(alCambiarDeTamano, enMovil) && foto !== null;
+  const queEs = (
+    <>
+      {pieza.ficticio && <InsigniaDato>Ejemplo ficticio</InsigniaDato>}
+      <EncabezadoVista titulo={pieza.tituloPieza} />
+      {esViendoActual ? (
+        <p className="text-lg font-semibold text-text [overflow-wrap:anywhere]">{pieza.paso.texto}</p>
+      ) : (
+        <p className="text-lg text-text-2 [overflow-wrap:anywhere]">{textoVisto}</p>
+      )}
+    </>
+  );
+
   return (
     <DisenoVista receta="panel">
-      <div ref={ancla} className="mx-auto flex w-full max-w-[352px] flex-col gap-3 md:max-w-[704px]">
+      <div ref={ancla} className="mx-auto flex w-full max-w-[352px] flex-col gap-3 md:max-w-[704px] md:[&_img]:max-h-[36vh] max-md:[&_img]:max-h-[22vh]">
+        {arriba && <div className="flex flex-col gap-2">{queEs}</div>}
         {escena || foto ? (
           <FotoDelPaso
             foto={foto}
@@ -184,13 +207,7 @@ function PiezaMiPieza({ pieza, apodo, avisame }: { pieza: PiezaVista; apodo: str
 
       <Superficie className="flex flex-col gap-5">
         <div className="flex flex-col gap-3">
-          {pieza.ficticio && <InsigniaDato>Ejemplo ficticio</InsigniaDato>}
-          <EncabezadoVista titulo={pieza.tituloPieza} />
-          {esViendoActual ? (
-            <p className="text-lg font-semibold text-text [overflow-wrap:anywhere]">{pieza.paso.texto}</p>
-          ) : (
-            <p className="text-lg text-text-2 [overflow-wrap:anywhere]">{textoVisto}</p>
-          )}
+          {!arriba && queEs}
           {esViendoActual && pieza.confirmo && pieza.desde && (
             <p className="text-base text-text-2">{pieza.confirmo}, {pieza.desde}.</p>
           )}

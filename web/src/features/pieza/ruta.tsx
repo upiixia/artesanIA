@@ -70,6 +70,23 @@ export default function LaPieza() {
 
   useEffect(cargar, []);
 
+  // Al volver con "atrás" el navegador puede devolver la página tal como quedó: se suelta el botón y se lee el lote.
+  useEffect(() => {
+    const alVolver = (e: PageTransitionEvent) => {
+      if (!e.persisted) return;
+      enCurso.current = false;
+      cerradoRef.current = false;
+      llave.current = null;
+      setEnviando(false);
+      setCerrado(false);
+      setEnFila(null);
+      setMensaje(null);
+      cargar();
+    };
+    window.addEventListener("pageshow", alVolver);
+    return () => window.removeEventListener("pageshow", alVolver);
+  }, []);
+
   // Un error del apodo o del taller se lleva a la vista: la barra fija de 390 px no lo tapa.
   useEffect(() => {
     if (mensaje) document.getElementById("apodo-error")?.scrollIntoView({ block: "center" });
@@ -187,9 +204,9 @@ export default function LaPieza() {
         ) : (
           <div className="flex flex-col gap-3">
             <p className="text-lg text-text-2">Ya no hay lugares libres en este lote.</p>
-            <Boton type="button" variante="linea" tamano="md" disabled>
+            <Enlace href={`/avisos?pieza=${pieza.id}`} variante="linea" tamano="md" className="self-start">
               Avísame
-            </Boton>
+            </Enlace>
           </div>
         )}
         {enFila && (

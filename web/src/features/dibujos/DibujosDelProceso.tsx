@@ -28,18 +28,23 @@ export function DibujosDelProceso({ procesoId, clave, biblioteca, onClaveIncorre
   useEffect(() => {
     let vivo = true;
     let reloj: number | undefined;
+    let visto = false;
     const inicio = Date.now();
+    const otraVez = () => { if (Date.now() - inicio < HASTA_MS) reloj = window.setTimeout(traer, CADA_MS); };
     const traer = async () => {
       try {
         const [proceso, como] = await Promise.all([cargarProceso(procesoId, clave), cargarComoSeDibujo(procesoId, clave)]);
         if (!vivo) return;
+        visto = true;
         setDatos({ proceso, como });
         setError(null);
         const espera = proceso.estado === "generando" || sinDibujo(proceso.pasos, como.dibujos).length > 0;
-        if (espera && Date.now() - inicio < HASTA_MS) reloj = window.setTimeout(traer, CADA_MS);
+        if (espera) otraVez();
       } catch (e) {
         if (!vivo) return;
         if (esDeClave(e) && onClaveIncorrecta) onClaveIncorrecta(mensajeDe(e));
+        // Con los dibujos ya a la vista, una consulta perdida no los quita: se vuelve a preguntar.
+        else if (visto) otraVez();
         else setError(mensajeDe(e));
       }
     };
@@ -82,6 +87,7 @@ export function DibujosDelProceso({ procesoId, clave, biblioteca, onClaveIncorre
           paso={pasoDe(proceso.pasos, d.slug)}
           componentes={componentes}
           enviando={turno?.slug === d.slug ? turno.decision : null}
+          ocupado={turno?.decision != null}
           error={turno?.slug === d.slug ? turno.error : null}
           onDecidir={(decision) => void elegir(d, decision)}
         />

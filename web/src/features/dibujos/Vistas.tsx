@@ -54,11 +54,13 @@ type FilaProps = {
   /** La biblioteca con lo aprobado: con esto se pinta la escena. */
   componentes: Biblioteca;
   enviando: Decision | null;
+  /** Otro dibujo se está guardando: uno a la vez. */
+  ocupado?: boolean;
   error: string | null;
   onDecidir: (d: Decision) => void;
 };
 
-export function FilaDibujo({ dibujo: d, paso, componentes, enviando, error, onDecidir }: FilaProps) {
+export function FilaDibujo({ dibujo: d, paso, componentes, enviando, ocupado = enviando !== null, error, onDecidir }: FilaProps) {
   const decidido = d.estado === "borrador" ? null : AVISO[d.estado];
   return (
     <Superficie className="grid gap-6 md:grid-cols-2 md:gap-8">
@@ -66,7 +68,7 @@ export function FilaDibujo({ dibujo: d, paso, componentes, enviando, error, onDe
         <EncabezadoSeccion titulo={d.dibujo.descripcion} />
         <div className="flex gap-4">
           <Muestra titulo="El dibujo nuevo" componente={d.dibujo} />
-          {d.sustituto && <Muestra titulo="El que se usa mientras" componente={componentes.get(d.sustituto)} />}
+          {d.sustituto && <Muestra titulo={d.estado === "aprobado" ? "El que se usaba" : d.estado === "borrador" ? "El que se usa mientras" : "El que se usa"} componente={componentes.get(d.sustituto)} />}
         </div>
         <div aria-live="polite" className="flex flex-col gap-3">
           {decidido ? (
@@ -76,8 +78,8 @@ export function FilaDibujo({ dibujo: d, paso, componentes, enviando, error, onDe
             </div>
           ) : (
             <div className="flex flex-wrap gap-3">
-              <Boton disabled={enviando !== null} onClick={() => onDecidir("aprobar")}>{enviando === "aprobar" ? "Guardando…" : "Aprobar"}</Boton>
-              <Boton variante="linea" disabled={enviando !== null} onClick={() => onDecidir("descartar")}>{enviando === "descartar" ? "Guardando…" : "Descartar"}</Boton>
+              <Boton disabled={ocupado} onClick={() => onDecidir("aprobar")}>{enviando === "aprobar" ? "Guardando…" : "Aprobar"}</Boton>
+              <Boton variante="linea" disabled={ocupado} onClick={() => onDecidir("descartar")}>{enviando === "descartar" ? "Guardando…" : "Descartar"}</Boton>
             </div>
           )}
           {error && <p role="alert" className="text-lg text-bad">{error}</p>}
@@ -102,9 +104,9 @@ export function VistaComoSeDibujo({ datos, grabada }: { datos: ComoSeDibujo; gra
       <EncabezadoSeccion titulo="Cómo se dibujó"><p className="text-lg text-text">{fraseComoSeDibujo(datos)}</p></EncabezadoSeccion>
       {datos.total > 0 && (
         <div className="flex flex-wrap gap-x-12 gap-y-4">
-          <Estadistica valor={datos.total} etiqueta="dibujos en esta pieza" />
-          <Estadistica valor={datos.yaExistian} etiqueta="ya existían" />
-          <Estadistica valor={datos.nuevos} etiqueta="nuevos para esta pieza" />
+          <Estadistica valor={datos.total} etiqueta={datos.total === 1 ? "dibujo en esta pieza" : "dibujos en esta pieza"} />
+          <Estadistica valor={datos.yaExistian} etiqueta={datos.yaExistian === 1 ? "ya existía" : "ya existían"} />
+          <Estadistica valor={datos.nuevos} etiqueta={datos.nuevos === 1 ? "nuevo para esta pieza" : "nuevos para esta pieza"} />
         </div>
       )}
       {grabada && <InsigniaDato>Respuesta grabada</InsigniaDato>}

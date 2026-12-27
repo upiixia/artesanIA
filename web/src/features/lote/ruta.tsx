@@ -1,23 +1,27 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { EstadoCargando, EstadoError, EstadoVacio } from "../../lib/ui/Estados";
+import { Enlace } from "../../lib/ui/Button";
+import { EstadoCargando, EstadoError } from "../../lib/ui/Estados";
 import { Chip, Estadistica, EncabezadoSeccion, InsigniaDato, Leyenda, Superficie } from "../../lib/ui/Piezas";
 import { DisenoVista, EncabezadoVista } from "../../lib/ui/Shell";
 import {
   accionDeRespuesta,
   cabecerasDeSondeo,
+  CLAVE_ESPACIO_PIEZA,
   CLAVE_ULTIMO_LOTE,
+  elegirLote,
   colorDeJarra,
   debeConsultar,
   esIdValido,
   esLoteVista,
+  leerSinFallar,
   etiquetaTrasLeer,
   INTERVALO_MS,
   lugarRecien,
   lugaresDelHorno,
   recienVigente,
   recordadoTras404,
-  resolverIdLote,
   textoDeLugares,
+  textoDelPaso,
   ultimosApodos,
   type Cifras,
   type Lugar,
@@ -110,6 +114,11 @@ function leerGuardado(): string | null {
   }
 }
 
+/** La demo de este navegador (la escriben La pieza y la portada): su lote sirve si la barra no trae id. */
+function leerDemo(): string | null {
+  return leerSinFallar(() => window.localStorage.getItem(CLAVE_ESPACIO_PIEZA));
+}
+
 function guardar(valor: string | null) {
   try {
     if (valor === null) window.sessionStorage.removeItem(CLAVE_ULTIMO_LOTE);
@@ -176,8 +185,8 @@ function useLote(id: number | null): Estado {
 }
 
 export default function ElLote() {
-  // La barra navega a /lote sin id: se usa el último lote abierto y la dirección se completa con él.
-  const id = useMemo(() => resolverIdLote(window.location.pathname, leerGuardado()), []);
+  // La barra navega a /lote sin id: el lote sale del último abierto en la pestaña o de la demo de este navegador.
+  const id = useMemo(() => elegirLote(window.location.pathname, leerGuardado(), leerDemo())?.id ?? null, []);
   const estado = useLote(id);
   const [recien, setRecien] = useState<number | null>(null);
   const apartadosAhora = estado.tipo === "listo" ? estado.lote.lugares.apartados : undefined;
@@ -206,7 +215,14 @@ export default function ElLote() {
     return () => window.clearTimeout(fin);
   }, [recien]);
 
-  if (id === null) return <EstadoVacio />;
+  if (id === null)
+    return (
+      <Superficie className="flex flex-col items-start gap-3">
+        <EncabezadoSeccion titulo="Todavía no hay un lote que mostrar" />
+        <p className="text-lg text-text-2">Aparta una pieza para ver su horno.</p>
+        <Enlace href="/pieza" variante="linea" tamano="sm">Ir a La pieza</Enlace>
+      </Superficie>
+    );
   if (estado.tipo === "cargando") return <EstadoCargando />;
   if (estado.tipo === "error") return <EstadoError onReintentar={() => window.location.reload()} />;
   if (estado.tipo === "no-existe")
@@ -223,13 +239,21 @@ export default function ElLote() {
   const colorPieza = colorDeJarra(lote.pieza.color);
   const { lista, restantes } = ultimosApodos(lote.ocupados.map((o) => o.apodo));
   const marcado = recienVigente(recien, lugares);
+  const textoPaso = lote.punto ? textoDelPaso(lote.punto) : null;
 
   return (
     <div className="flex flex-col gap-6">
       <EncabezadoVista
         titulo="El lote de esta quema"
         apoyo={`${c.total} lugares en el horno. Se llenan en vivo.`}
-        acciones={lote.taller.ficticio ? <InsigniaDato>Ejemplo ficticio</InsigniaDato> : undefined}
+        acciones={
+          textoPaso || lote.taller.ficticio ? (
+            <>
+              {textoPaso && <p aria-live="polite" className="text-base font-semibold text-text">{textoPaso}</p>}
+              {lote.taller.ficticio && <InsigniaDato>Ejemplo ficticio</InsigniaDato>}
+            </>
+          ) : undefined
+        }
       />
       <DisenoVista receta="flujo">
         <Superficie>

@@ -41,11 +41,11 @@ export function VistaOtroOficio({ componentes }: { componentes: ReadonlyMap<stri
 
   return (
     <div className="flex flex-col gap-8">
-      <EncabezadoVista titulo={FICHA.presentacion} apoyo={`${FICHA.pieza}. No es del taller de la jarra: es otro relato, con sus propios pasos.`} />
-      <div className="flex flex-wrap gap-3">
-        <InsigniaDato>{FICHA.etiqueta}</InsigniaDato>
-        <InsigniaDato>Respuesta grabada</InsigniaDato>
-      </div>
+      <EncabezadoVista
+        titulo={FICHA.presentacion}
+        apoyo={`${FICHA.pieza}. No es del taller de la jarra: es otro relato, con sus propios pasos.`}
+        acciones={<><InsigniaDato>{FICHA.etiqueta}</InsigniaDato><InsigniaDato>Respuesta grabada</InsigniaDato></>}
+      />
       <DisenoVista receta="panel">
         <div className="flex flex-col gap-4">
           <div className="overflow-hidden rounded-[var(--radius-md)] bg-dark">
